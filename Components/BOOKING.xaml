@@ -98,7 +98,7 @@
     </Style>
   </UserControl.Resources>
   <!-- Viewbox phóng to hoặc thu nhỏ nội dung; Uniform giữ đúng tỷ lệ -->
-  <TabControl x:Name="BookingTabs" Margin="10,0,10,0" Background="White">
+  <TabControl x:Name="BookingTabs" Margin="0" Background="White"><TabControl.Template><ControlTemplate TargetType="TabControl"><ContentPresenter ContentSource="SelectedContent" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/></ControlTemplate></TabControl.Template>
     <TabItem Header="BOOKING">
       <Viewbox Stretch="Uniform">
         <Grid Width="704" Height="800" Background="#F0F6FB">

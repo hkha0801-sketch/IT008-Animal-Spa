@@ -44,19 +44,12 @@
 
     <!-- Viewbox phóng to hoặc thu nhỏ nội dung; Uniform giữ đúng tỷ lệ -->
     <Viewbox Stretch="Uniform">
-        <Grid Width="1770" Height="900" Background="Transparent">
+        <Grid x:Name="ProfileDesign" Width="1770" Height="900" Background="Transparent">
             <!-- Canvas cho phép đặt đối tượng ở vị trí cụ thể -->
-            <Canvas>
+            <Canvas x:Name="ProfileCanvas">
 
-                <TextBlock Canvas.Left="70"
-                           Canvas.Top="20"
-                           Text="CUSTOMER PROFILE"
-                           FontSize="28"
-                           FontWeight="SemiBold"
-                           Foreground="#6C6C6C"/>
-
-                <Border Canvas.Left="70"
-                        Canvas.Top="70"
+                                <Border Canvas.Left="70"
+                        Canvas.Top="28"
                         Width="790"
                         Height="285"
                         Background="#88BBE5"
@@ -173,7 +166,7 @@
                 </Border>
 
                 <Border Canvas.Left="930"
-                        Canvas.Top="70"
+                        Canvas.Top="28"
                         Width="770"
                         Height="76"
                         Background="#88BBE5"

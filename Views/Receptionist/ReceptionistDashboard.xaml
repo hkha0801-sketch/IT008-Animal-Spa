@@ -7,7 +7,7 @@
  mc:Ignorable="d" d:DesignWidth="1584" d:DesignHeight="924" Background="White" FontFamily="{StaticResource Baloo2}">
  <UserControl.Resources>
   <Style x:Key="DashboardButtonStyle" TargetType="Button">
-   <Setter Property="Margin" Value="0,5,12,5"/><Setter Property="Padding" Value="8"/><Setter Property="BorderThickness" Value="0"/><Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Margin" Value="0,3,12,3"/><Setter Property="Padding" Value="6,3"/><Setter Property="MinHeight" Value="0"/><Setter Property="BorderThickness" Value="0"/><Setter Property="Cursor" Value="Hand"/>
    <Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="VerticalContentAlignment" Value="Stretch"/>
    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button"><Border x:Name="Tile" Background="{TemplateBinding Background}" CornerRadius="24" Padding="{TemplateBinding Padding}"><ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/></Border><ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Tile" Property="Opacity" Value="0.85"/></Trigger><Trigger Property="IsPressed" Value="True"><Setter TargetName="Tile" Property="Opacity" Value="0.7"/></Trigger><Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Tile" Property="BorderBrush" Value="#449BE0"/><Setter TargetName="Tile" Property="BorderThickness" Value="2"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
   </Style>
@@ -15,22 +15,22 @@
  <Grid x:Name="DashboardLayout" ClipToBounds="True">
   <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
   <Grid x:Name="FixedPanel" Grid.Column="0" Margin="24,20,12,24">
-   <Grid.RowDefinitions><RowDefinition Height="49*"/><RowDefinition Height="51*"/></Grid.RowDefinitions>
-   <Grid Grid.Row="0" Margin="0,0,12,12">
+   <Grid.RowDefinitions><RowDefinition Height="50*"/><RowDefinition Height="50*"/></Grid.RowDefinitions>
+   <Grid Grid.Row="0" Margin="0,0,12,0">
     <components:CUSTOMER_LIST x:Name="CustomerList"/>
     <Button Content="Logout" Click="Logout_Click" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,8,10,0" Padding="9,2" Background="White" Foreground="#294E6D" BorderThickness="0" Cursor="Hand"/>
    </Grid>
    <Grid x:Name="NavigationTiles" Grid.Row="1" Margin="0,12,0,0">
     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
     <Grid.RowDefinitions><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
-<Button x:Name="CustomersNavButton" Tag="customers" Grid.Row="0" Grid.Column="0" Style="{StaticResource DashboardButtonStyle}" Background="#ABC8E5" Click="Navigate_Click" AutomationProperties.Name="CUSTOMERS"><Viewbox Stretch="Uniform" StretchDirection="DownOnly"><StackPanel Width="230"><Image Source="/Animal-Spa;component/Asset/ICON-CUSTOMER.BUTTON.jpg" Width="44" Height="44" Stretch="Uniform" HorizontalAlignment="Center"/><TextBlock Text="CUSTOMERS" Foreground="Black" FontSize="20" FontWeight="SemiBold" TextAlignment="Center" Margin="0,3,0,0"/></StackPanel></Viewbox></Button>
-<Button x:Name="BookingsNavButton" Tag="bookings" Grid.Row="0" Grid.Column="1" Style="{StaticResource DashboardButtonStyle}" Background="#ABC8E5" Click="Navigate_Click" AutomationProperties.Name="BOOKING"><Viewbox Stretch="Uniform" StretchDirection="DownOnly"><StackPanel Width="230"><Image Source="/Animal-Spa;component/Asset/ICON-BOOKING.BUTTON.jpg" Width="44" Height="44" Stretch="Uniform" HorizontalAlignment="Center"/><TextBlock Text="BOOKING" Foreground="Black" FontSize="20" FontWeight="SemiBold" TextAlignment="Center" Margin="0,3,0,0"/></StackPanel></Viewbox></Button>
-<Button x:Name="ResourcesNavButton" Tag="resources" Grid.Row="1" Grid.Column="0" Style="{StaticResource DashboardButtonStyle}" Background="#ABC8E5" Click="Navigate_Click" AutomationProperties.Name="ROOM &amp; STAFF"><Viewbox Stretch="Uniform" StretchDirection="DownOnly"><StackPanel Width="230"><Image Source="/Animal-Spa;component/Asset/ICON-ROOM&amp;STAFF.BUTTON.jpg" Width="44" Height="44" Stretch="Uniform" HorizontalAlignment="Center"/><TextBlock Text="ROOM &amp; STAFF" Foreground="Black" FontSize="20" FontWeight="SemiBold" TextAlignment="Center" Margin="0,3,0,0"/></StackPanel></Viewbox></Button>
-<Button x:Name="ServicesNavButton" Tag="services" Grid.Row="1" Grid.Column="1" Style="{StaticResource DashboardButtonStyle}" Background="#ABC8E5" Click="Navigate_Click" AutomationProperties.Name="CATEGORY"><Viewbox Stretch="Uniform" StretchDirection="DownOnly"><StackPanel Width="230"><Image Source="/Animal-Spa;component/Asset/ICON-CATEGORY.BUTTON.jpg" Width="44" Height="44" Stretch="Uniform" HorizontalAlignment="Center"/><TextBlock Text="CATEGORY" Foreground="Black" FontSize="20" FontWeight="SemiBold" TextAlignment="Center" Margin="0,3,0,0"/></StackPanel></Viewbox></Button>
-<Button x:Name="SessionGroupsNavButton" Tag="sessiongroups" Grid.Row="2" Grid.Column="0" Style="{StaticResource DashboardButtonStyle}" Background="#ABC8E5" Click="Navigate_Click" AutomationProperties.Name="SESSION GROUP"><Viewbox Stretch="Uniform" StretchDirection="DownOnly"><StackPanel Width="230"><Image Source="/Animal-Spa;component/Asset/ICON-SESSIONGROUP.BUTTON.jpg" Width="44" Height="44" Stretch="Uniform" HorizontalAlignment="Center"/><TextBlock Text="SESSION GROUP" Foreground="Black" FontSize="20" FontWeight="SemiBold" TextAlignment="Center" Margin="0,3,0,0"/></StackPanel></Viewbox></Button>
-<Button x:Name="BookingListNavButton" Tag="bookinglist" Grid.Row="2" Grid.Column="1" Style="{StaticResource DashboardButtonStyle}" Background="#ABC8E5" Click="Navigate_Click" AutomationProperties.Name="BOOKING LIST"><Viewbox Stretch="Uniform" StretchDirection="DownOnly"><StackPanel Width="230"><Image Source="/Animal-Spa;component/Asset/ICON-BOOKINGLIST.BUTTON.jpg" Width="44" Height="44" Stretch="Uniform" HorizontalAlignment="Center"/><TextBlock Text="BOOKING LIST" Foreground="Black" FontSize="20" FontWeight="SemiBold" TextAlignment="Center" Margin="0,3,0,0"/></StackPanel></Viewbox></Button>
-<Button x:Name="BillingNavButton" Tag="billing" Grid.Row="3" Grid.Column="0" Style="{StaticResource DashboardButtonStyle}" Background="#ABC8E5" Click="Navigate_Click" AutomationProperties.Name="BILLING"><Viewbox Stretch="Uniform" StretchDirection="DownOnly"><StackPanel Width="230"><Image Source="/Animal-Spa;component/Asset/ICON-BILLING.BUTTON.jpg" Width="44" Height="44" Stretch="Uniform" HorizontalAlignment="Center"/><TextBlock Text="BILLING" Foreground="Black" FontSize="20" FontWeight="SemiBold" TextAlignment="Center" Margin="0,3,0,0"/></StackPanel></Viewbox></Button>
-<Button x:Name="ClearNavButton" Tag="home" Grid.Row="3" Grid.Column="1" Style="{StaticResource DashboardButtonStyle}" Background="#D9D9D9" Click="Navigate_Click" AutomationProperties.Name="CLEAR"><Viewbox Stretch="Uniform" StretchDirection="DownOnly"><StackPanel Width="230"><Image Source="/Animal-Spa;component/Asset/ICON-CLEAR.BUTTON.jpg" Width="44" Height="44" Stretch="Uniform" HorizontalAlignment="Center"/><TextBlock Text="CLEAR" Foreground="Black" FontSize="20" FontWeight="SemiBold" TextAlignment="Center" Margin="0,3,0,0"/></StackPanel></Viewbox></Button>
+<Button x:Name="CustomersNavButton" Tag="customers" Grid.Row="0" Grid.Column="0" Style="{StaticResource DashboardButtonStyle}" Background="#ABC8E5" Click="Navigate_Click" AutomationProperties.Name="CUSTOMERS"><Viewbox Stretch="Uniform" StretchDirection="DownOnly"><StackPanel Width="170"><Image Source="/Animal-Spa;component/Asset/ICON-CUSTOMER.BUTTON.jpg" Width="26" Height="26" Stretch="Uniform" HorizontalAlignment="Center"/><TextBlock Text="CUSTOMERS" Foreground="Black" FontSize="16" FontWeight="SemiBold" TextAlignment="Center" Margin="0,0,0,0"/></StackPanel></Viewbox></Button>
+<Button x:Name="BookingsNavButton" Tag="bookings" Grid.Row="0" Grid.Column="1" Style="{StaticResource DashboardButtonStyle}" Background="#ABC8E5" Click="Navigate_Click" AutomationProperties.Name="BOOKING"><Viewbox Stretch="Uniform" StretchDirection="DownOnly"><StackPanel Width="170"><Image Source="/Animal-Spa;component/Asset/ICON-BOOKING.BUTTON.jpg" Width="26" Height="26" Stretch="Uniform" HorizontalAlignment="Center"/><TextBlock Text="BOOKING" Foreground="Black" FontSize="16" FontWeight="SemiBold" TextAlignment="Center" Margin="0,0,0,0"/></StackPanel></Viewbox></Button>
+<Button x:Name="ResourcesNavButton" Tag="resources" Grid.Row="1" Grid.Column="0" Style="{StaticResource DashboardButtonStyle}" Background="#ABC8E5" Click="Navigate_Click" AutomationProperties.Name="ROOM &amp; STAFF"><Viewbox Stretch="Uniform" StretchDirection="DownOnly"><StackPanel Width="170"><Image Source="/Animal-Spa;component/Asset/ICON-ROOM&amp;STAFF.BUTTON.jpg" Width="26" Height="26" Stretch="Uniform" HorizontalAlignment="Center"/><TextBlock Text="ROOM &amp; STAFF" Foreground="Black" FontSize="16" FontWeight="SemiBold" TextAlignment="Center" Margin="0,0,0,0"/></StackPanel></Viewbox></Button>
+<Button x:Name="ServicesNavButton" Tag="services" Grid.Row="1" Grid.Column="1" Style="{StaticResource DashboardButtonStyle}" Background="#ABC8E5" Click="Navigate_Click" AutomationProperties.Name="CATEGORY"><Viewbox Stretch="Uniform" StretchDirection="DownOnly"><StackPanel Width="170"><Image Source="/Animal-Spa;component/Asset/ICON-CATEGORY.BUTTON.jpg" Width="26" Height="26" Stretch="Uniform" HorizontalAlignment="Center"/><TextBlock Text="CATEGORY" Foreground="Black" FontSize="16" FontWeight="SemiBold" TextAlignment="Center" Margin="0,0,0,0"/></StackPanel></Viewbox></Button>
+<Button x:Name="SessionGroupsNavButton" Tag="sessiongroups" Grid.Row="2" Grid.Column="0" Style="{StaticResource DashboardButtonStyle}" Background="#ABC8E5" Click="Navigate_Click" AutomationProperties.Name="SESSION GROUP"><Viewbox Stretch="Uniform" StretchDirection="DownOnly"><StackPanel Width="170"><Image Source="/Animal-Spa;component/Asset/ICON-SESSIONGROUP.BUTTON.jpg" Width="26" Height="26" Stretch="Uniform" HorizontalAlignment="Center"/><TextBlock Text="SESSION GROUP" Foreground="Black" FontSize="16" FontWeight="SemiBold" TextAlignment="Center" Margin="0,0,0,0"/></StackPanel></Viewbox></Button>
+<Button x:Name="BookingListNavButton" Tag="bookinglist" Grid.Row="2" Grid.Column="1" Style="{StaticResource DashboardButtonStyle}" Background="#ABC8E5" Click="Navigate_Click" AutomationProperties.Name="BOOKING LIST"><Viewbox Stretch="Uniform" StretchDirection="DownOnly"><StackPanel Width="170"><Image Source="/Animal-Spa;component/Asset/ICON-BOOKINGLIST.BUTTON.jpg" Width="26" Height="26" Stretch="Uniform" HorizontalAlignment="Center"/><TextBlock Text="BOOKING LIST" Foreground="Black" FontSize="16" FontWeight="SemiBold" TextAlignment="Center" Margin="0,0,0,0"/></StackPanel></Viewbox></Button>
+<Button x:Name="BillingNavButton" Tag="billing" Grid.Row="3" Grid.Column="0" Style="{StaticResource DashboardButtonStyle}" Background="#ABC8E5" Click="Navigate_Click" AutomationProperties.Name="BILLING"><Viewbox Stretch="Uniform" StretchDirection="DownOnly"><StackPanel Width="170"><Image Source="/Animal-Spa;component/Asset/ICON-BILLING.BUTTON.jpg" Width="26" Height="26" Stretch="Uniform" HorizontalAlignment="Center"/><TextBlock Text="BILLING" Foreground="Black" FontSize="16" FontWeight="SemiBold" TextAlignment="Center" Margin="0,0,0,0"/></StackPanel></Viewbox></Button>
+<Button x:Name="ClearNavButton" Tag="home" Grid.Row="3" Grid.Column="1" Style="{StaticResource DashboardButtonStyle}" Background="#D9D9D9" Click="Navigate_Click" AutomationProperties.Name="CLEAR"><Viewbox Stretch="Uniform" StretchDirection="DownOnly"><StackPanel Width="170"><Image Source="/Animal-Spa;component/Asset/ICON-CLEAR.BUTTON.jpg" Width="26" Height="26" Stretch="Uniform" HorizontalAlignment="Center"/><TextBlock Text="CLEAR" Foreground="Black" FontSize="16" FontWeight="SemiBold" TextAlignment="Center" Margin="0,0,0,0"/></StackPanel></Viewbox></Button>
    </Grid>
   </Grid>
   <Grid x:Name="Workspace" Grid.Column="1" Margin="12,20,24,24" ClipToBounds="True">
@@ -40,40 +40,38 @@
 <StackPanel x:Name="CustomersSection" Visibility="Collapsed">
 <Grid Height="{Binding ActualHeight, ElementName=Workspace}">
  <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="*"/></Grid.RowDefinitions>
- <components:SELECT_CUSTOMER x:Name="CustomerDirectory" Grid.RowSpan="2" Visibility="Collapsed"/>
+ <components:SELECT_CUSTOMER x:Name="CustomerDirectory" Grid.RowSpan="2" Visibility="Collapsed" Height="{Binding ActualHeight, ElementName=Workspace}"/>
  <components:CUSTOMER_DETAIL x:Name="CustomerDetail" Grid.Row="0" Visibility="Collapsed"/>
  <components:FORM_CUSTOMER x:Name="AddCustomer" Grid.Row="1" Visibility="Collapsed"/>
  <components:FORM_PET x:Name="AddPet" Grid.Row="1" Visibility="Collapsed"/>
- <ContentControl x:Name="DeactivateHost" Grid.RowSpan="2" HorizontalAlignment="Center" VerticalAlignment="Center" Width="490" Height="295" MaxWidth="{Binding ActualWidth, ElementName=Workspace}" Visibility="Collapsed"/>
+ <ContentControl x:Name="DeactivateHost" Grid.RowSpan="2" HorizontalAlignment="Center" VerticalAlignment="Center" Width="490" Height="300" MaxWidth="{Binding ActualWidth, ElementName=Workspace}" Visibility="Collapsed"/>
 </Grid></StackPanel>
 <StackPanel x:Name="ServicesSection" Visibility="Collapsed">
-<components:CATEGORY x:Name="Category"/>
+<components:CATEGORY x:Name="Category" Height="{Binding ActualHeight, ElementName=Workspace}"/>
 <StackPanel x:Name="ServiceResults" Visibility="Collapsed">
-    <components:SERVICE_LIST x:Name="Service"/>
+    <components:SERVICE_LIST x:Name="Service" Height="{Binding ActualHeight, ElementName=Workspace}"/>
 </StackPanel>
 <StackPanel x:Name="ServiceDetails" Visibility="Collapsed">
-    <components:SERVICE_DETAIL x:Name="ServiceDetail"/>
+    <components:SERVICE_DETAIL x:Name="ServiceDetail" Height="{Binding ActualHeight, ElementName=Workspace}"/>
 </StackPanel>
-<components:SELECT_SERVICE_OPTION x:Name="SelectOption" Visibility="Collapsed"/>
+<components:SELECT_SERVICE_OPTION x:Name="SelectOption" Visibility="Collapsed" Height="{Binding ActualHeight, ElementName=Workspace}"/>
                     </StackPanel>
 <StackPanel x:Name="BookingsSection" Visibility="Collapsed">
-<components:BOOKING x:Name="Booking"/><ContentControl x:Name="BookingEditHost" Visibility="Collapsed"/><ContentControl x:Name="BookingDialogHost" Visibility="Collapsed" Height="{Binding ActualHeight, ElementName=Workspace}" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"/>
+<components:BOOKING x:Name="Booking" Height="{Binding ActualHeight, ElementName=Workspace}"/><ContentControl x:Name="BookingEditHost" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" Visibility="Collapsed" Height="{Binding ActualHeight, ElementName=Workspace}"/><ContentControl x:Name="BookingDialogHost" Visibility="Collapsed" Height="{Binding ActualHeight, ElementName=Workspace}" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"/>
 <Grid x:Name="PickerLayout" Visibility="Collapsed" Height="{Binding ActualHeight, ElementName=Workspace}">
- <Grid.RowDefinitions><RowDefinition Height="3*"/><RowDefinition Height="2*"/></Grid.RowDefinitions>
- <components:SELECT_CUSTOMER x:Name="SelectCustomer" Grid.Row="0" Visibility="Collapsed" Margin="0,0,0,6"/>
- <Viewbox Grid.Row="1" Stretch="Uniform" StretchDirection="DownOnly"><components:SELECT_PET x:Name="SelectPet" Width="760" Visibility="Collapsed"/></Viewbox>
+ <Viewbox Stretch="Uniform"><Grid Width="704" Height="800"><Grid.RowDefinitions><RowDefinition Height="460"/><RowDefinition Height="12"/><RowDefinition Height="328"/></Grid.RowDefinitions><components:SELECT_CUSTOMER x:Name="SelectCustomer" Grid.Row="0" Visibility="Collapsed"/><components:SELECT_PET x:Name="SelectPet" Grid.Row="2" Visibility="Collapsed"/></Grid></Viewbox>
 </Grid>
-<components:BOOKING_RESULT x:Name="BookingResult" Visibility="Collapsed" MaxWidth="600" HorizontalAlignment="Center"/>
-<components:BOOKING_LIST x:Name="BookingList" Visibility="Collapsed"/>
-<components:BOOKING_DETAIL x:Name="BookingDetail" Visibility="Collapsed"/>
-<components:CHOOSE_ROOM_STAFF x:Name="RoomStaff" Visibility="Collapsed"/>
+<components:BOOKING_RESULT x:Name="BookingResult" Visibility="Collapsed" MaxWidth="600" HorizontalAlignment="Stretch"/>
+<components:BOOKING_LIST x:Name="BookingList" Visibility="Collapsed" Height="{Binding ActualHeight, ElementName=Workspace}"/>
+<components:BOOKING_DETAIL x:Name="BookingDetail" Visibility="Collapsed" Height="{Binding ActualHeight, ElementName=Workspace}"/>
+<components:CHOOSE_ROOM_STAFF x:Name="RoomStaff" Visibility="Collapsed" Height="{Binding ActualHeight, ElementName=Workspace}"/>
                     </StackPanel>
 <Grid x:Name="ResourcesSection" Visibility="Collapsed" MinHeight="{Binding ActualHeight, ElementName=Workspace}">
-<components:ROOM_STAFF x:Name="Availability"/>
-<components:ROOM_DETAIL x:Name="RoomDetail" Visibility="Collapsed"/>
-<components:STAFF_DETAIL x:Name="StaffDetail" Visibility="Collapsed"/>
+<components:ROOM_STAFF x:Name="Availability" Height="{Binding ActualHeight, ElementName=Workspace}"/>
+<components:ROOM_DETAIL x:Name="RoomDetail" Visibility="Collapsed" Height="{Binding ActualHeight, ElementName=Workspace}"/>
+<components:STAFF_DETAIL x:Name="StaffDetail" Visibility="Collapsed" Height="{Binding ActualHeight, ElementName=Workspace}"/>
 </Grid>
-<Grid x:Name="SessionGroupsSection" Visibility="Collapsed" MinHeight="{Binding ActualHeight, ElementName=Workspace}"><components:SESSION_GROUP_LIST x:Name="SessionGroups"/><components:SESSION_GROUP_DETAIL x:Name="SessionGroupDetail" Visibility="Collapsed"/><components:SESSION_DETAIL x:Name="SessionDetail" Visibility="Collapsed"/><ContentControl x:Name="SessionDialogHost" Visibility="Collapsed" HorizontalAlignment="Center" VerticalAlignment="Center" Width="490" Height="300" MaxWidth="{Binding ActualWidth, ElementName=Workspace}"/></Grid>
+<Grid x:Name="SessionGroupsSection" Visibility="Collapsed" MinHeight="{Binding ActualHeight, ElementName=Workspace}"><components:SESSION_GROUP_LIST x:Name="SessionGroups" Height="{Binding ActualHeight, ElementName=Workspace}"/><components:SESSION_GROUP_DETAIL x:Name="SessionGroupDetail" Visibility="Collapsed" Height="{Binding ActualHeight, ElementName=Workspace}"/><components:SESSION_DETAIL x:Name="SessionDetail" Visibility="Collapsed" Height="{Binding ActualHeight, ElementName=Workspace}"/><ContentControl x:Name="SessionDialogHost" Visibility="Collapsed" HorizontalAlignment="Center" VerticalAlignment="Center" Width="490" Height="300" MaxWidth="{Binding ActualWidth, ElementName=Workspace}"/></Grid>
 
      <StackPanel x:Name="BillingSection" Visibility="Collapsed"><Border Background="#EEF5FA" CornerRadius="12" Padding="24"><StackPanel><TextBlock Text="BILLING" FontSize="25" FontWeight="Bold"/><TextBlock Text="Billing is not available yet." TextWrapping="Wrap" Foreground="#526D80" Margin="0,8,0,0"/></StackPanel></Border></StackPanel>
     </Grid>

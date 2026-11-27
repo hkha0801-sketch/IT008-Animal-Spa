@@ -22,19 +22,56 @@ namespace Animal_Spa.Components
         }
         private void DeactivatePet_Click(object sender, RoutedEventArgs e) { if (Mode == "EDIT" && _loadedPet != null && DeactivatePetButton.Visibility == Visibility.Visible) DeactivatePetRequested?.Invoke(_loadedPet); }
         public void UseCompactLayout() {
-            FormSurface.Height = 710;
-            if (FormCanvas.Children[0] is FrameworkElement e0) { Canvas.SetLeft(e0,25); Canvas.SetTop(e0,25); e0.Width=390; }
-            if (FormCanvas.Children[1] is FrameworkElement e1) { Canvas.SetLeft(e1,435); Canvas.SetTop(e1,25); e1.Width=390; }
-            if (FormCanvas.Children[2] is FrameworkElement e2) { Canvas.SetLeft(e2,25); Canvas.SetTop(e2,130); }
-            if (FormCanvas.Children[3] is FrameworkElement e3) { Canvas.SetLeft(e3,25); Canvas.SetTop(e3,245); e3.Width=800; }
-            if (FormCanvas.Children[4] is FrameworkElement e4) { Canvas.SetLeft(e4,25); Canvas.SetTop(e4,365); e4.Width=350; }
-            if (FormCanvas.Children[5] is FrameworkElement e5) { Canvas.SetLeft(e5,395); Canvas.SetTop(e5,365); e5.Width=200; }
-            if (FormCanvas.Children[6] is FrameworkElement e6) { Canvas.SetLeft(e6,615); Canvas.SetTop(e6,365); e6.Width=210; }
-            if (FormCanvas.Children[7] is FrameworkElement e7) { Canvas.SetLeft(e7,850); Canvas.SetTop(e7,25); e7.Width=325; e7.Height=480; }
-            if (FormCanvas.Children[8] is FrameworkElement e8) { Canvas.SetLeft(e8,850); Canvas.SetTop(e8,600); e8.Width=150; }
-            if (FormCanvas.Children[9] is FrameworkElement e9) { Canvas.SetLeft(e9,850); Canvas.SetTop(e9,600); e9.Width=150; }
-            if (FormCanvas.Children[10] is FrameworkElement e10) { Canvas.SetLeft(e10,1020); Canvas.SetTop(e10,600); e10.Width=150; }
-            if (FormCanvas.Children[11] is FrameworkElement e11) { Canvas.SetLeft(e11,25); Canvas.SetTop(e11,610); e11.Width=800; }
+            FormSurface.Width = 1450; FormSurface.Height = 710;
+            if (FormCanvas.Children[0] is FrameworkElement e0) { Canvas.SetLeft(e0,25); Canvas.SetTop(e0,25); e0.Width=440; }
+            if (FormCanvas.Children[1] is FrameworkElement e1) { Canvas.SetLeft(e1,490); Canvas.SetTop(e1,25); e1.Width=440; }
+            if (FormCanvas.Children[2] is FrameworkElement e2) { Canvas.SetLeft(e2,25); Canvas.SetTop(e2,138); }
+            if (FormCanvas.Children[3] is FrameworkElement e3) { Canvas.SetLeft(e3,25); Canvas.SetTop(e3,260); e3.Width=905; }
+            if (FormCanvas.Children[4] is FrameworkElement e4) { Canvas.SetLeft(e4,25); Canvas.SetTop(e4,385); e4.Width=330; }
+            if (FormCanvas.Children[5] is FrameworkElement e5) { Canvas.SetLeft(e5,375); Canvas.SetTop(e5,385); e5.Width=265; }
+            if (FormCanvas.Children[6] is FrameworkElement e6) { Canvas.SetLeft(e6,660); Canvas.SetTop(e6,385); e6.Width=270; }
+            if (FormCanvas.Children[7] is FrameworkElement e7) { Canvas.SetLeft(e7,960); Canvas.SetTop(e7,25); e7.Width=465; e7.Height=515; }
+            if (FormCanvas.Children[8] is FrameworkElement e8) { Canvas.SetLeft(e8,960); Canvas.SetTop(e8,620); e8.Width=235; }
+            if (FormCanvas.Children[9] is FrameworkElement e9) { Canvas.SetLeft(e9,960); Canvas.SetTop(e9,620); e9.Width=235; }
+            if (FormCanvas.Children[10] is FrameworkElement e10) { Canvas.SetLeft(e10,1210); Canvas.SetTop(e10,620); e10.Width=215; }
+            if (FormCanvas.Children[11] is FrameworkElement e11) { Canvas.SetLeft(e11,25); Canvas.SetTop(e11,565); e11.Width=905; }
+            MaleRadioButton.Width = FemaleRadioButton.Width = 420;
+            MaleRadioButton.FontSize = FemaleRadioButton.FontSize = 32;
+            MaleRadioButton.Height = FemaleRadioButton.Height = 65;
+            FemaleRadioButton.Margin = new Thickness(20,0,0,0);
+            MaleRadioButton.Style = FemaleRadioButton.Style = (Style)FindResource("GenderRadioStyle");
+        }
+        public void UseCustomerLayout()
+        {
+            FormSurface.Width = 704; FormSurface.Height = 800;
+            if (FormCanvas.Children[0] is FrameworkElement e0) { Canvas.SetLeft(e0,20); Canvas.SetTop(e0,24); e0.Width=320; }
+            if (FormCanvas.Children[1] is FrameworkElement e1) { Canvas.SetLeft(e1,360); Canvas.SetTop(e1,24); e1.Width=324; }
+            if (FormCanvas.Children[2] is FrameworkElement e2) { Canvas.SetLeft(e2,20); Canvas.SetTop(e2,100); }
+            if (FormCanvas.Children[3] is FrameworkElement e3) { Canvas.SetLeft(e3,20); Canvas.SetTop(e3,185); e3.Width=664; }
+            if (FormCanvas.Children[4] is FrameworkElement e4) { Canvas.SetLeft(e4,20); Canvas.SetTop(e4,270); e4.Width=288; }
+            if (FormCanvas.Children[5] is FrameworkElement e5) { Canvas.SetLeft(e5,20); Canvas.SetTop(e5,346); e5.Width=288; }
+            if (FormCanvas.Children[6] is FrameworkElement e6) { Canvas.SetLeft(e6,20); Canvas.SetTop(e6,422); e6.Width=288; }
+            if (FormCanvas.Children[7] is FrameworkElement e7) { Canvas.SetLeft(e7,332); Canvas.SetTop(e7,280); e7.Width=352; e7.Height=352; }
+            if (FormCanvas.Children[8] is FrameworkElement e8) { Canvas.SetLeft(e8,20); Canvas.SetTop(e8,742); e8.Width=140; }
+            if (FormCanvas.Children[9] is FrameworkElement e9) { Canvas.SetLeft(e9,554); Canvas.SetTop(e9,742); e9.Width=130; }
+            if (FormCanvas.Children[10] is FrameworkElement e10) { Canvas.SetLeft(e10,554); Canvas.SetTop(e10,742); e10.Width=130; }
+            if (FormCanvas.Children[11] is FrameworkElement e11) { Canvas.SetLeft(e11,20); Canvas.SetTop(e11,680); e11.Width=664; }
+            foreach (UIElement child in FormCanvas.Children)
+            {
+                if (child is StackPanel panel)
+                {
+                    foreach (UIElement item in panel.Children)
+                    {
+                        if (item is TextBlock label) { label.FontSize = 19; label.Margin = new Thickness(0,0,0,4); }
+                        if (item is Border field) { field.Height = 42; if (field.Child is TextBox box) { box.FontSize = 17; box.Padding = new Thickness(10,3,10,3); } }
+                        if (item is ComboBox combo) { combo.Height = 42; combo.FontSize = 17; }
+                    }
+                }
+                if (child is Button button) { button.Height = 38; button.FontSize = 18; }
+            }
+            StatusText.FontSize = 15;
+            MaleRadioButton.Width = FemaleRadioButton.Width = 150;
+            MaleRadioButton.FontSize = FemaleRadioButton.FontSize = 17;
         }
         public string Mode { get; private set; } = "ADD";
         private void SetMode(string mode)
@@ -54,7 +91,7 @@ namespace Animal_Spa.Components
             UploadPhotoArea.Cursor = view ? Cursors.Arrow : Cursors.Hand;
             SaveButton.Visibility = view ? Visibility.Collapsed : Visibility.Visible;
             CancelButton.Content = view ? "BACK" : "Cancel";
-            Canvas.SetLeft(CancelButton, FormSurface.Height == 710 ? 850 : view ? 985 : 780);
+            Canvas.SetLeft(CancelButton, FormSurface.Width == 704 ? 554 : FormSurface.Height == 710 ? 960 : view ? 985 : 780);
             SaveButton.Content = mode == "EDIT" ? "Save Changes" : "Save";
         }
         public void LoadPet(int customerId, PetDetailItem pet, bool readOnly = true)

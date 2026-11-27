@@ -20,31 +20,19 @@ namespace Animal_Spa
             InitializeComponent();
         }
 
-        private void UserButton_Click(object sender, RoutedEventArgs e)
+        private void SelectRole(string role)
         {
-            _selectedRole = "Customer";
-
-            LoginTitle.Text = "USER LOGIN";
-
-            UserButton.Background = ActiveColor;
-            UserButton.Foreground = Brushes.White;
-
-            StaffButton.Background = TransparentColor;
-            StaffButton.Foreground = Brushes.White;
+            _selectedRole = role;
+            LoginTitle.Text = role == "Receptionist" ? "RECEP LOGIN" : role.ToUpperInvariant() + " LOGIN";
+            CustomerButton.Background = role == "Customer" ? ActiveColor : TransparentColor;
+            StaffButton.Background = role == "Staff" ? ActiveColor : TransparentColor;
+            RecepButton.Background = role == "Receptionist" ? ActiveColor : TransparentColor;
+            ErrorText.Text = "";
         }
 
-        private void StaffButton_Click(object sender, RoutedEventArgs e)
-        {
-            _selectedRole = "Staff";
-
-            LoginTitle.Text = "STAFF LOGIN";
-
-            StaffButton.Background = ActiveColor;
-            StaffButton.Foreground = Brushes.White;
-
-            UserButton.Background = TransparentColor;
-            UserButton.Foreground = Brushes.White;
-        }
+        private void CustomerButton_Click(object sender, RoutedEventArgs e) => SelectRole("Customer");
+        private void StaffButton_Click(object sender, RoutedEventArgs e) => SelectRole("Staff");
+        private void RecepButton_Click(object sender, RoutedEventArgs e) => SelectRole("Receptionist");
 
         private void ShowPasswordButton_Click(object sender, RoutedEventArgs e)
         {
@@ -119,24 +107,8 @@ namespace Animal_Spa
 
             
 
-            if (_selectedRole == "Staff")
-            {
-                if (username == "admin" && password == "123456")
-                {
-                    MainWindow receptionistWindow = new MainWindow("Receptionist");
-                    receptionistWindow.Show();
-                    Close();
-                    return;
-                }
-
-                MainWindow staffWindow = new MainWindow("Staff");
-                staffWindow.Show();
-                Close();
-                return;
-            }
-
-            MainWindow customerWindow = new MainWindow("Customer");
-            customerWindow.Show();
+            MainWindow dashboardWindow = new MainWindow(_selectedRole);
+            dashboardWindow.Show();
             Close();
         }
     }

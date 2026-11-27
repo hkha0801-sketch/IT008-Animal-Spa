@@ -62,7 +62,7 @@
   </UserControl.Resources>
   <!-- Viewbox phóng to hoặc thu nhỏ nội dung; Uniform giữ đúng tỷ lệ -->
   <Viewbox Stretch="Uniform">
-    <Grid Width="1770" Height="1100">
+    <Grid Width="1630" Height="1020">
       <Border Width="1630" Height="1020" Background="#EEF6FC" BorderBrush="#A8C9E8" BorderThickness="2" CornerRadius="38" HorizontalAlignment="Center" VerticalAlignment="Center">
         <Grid>
           <Grid.RowDefinitions>

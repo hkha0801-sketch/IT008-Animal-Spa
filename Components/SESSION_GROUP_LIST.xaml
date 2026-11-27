@@ -2,7 +2,7 @@
  <UserControl.Resources>
   <Style TargetType="Button"><Setter Property="Background" Value="#449BE0"/><Setter Property="Foreground" Value="White"/><Setter Property="Padding" Value="14,7"/><Setter Property="Margin" Value="4"/><Setter Property="BorderThickness" Value="0"/><Setter Property="FontWeight" Value="Bold"/><Setter Property="Cursor" Value="Hand"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button"><Border Background="{TemplateBinding Background}" CornerRadius="5" Padding="{TemplateBinding Padding}"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border></ControlTemplate></Setter.Value></Setter><Style.Triggers><Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.45"/></Trigger></Style.Triggers></Style>
  </UserControl.Resources>
- <Border Background="#EEF5FA" CornerRadius="12" MinHeight="650"><Grid><Grid.RowDefinitions><RowDefinition Height="70"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+ <Viewbox Stretch="Uniform"><Border Background="#EEF5FA" CornerRadius="12" Width="704" Height="800"><Grid><Grid.RowDefinitions><RowDefinition Height="70"/><RowDefinition Height="*"/></Grid.RowDefinitions>
  <Border Background="#ABC8E5" CornerRadius="12,12,0,0" Padding="16,8"><DockPanel><Image DockPanel.Dock="Right" Source="/Animal-Spa;component/Asset/animal/CAT.png" Width="48"/><StackPanel><TextBlock Text="SESSION GROUP" FontSize="25" FontWeight="Bold"/><TextBlock Text="Monitor and manage service sessions" Foreground="#526D80"/></StackPanel></DockPanel></Border>
  <Grid Grid.Row="1" Margin="14"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
  <UniformGrid Columns="3" Margin="0,0,0,10">
@@ -14,4 +14,4 @@
  <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto"><StackPanel x:Name="Rows"/></ScrollViewer>
  <DockPanel Grid.Row="3" Margin="0,8,0,0"><Button x:Name="More" DockPanel.Dock="Right" Content="Load More" Background="#D9D9D9" Foreground="#142735" Click="More_Click"/><TextBlock x:Name="Count" VerticalAlignment="Center" TextWrapping="Wrap" Foreground="#526D80"/></DockPanel>
  </Grid></Grid></Border>
-</UserControl>
+</Viewbox></UserControl>

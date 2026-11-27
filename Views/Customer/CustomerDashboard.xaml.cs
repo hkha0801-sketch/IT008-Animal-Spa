@@ -16,12 +16,15 @@ namespace Animal_Spa.Views.Customer
             InitializeComponent();
             if (DesignerProperties.GetIsInDesignMode(this)) return;
 
+            FormCustomer.UseCustomerLayout();
+            AddPet.UseCustomerLayout();
             Category.SetCustomerMode();
             Service.SetCustomerMode();
             Category.OpenOnCardClick = true;
             Service.OpenOnCardClick = true;
             CustomerDetail.LoadCustomer(MockCustomerId);
             CustomerDetail.SetCustomerMode();
+            CustomerDetail.UseWideCustomerLayout();
             CustomerDetail.PetRequested += ShowPet;
             CustomerDetail.ViewCustomerRequested += ShowCustomerForm;
             CustomerDetail.EditCustomerRequested += ShowCustomerForm;

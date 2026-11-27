@@ -7,7 +7,7 @@
  mc:Ignorable="d" d:DesignWidth="1584" d:DesignHeight="924" Background="White" FontFamily="{StaticResource Baloo2}">
  <UserControl.Resources>
   <Style x:Key="DashboardButtonStyle" TargetType="Button">
-   <Setter Property="Margin" Value="0,5,12,5"/><Setter Property="Padding" Value="8"/><Setter Property="BorderThickness" Value="0"/><Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Margin" Value="0,5,12,5"/><Setter Property="Padding" Value="4"/><Setter Property="BorderThickness" Value="0"/><Setter Property="Cursor" Value="Hand"/>
    <Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="VerticalContentAlignment" Value="Stretch"/>
    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button"><Border x:Name="Tile" Background="{TemplateBinding Background}" CornerRadius="24" Padding="{TemplateBinding Padding}"><ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/></Border><ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Tile" Property="Opacity" Value="0.85"/></Trigger><Trigger Property="IsPressed" Value="True"><Setter TargetName="Tile" Property="Opacity" Value="0.7"/></Trigger><Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Tile" Property="BorderBrush" Value="#449BE0"/><Setter TargetName="Tile" Property="BorderThickness" Value="2"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
   </Style>
@@ -15,16 +15,16 @@
  <Grid x:Name="DashboardLayout" ClipToBounds="True">
   <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
   <Grid x:Name="FixedPanel" Grid.Column="0" Margin="24,20,12,24">
-   <Grid.RowDefinitions><RowDefinition Height="49*"/><RowDefinition Height="51*"/></Grid.RowDefinitions>
+   <Grid.RowDefinitions><RowDefinition Height="55*"/><RowDefinition Height="45*"/></Grid.RowDefinitions>
    <Grid Grid.Row="0">
     <components:CUSTOMER_DETAIL x:Name="CustomerDetail"/>
     <Button Content="Logout" Click="Logout_Click" HorizontalAlignment="Right" VerticalAlignment="Top" Padding="9,2" Background="White" Foreground="Black" BorderThickness="0" Cursor="Hand"/>
    </Grid>
-   <Grid x:Name="NavigationTiles" Grid.Row="1" Margin="0,12,0,0">
+   <Grid x:Name="NavigationTiles" Grid.Row="1" Margin="0,6,0,0">
     <Grid.RowDefinitions><RowDefinition/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
-    <Button x:Name="ProfileNavButton" Tag="profile" Grid.Row="0" Style="{StaticResource DashboardButtonStyle}" Margin="0,12,0,12" Background="#ABC8E5" Click="Navigate_Click" AutomationProperties.Name="EDIT PROFILE"><Viewbox Stretch="Uniform" StretchDirection="DownOnly"><StackPanel Width="230"><Image Source="/Animal-Spa;component/Asset/ICON-EDITIPROFILE.BUTTON.jpg" Width="44" Height="44" Stretch="Uniform" HorizontalAlignment="Center"/><TextBlock Text="EDIT PROFILE" Foreground="Black" FontSize="20" FontWeight="SemiBold" TextAlignment="Center" Margin="0,3,0,0"/></StackPanel></Viewbox></Button>
-    <Button x:Name="CatalogNavButton" Tag="catalog" Grid.Row="1" Style="{StaticResource DashboardButtonStyle}" Margin="0,12,0,12" Background="#ABC8E5" Click="Navigate_Click" AutomationProperties.Name="CATEGORY"><Viewbox Stretch="Uniform" StretchDirection="DownOnly"><StackPanel Width="230"><Image Source="/Animal-Spa;component/Asset/ICON-CATEGORY.BUTTON.jpg" Width="44" Height="44" Stretch="Uniform" HorizontalAlignment="Center"/><TextBlock Text="CATEGORY" Foreground="Black" FontSize="20" FontWeight="SemiBold" TextAlignment="Center" Margin="0,3,0,0"/></StackPanel></Viewbox></Button>
-    <Button x:Name="HomeNavButton" Tag="home" Grid.Row="2" Style="{StaticResource DashboardButtonStyle}" Margin="0,12,0,12" Background="#D9D9D9" Click="Navigate_Click" AutomationProperties.Name="CLEAR"><Viewbox Stretch="Uniform" StretchDirection="DownOnly"><StackPanel Width="230"><Image Source="/Animal-Spa;component/Asset/ICON-CLEAR.BUTTON.jpg" Width="44" Height="44" Stretch="Uniform" HorizontalAlignment="Center"/><TextBlock Text="CLEAR" Foreground="Black" FontSize="20" FontWeight="SemiBold" TextAlignment="Center" Margin="0,3,0,0"/></StackPanel></Viewbox></Button>
+    <Button x:Name="ProfileNavButton" Tag="profile" Grid.Row="0" Style="{StaticResource DashboardButtonStyle}" Margin="0,5,0,5" Background="#ABC8E5" Click="Navigate_Click" AutomationProperties.Name="EDIT PROFILE"><Viewbox Stretch="Uniform" StretchDirection="DownOnly"><StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center"><Image Source="/Animal-Spa;component/Asset/ICON-EDITIPROFILE.BUTTON.jpg" Width="28" Height="28" Stretch="Uniform" HorizontalAlignment="Center"/><TextBlock Text="EDIT PROFILE" Foreground="Black" FontSize="18" FontWeight="Bold" VerticalAlignment="Center" TextAlignment="Center" Margin="10,0,0,0"/></StackPanel></Viewbox></Button>
+    <Button x:Name="CatalogNavButton" Tag="catalog" Grid.Row="1" Style="{StaticResource DashboardButtonStyle}" Margin="0,5,0,5" Background="#ABC8E5" Click="Navigate_Click" AutomationProperties.Name="CATEGORY"><Viewbox Stretch="Uniform" StretchDirection="DownOnly"><StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center"><Image Source="/Animal-Spa;component/Asset/ICON-CATEGORY.BUTTON.jpg" Width="28" Height="28" Stretch="Uniform" HorizontalAlignment="Center"/><TextBlock Text="CATEGORY" Foreground="Black" FontSize="18" FontWeight="Bold" VerticalAlignment="Center" TextAlignment="Center" Margin="10,0,0,0"/></StackPanel></Viewbox></Button>
+    <Button x:Name="HomeNavButton" Tag="home" Grid.Row="2" Style="{StaticResource DashboardButtonStyle}" Margin="0,5,0,5" Background="#D9D9D9" Click="Navigate_Click" AutomationProperties.Name="CLEAR"><Viewbox Stretch="Uniform" StretchDirection="DownOnly"><StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center"><Image Source="/Animal-Spa;component/Asset/ICON-CLEAR.BUTTON.jpg" Width="28" Height="28" Stretch="Uniform" HorizontalAlignment="Center"/><TextBlock Text="CLEAR" Foreground="Black" FontSize="18" FontWeight="Bold" VerticalAlignment="Center" TextAlignment="Center" Margin="10,0,0,0"/></StackPanel></Viewbox></Button>
    </Grid>
   </Grid>
   <Grid x:Name="Workspace" Grid.Column="1" Margin="12,20,24,24" ClipToBounds="True">
@@ -32,15 +32,15 @@
     <Grid>
      <StackPanel x:Name="HomeSection"/>
      <Grid x:Name="CatalogSection" Visibility="Collapsed">
-      <components:CATEGORY x:Name="Category"/>
-      <Grid x:Name="ServiceResults" Visibility="Collapsed"><components:SERVICE_LIST x:Name="Service"/></Grid>
-      <Grid x:Name="ServiceDetails" Visibility="Collapsed"><components:SERVICE_DETAIL x:Name="ServiceDetail"/></Grid>
+      <components:CATEGORY x:Name="Category" Height="{Binding ActualHeight, ElementName=Workspace}"/>
+      <Grid x:Name="ServiceResults" Visibility="Collapsed"><components:SERVICE_LIST x:Name="Service" Height="{Binding ActualHeight, ElementName=Workspace}"/></Grid>
+      <Grid x:Name="ServiceDetails" Visibility="Collapsed"><components:SERVICE_DETAIL x:Name="ServiceDetail" Height="{Binding ActualHeight, ElementName=Workspace}"/></Grid>
      </Grid>
     </Grid>
    </ScrollViewer>
    <Grid x:Name="ProfileSection" Visibility="Collapsed">
-    <components:FORM_CUSTOMER x:Name="FormCustomer" Visibility="Collapsed"/>
-    <components:FORM_PET x:Name="AddPet" Visibility="Collapsed"/>
+    <components:FORM_CUSTOMER x:Name="FormCustomer" Visibility="Collapsed" Height="{Binding ActualHeight, ElementName=Workspace}"/>
+    <components:FORM_PET x:Name="AddPet" Visibility="Collapsed" Height="{Binding ActualHeight, ElementName=Workspace}"/>
    </Grid>
   </Grid>
  </Grid>

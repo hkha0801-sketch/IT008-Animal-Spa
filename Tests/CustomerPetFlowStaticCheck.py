@@ -15,7 +15,7 @@ for field in ['Name','Type','DateOfBirth','SpecialNote','Weight','Height','Gende
     assert 'pet.'+field in f
 for field in ['PetName','Species','Special','BirthDay','Weight','Height']:
     assert field+'TextBox.IsReadOnly = view' in f
-for token in ['UploadPhotoArea.IsHitTestVisible = !view','SaveButton.Visibility = view ? Visibility.Collapsed','CancelButton.Content = view ? "BACK"','Canvas.SetLeft(CancelButton, FormSurface.Height == 710 ? 850 : view ? 985 : 780)','CancelRequested?.Invoke();']:
+for token in ['UploadPhotoArea.IsHitTestVisible = !view','SaveButton.Visibility = view ? Visibility.Collapsed','CancelButton.Content = view ? "BACK"','Canvas.SetLeft(CancelButton, FormSurface.Width == 704 ? 554 : FormSurface.Height == 710 ? 960 : view ? 985 : 780)','CancelRequested?.Invoke();']:
     assert token in f
 assert 'AddPet.CancelRequested += HideAddPet;' in s
 assert 'Navigate("home");' in s.split('private void HideAddPet()')[1].split('private void')[0]

@@ -23,7 +23,7 @@
 
                 <StackPanel>
                     
-                    <Border Width="270"
+                    <Border Width="450"
                             Height="55"
                             Background="#E1E1E1"
                             CornerRadius="28"
@@ -35,12 +35,13 @@
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition/>
                                 <ColumnDefinition/>
+                                <ColumnDefinition/>
                             </Grid.ColumnDefinitions>
 
-                            <Button x:Name="UserButton"
+                            <Button x:Name="CustomerButton"
                                     Grid.Column="0"
-                                    Content="USER"
-                                    Click="UserButton_Click"
+                                    Content="CUSTOMER"
+                                    Click="CustomerButton_Click"
                                     FontFamily="Baloo 2"
                                     FontSize="22"
                                     FontWeight="Bold"
@@ -99,12 +100,43 @@
 
                             </Button>
 
+                            <Button x:Name="RecepButton"
+                                    Grid.Column="2"
+                                    Content="RECEP"
+                                    Click="RecepButton_Click"
+                                    FontFamily="Baloo 2"
+                                    FontSize="22"
+                                    FontWeight="Bold"
+                                    Foreground="White"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    Cursor="Hand">
+
+                                <Button.Template>
+
+                                    <ControlTemplate TargetType="Button">
+
+                                        <Border Background="{TemplateBinding Background}"
+                                                CornerRadius="28">
+
+                                            <ContentPresenter
+                                                HorizontalAlignment="Center"
+                                                VerticalAlignment="Center"/>
+
+                                        </Border>
+
+                                    </ControlTemplate>
+
+                                </Button.Template>
+
+                            </Button>
+
                         </Grid>
 
                     </Border>
 
                     <TextBlock x:Name="LoginTitle"
-                               Text="USER LOGIN"
+                               Text="CUSTOMER LOGIN"
                                FontFamily="Baloo 2"
                                FontSize="68"
                                FontWeight="ExtraBold"

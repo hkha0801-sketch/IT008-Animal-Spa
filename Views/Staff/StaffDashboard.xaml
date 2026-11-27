@@ -16,23 +16,23 @@
   <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
   <Border Grid.Column="0" Margin="14,16,12,20" Background="#EEF4FA" CornerRadius="12" Padding="8,14,8,14">
    <Grid x:Name="FixedPanel" ClipToBounds="True">
-    <Grid.RowDefinitions><RowDefinition Height="17*"/><RowDefinition Height="18*"/><RowDefinition Height="35*"/><RowDefinition Height="25*"/></Grid.RowDefinitions>
-    <components:STAFF_PROFILE_CARD x:Name="StaffCard" Grid.Row="0" Margin="0,0,0,4"/>
-    <Border Grid.Row="1" Background="#ABC8E5" CornerRadius="8" Padding="14" Margin="0,0,0,8">
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="170"/></Grid.RowDefinitions>
+    <components:STAFF_PROFILE_CARD x:Name="StaffCard" Grid.Row="0" Margin="0,0,0,8"/>
+    <Border Grid.Row="1" Background="#ABC8E5" CornerRadius="8" Padding="12" Margin="0,0,0,10">
      <Grid><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
       <TextBlock Text="TODAY'S SHIFT" FontWeight="Bold" FontSize="16" Foreground="#142735"/>
-      <DockPanel Grid.Row="1" VerticalAlignment="Top" Margin="0,4,0,0">
-       <TextBlock x:Name="ShiftStatus" DockPanel.Dock="Right" Text="UNAVAILABLE" FontSize="15" FontWeight="Bold" Foreground="#526D80" Margin="10,3,0,0"/>
-       <TextBlock x:Name="ShiftHours" Text="—" FontSize="26" FontWeight="Bold" Foreground="#142735" TextWrapping="Wrap"/>
+      <DockPanel Grid.Row="1" VerticalAlignment="Top" Margin="0,2,0,0">
+       <TextBlock x:Name="ShiftStatus" DockPanel.Dock="Right" Text="UNAVAILABLE" FontSize="14" FontWeight="Bold" Foreground="#526D80" Margin="10,2,0,0"/>
+       <TextBlock x:Name="ShiftHours" Text="—" FontSize="22" FontWeight="Bold" Foreground="#142735" TextWrapping="Wrap"/>
       </DockPanel>
      </Grid>
     </Border>
-    <Grid Grid.Row="2" Margin="0,3,0,12">
+    <Grid Grid.Row="2" Margin="0,2,0,8">
      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
      <TextBlock Text="ASSIGNED TASKS" FontSize="18" FontWeight="Bold" Foreground="#142735" Margin="4,0,0,8"/>
      <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel x:Name="AssignedTaskCards"/></ScrollViewer>
     </Grid>
-    <Grid x:Name="NavigationTiles" Grid.Row="3">
+    <Grid x:Name="NavigationTiles" Grid.Row="3" Margin="0,4,0,0">
      <Grid.RowDefinitions><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
      <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
      <Button x:Name="SessionsNavButton" Tag="sessions" Grid.Row="0" Grid.Column="0" Style="{StaticResource DashboardButtonStyle}" Margin="4" Background="#ABC8E5" Click="Navigate_Click" AutomationProperties.Name="MY TASKS"><Viewbox Stretch="Uniform" StretchDirection="DownOnly"><StackPanel Width="230"><Image Source="/Animal-Spa;component/Asset/ICON-MYTASK.BUTTON.jpg" Width="44" Height="44" Stretch="Uniform" HorizontalAlignment="Center"/><TextBlock Text="MY TASKS" Foreground="Black" FontSize="20" FontWeight="SemiBold" TextAlignment="Center" Margin="0,3,0,0"/></StackPanel></Viewbox></Button>
@@ -46,9 +46,9 @@
    <ScrollViewer x:Name="ContentScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" HorizontalContentAlignment="Stretch">
     <Grid>
      <StackPanel x:Name="HomeSection"/>
-     <StackPanel x:Name="SessionsSection" Visibility="Collapsed"><components:MY_TASKS x:Name="MyTasks"/><Grid MinHeight="690" x:Name="TaskDetailArea" Visibility="Collapsed"><ContentControl x:Name="TaskDetailHost"/><ContentControl x:Name="TaskDialogHost" HorizontalAlignment="Center" VerticalAlignment="Center"/></Grid></StackPanel>
-     <StackPanel x:Name="ScheduleSection" Visibility="Collapsed"><Grid MinHeight="690"><components:MY_SHIFT x:Name="MyShift"/><ContentControl x:Name="ShiftDialogHost" HorizontalAlignment="Center" VerticalAlignment="Center"/></Grid></StackPanel>
-     <StackPanel x:Name="StaffProfileSection" Visibility="Collapsed"><components:NOTIFICATIONS x:Name="Notifications"/></StackPanel>
+     <StackPanel x:Name="SessionsSection" Visibility="Collapsed"><components:MY_TASKS x:Name="MyTasks" Height="{Binding ActualHeight, ElementName=Workspace}"/><Grid x:Name="TaskDetailArea" Visibility="Collapsed" Height="{Binding ActualHeight, ElementName=Workspace}"><ContentControl x:Name="TaskDetailHost" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/><ContentControl x:Name="TaskDialogHost" HorizontalAlignment="Center" VerticalAlignment="Center" Width="490" Height="300" MaxWidth="{Binding ActualWidth, ElementName=Workspace}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/></Grid></StackPanel>
+     <StackPanel x:Name="ScheduleSection" Visibility="Collapsed"><Grid Height="{Binding ActualHeight, ElementName=Workspace}"><components:MY_SHIFT x:Name="MyShift" Height="{Binding ActualHeight, ElementName=Workspace}"/><ContentControl x:Name="ShiftDialogHost" HorizontalAlignment="Center" VerticalAlignment="Center" Width="490" Height="300" MaxWidth="{Binding ActualWidth, ElementName=Workspace}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/></Grid></StackPanel>
+     <StackPanel x:Name="StaffProfileSection" Visibility="Collapsed"><components:NOTIFICATIONS x:Name="Notifications" Height="{Binding ActualHeight, ElementName=Workspace}"/></StackPanel>
     </Grid>
    </ScrollViewer>
   </Grid>

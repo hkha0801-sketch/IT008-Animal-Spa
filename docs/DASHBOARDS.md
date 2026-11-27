@@ -49,11 +49,11 @@ python Tests/DashboardStaticCheck.py
 
 Thử thủ công:
 
-1. Đăng nhập nhánh **Staff** với `admin / 123456` (tài khoản demo gốc) để vào Receptionist. Duyệt menu Khách hàng, vào chi tiết/thêm thú cưng, trở về danh sách, vào Danh mục & dịch vụ rồi chọn dịch vụ để đến Booking.
+1. Chọn **RECEP** và nhập username/password không trống để vào Receptionist (Offline Demo). Duyệt menu Khách hàng, vào chi tiết/thêm thú cưng, trở về danh sách, vào Danh mục & dịch vụ rồi chọn dịch vụ để đến Booking.
 2. Tạo booking hợp lệ → Room & Staff hiện sau khi lưu → xác nhận booking, chọn phòng/nhân viên Available, lưu session → về tab quản lý booking.
 3. Click menu Phòng & nhân viên: không được phân công nếu chưa chọn booking. Vào tab quản lý để chọn booking CONFIRMED.
 4. Đăng nhập **User** → Customer: kiểm tra hồ sơ mẫu, danh mục/dịch vụ, không còn thao tác `Choose`; tab lịch hẹn/thanh toán chưa có chức năng.
-5. Đăng nhập **Staff** bằng tài khoản demo khác admin → Staff: kiểm tra cả 4 mục đều là placeholder, không thấy thông tin booking của lễ tân.
+5. Chọn **STAFF** và nhập username/password không trống → Staff: kiểm tra cả 4 mục đều là placeholder, không thấy thông tin booking của lễ tân.
 6. Kiểm tra Đăng xuất ở 3 Dashboard.
 
 > Chưa build/chạy GUI trên Windows trong môi trường tạo bản cập nhật. XAML đúng cú pháp XML không bảo đảm chắc chắn WPF chạy không lỗi.

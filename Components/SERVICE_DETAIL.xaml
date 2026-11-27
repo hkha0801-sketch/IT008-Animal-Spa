@@ -43,7 +43,7 @@
     </Style>
   </UserControl.Resources>
   <Viewbox Stretch="Uniform">
-    <Grid Width="704" Height="938" Background="#ABC8E5">
+    <Grid Width="704" Height="800" Background="#ABC8E5">
       <Grid.RowDefinitions>
         <RowDefinition Height="70"/>
         <RowDefinition Height="*"/>
@@ -102,14 +102,14 @@
               </StackPanel>
             </Grid>
             <Border Grid.Row="1" Background="#ABC8E5" CornerRadius="14" Padding="12">
-              <StackPanel>
+              <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel>
                 <TextBlock Text="Service description" FontSize="19"/>
                 <TextBlock x:Name="DescriptionText" TextWrapping="Wrap" FontSize="15" Margin="0,8,0,0"/>
-              </StackPanel>
+              </StackPanel></ScrollViewer>
             </Border>
           </Grid>
         </Border>
-        <Border Grid.Column="2" Background="White" CornerRadius="15" Padding="9" VerticalAlignment="Top" MinHeight="520">
+        <Border Grid.Column="2" Background="White" CornerRadius="15" Padding="9" VerticalAlignment="Top" MinHeight="0">
           <StackPanel>
             <TextBlock Text="PRICING MATRIX" FontSize="20" FontWeight="ExtraBold"/>
             <TextBlock Text="Price varies by animal type and weight" FontSize="12" TextWrapping="Wrap"/>

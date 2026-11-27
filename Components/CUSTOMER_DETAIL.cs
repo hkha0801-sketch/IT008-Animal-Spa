@@ -19,6 +19,19 @@ namespace Animal_Spa.Components
         private CustomerDetailItem? _customer;
         public CustomerDetailItem? CurrentCustomer => _customer;
         private bool _customerMode;
+        private bool _wideLayoutApplied;
+        public void UseWideCustomerLayout()
+        {
+            if (_wideLayoutApplied) return;
+            _wideLayoutApplied = true;
+            ProfileCanvas.Width = 1630;
+            ProfileCanvas.Height = 830;
+            ProfileDesign.Width = 1630;
+            ProfileDesign.Height = 830;
+            foreach (System.Windows.UIElement child in ProfileCanvas.Children)
+                if (!double.IsNaN(System.Windows.Controls.Canvas.GetLeft(child)))
+                    System.Windows.Controls.Canvas.SetLeft(child, System.Windows.Controls.Canvas.GetLeft(child) - 70);
+        }
         public void SetCustomerMode() { _customerMode = true; DeactivateCustomerButton.Visibility = Visibility.Collapsed; ViewProfileButton.Visibility = Visibility.Visible; AddPetSmall.Visibility = AddPetLarge.Visibility = Visibility.Collapsed; }
         private void PetCard_Click(object sender, System.Windows.Input.MouseButtonEventArgs e)
         { if (sender is FrameworkElement { DataContext: PetDetailItem pet }) PetRequested?.Invoke(pet); }
@@ -32,6 +45,7 @@ namespace Animal_Spa.Components
         public CUSTOMER_DETAIL()
         {
             InitializeComponent();
+            UseWideCustomerLayout();
         }
 
         // Tải dữ liệu mẫu theo mã khách hàng và hiển thị thông tin cùng danh sách thú cưng.

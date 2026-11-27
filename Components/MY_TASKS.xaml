@@ -2,11 +2,11 @@
  <UserControl.Resources>
   <Style TargetType="Button"><Setter Property="Background" Value="#449BE0"/><Setter Property="Foreground" Value="White"/><Setter Property="Padding" Value="12,7"/><Setter Property="Margin" Value="3"/><Setter Property="BorderThickness" Value="0"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button"><Border Background="{TemplateBinding Background}" CornerRadius="5" Padding="{TemplateBinding Padding}"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border></ControlTemplate></Setter.Value></Setter></Style>
  </UserControl.Resources>
- <Border Background="#EEF5FA" CornerRadius="12" MinHeight="690"><Grid>
+ <Viewbox Stretch="Uniform"><Border Background="#EEF5FA" CornerRadius="12" Width="704" Height="800"><Grid>
   <Grid.RowDefinitions><RowDefinition Height="70"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
   <Border Background="#ABC8E5" CornerRadius="12,12,0,0" Padding="16,8"><DockPanel><Image DockPanel.Dock="Right" Source="/Animal-Spa;component/Asset/animal/CAT.png" Width="48"/><StackPanel><TextBlock Text="MY TASKS" FontSize="25" FontWeight="Bold"/><TextBlock Text="Your assigned service sessions" Foreground="#526D80"/></StackPanel></DockPanel></Border>
   <Border Grid.Row="1" Background="White" Margin="14,12,14,8" Padding="10" CornerRadius="8"><StackPanel><TextBlock Text="Search" FontWeight="Bold"/><TextBox x:Name="SearchBox" AutomationProperties.Name="Service / pet / session ID" ToolTip="Service / pet / session ID" Background="#EEF5FA" Padding="8" BorderThickness="0" TextChanged="Search_Changed"/><TextBlock Text="Service / pet / session ID" Foreground="#526D80" FontSize="12"/><WrapPanel x:Name="Filters"><Button Content="ALL" Tag="ALL" Click="Filter_Click"/><Button Content="WAITING" Tag="WAITING" Click="Filter_Click"/><Button Content="IN_PROGRESS" Tag="IN_PROGRESS" Click="Filter_Click"/><Button Content="COMPLETED" Tag="COMPLETED" Click="Filter_Click"/><Button Content="CANCELLED" Tag="CANCELLED" Click="Filter_Click"/></WrapPanel></StackPanel></Border>
   <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel x:Name="TaskCards" Margin="14,4"/></ScrollViewer>
   <DockPanel Grid.Row="3" Margin="14"><Button DockPanel.Dock="Right" Content="Refresh" Background="#D9D9D9" Foreground="#142735" Click="Refresh_Click" MinWidth="100"/><TextBlock x:Name="CountText" VerticalAlignment="Center" Foreground="#526D80" TextWrapping="Wrap"/></DockPanel>
  </Grid></Border>
-</UserControl>
+</Viewbox></UserControl>

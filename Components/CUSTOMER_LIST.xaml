@@ -44,7 +44,7 @@
 
     <!-- Viewbox phóng to hoặc thu nhỏ nội dung; Uniform giữ đúng tỷ lệ -->
     <Viewbox Stretch="Uniform">
-        <Grid Width="1770" Height="1012" ClipToBounds="True">
+        <Grid Width="1651" Height="900" ClipToBounds="True">
 
             <Image Source="/Animal-Spa;component/Asset/BACKGROUND-COSTUMER LIST.jpg"
                    Stretch="Fill"/>
@@ -52,8 +52,8 @@
             <!-- Canvas cho phép đặt đối tượng ở vị trí cụ thể -->
             <Canvas>
 
-                <Border Canvas.Left="55"
-                        Canvas.Top="78"
+                <Border Canvas.Left="0"
+                        Canvas.Top="40"
                         Width="1010"
                         Height="325"
                         Background="#FAFAFA"
@@ -117,8 +117,8 @@
                     </Grid>
                 </Border>
 
-                <Border Canvas.Left="1130"
-                        Canvas.Top="325"
+                <Border Canvas.Left="1085"
+                        Canvas.Top="290"
                         Width="510"
                         Height="92"
                         Background="White"
@@ -157,30 +157,30 @@
                     </Grid>
                 </Border>
 
-                <ScrollViewer Canvas.Left="55"
-                              Canvas.Top="500"
+                <ScrollViewer Canvas.Left="0"
+                              Canvas.Top="410"
                               Width="1651"
-                              Height="500"
+                              Height="470"
                               HorizontalScrollBarVisibility="Auto"
                               VerticalScrollBarVisibility="Disabled"
                               PanningMode="HorizontalOnly">
-                    <Grid Width="1651">
+                    <Grid MinWidth="1651">
                         <ItemsControl x:Name="CustomerItemsControl" local:CARD_CUSTOMER.DetailRequested="CardDetail_Click"
-                                  ItemsSource="{Binding CustomersView}" Margin="24,0,-24,0">
+                                  ItemsSource="{Binding CustomersView}" Margin="0">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
                                     <StackPanel Orientation="Horizontal"/>
                                 </ItemsPanelTemplate>
                             </ItemsControl.ItemsPanel>
 
-                            <ItemsControl.ItemTemplate><DataTemplate><local:CARD_CUSTOMER Width="240" Height="500"><local:CARD_CUSTOMER.LayoutTransform><ScaleTransform ScaleX="1" ScaleY="1"/></local:CARD_CUSTOMER.LayoutTransform></local:CARD_CUSTOMER></DataTemplate></ItemsControl.ItemTemplate>
+                            <ItemsControl.ItemTemplate><DataTemplate><local:CARD_CUSTOMER Width="275" Height="470"><local:CARD_CUSTOMER.LayoutTransform><ScaleTransform ScaleX="1" ScaleY="1"/></local:CARD_CUSTOMER.LayoutTransform></local:CARD_CUSTOMER></DataTemplate></ItemsControl.ItemTemplate>
                         </ItemsControl>
                     </Grid>
                 </ScrollViewer>
 
                 <TextBlock x:Name="EmptyText"
-                           Canvas.Left="690"
-                           Canvas.Top="700"
+                           Canvas.Left="575"
+                           Canvas.Top="620"
                            Width="500"
                            Text="No customers found."
                            FontSize="30"

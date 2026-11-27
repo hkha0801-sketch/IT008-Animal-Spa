@@ -159,7 +159,7 @@ namespace Animal_Spa.Views.Receptionist
         {
             var window = new Window
             {
-                Owner = Window.GetWindow(this), Content = content, Width = 490, Height = 295,
+                Owner = Window.GetWindow(this), Content = content, Width = 490, Height = 300,
                 WindowStartupLocation = WindowStartupLocation.CenterOwner,
                 WindowStyle = WindowStyle.None, ResizeMode = ResizeMode.NoResize,
                 AllowsTransparency = true, Background = Brushes.Transparent, ShowInTaskbar = false
