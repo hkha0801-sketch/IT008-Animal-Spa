@@ -15,13 +15,33 @@ namespace Animal_Spa.Components
     {
         private PetDetailItem? _loadedPet;
         public event Action<PetDetailItem>? DeactivatePetRequested;
-        public void EnableDeactivation(bool enabled) => DeactivatePetButton.Visibility = enabled && Mode == "EDIT" && _loadedPet != null ? Visibility.Visible : Visibility.Collapsed;
+        public event Action<int, PetDetailItem>? SaveRequested;
+        public void EnableDeactivation(bool enabled) {
+            DeactivatePetButton.Visibility = enabled && Mode == "EDIT" && _loadedPet != null ? Visibility.Visible : Visibility.Collapsed;
+            if (Mode == "EDIT") { CancelButton.Visibility = Visibility.Collapsed; SaveButton.IsEnabled = enabled; }
+        }
         private void DeactivatePet_Click(object sender, RoutedEventArgs e) { if (Mode == "EDIT" && _loadedPet != null && DeactivatePetButton.Visibility == Visibility.Visible) DeactivatePetRequested?.Invoke(_loadedPet); }
+        public void UseCompactLayout() {
+            FormSurface.Height = 710;
+            if (FormCanvas.Children[0] is FrameworkElement e0) { Canvas.SetLeft(e0,25); Canvas.SetTop(e0,25); e0.Width=390; }
+            if (FormCanvas.Children[1] is FrameworkElement e1) { Canvas.SetLeft(e1,435); Canvas.SetTop(e1,25); e1.Width=390; }
+            if (FormCanvas.Children[2] is FrameworkElement e2) { Canvas.SetLeft(e2,25); Canvas.SetTop(e2,130); }
+            if (FormCanvas.Children[3] is FrameworkElement e3) { Canvas.SetLeft(e3,25); Canvas.SetTop(e3,245); e3.Width=800; }
+            if (FormCanvas.Children[4] is FrameworkElement e4) { Canvas.SetLeft(e4,25); Canvas.SetTop(e4,365); e4.Width=350; }
+            if (FormCanvas.Children[5] is FrameworkElement e5) { Canvas.SetLeft(e5,395); Canvas.SetTop(e5,365); e5.Width=200; }
+            if (FormCanvas.Children[6] is FrameworkElement e6) { Canvas.SetLeft(e6,615); Canvas.SetTop(e6,365); e6.Width=210; }
+            if (FormCanvas.Children[7] is FrameworkElement e7) { Canvas.SetLeft(e7,850); Canvas.SetTop(e7,25); e7.Width=325; e7.Height=480; }
+            if (FormCanvas.Children[8] is FrameworkElement e8) { Canvas.SetLeft(e8,850); Canvas.SetTop(e8,600); e8.Width=150; }
+            if (FormCanvas.Children[9] is FrameworkElement e9) { Canvas.SetLeft(e9,850); Canvas.SetTop(e9,600); e9.Width=150; }
+            if (FormCanvas.Children[10] is FrameworkElement e10) { Canvas.SetLeft(e10,1020); Canvas.SetTop(e10,600); e10.Width=150; }
+            if (FormCanvas.Children[11] is FrameworkElement e11) { Canvas.SetLeft(e11,25); Canvas.SetTop(e11,610); e11.Width=800; }
+        }
         public string Mode { get; private set; } = "ADD";
         private void SetMode(string mode)
         {
             Mode = mode;
             DeactivatePetButton.Visibility = Visibility.Collapsed;
+            CancelButton.Visibility = Visibility.Visible; SaveButton.IsEnabled = true;
             bool view = mode == "VIEW";
             PetNameTextBox.IsReadOnly = view;
             SpeciesTextBox.IsReadOnly = view;
@@ -34,6 +54,7 @@ namespace Animal_Spa.Components
             UploadPhotoArea.Cursor = view ? Cursors.Arrow : Cursors.Hand;
             SaveButton.Visibility = view ? Visibility.Collapsed : Visibility.Visible;
             CancelButton.Content = view ? "BACK" : "Cancel";
+            Canvas.SetLeft(CancelButton, FormSurface.Height == 710 ? 850 : view ? 985 : 780);
             SaveButton.Content = mode == "EDIT" ? "Save Changes" : "Save";
         }
         public void LoadPet(int customerId, PetDetailItem pet, bool readOnly = true)
@@ -48,6 +69,7 @@ namespace Animal_Spa.Components
             HeightTextBox.Text = pet.Height;
             MaleRadioButton.IsChecked = pet.Gender == "Male";
             FemaleRadioButton.IsChecked = pet.Gender == "Female";
+            if (!string.IsNullOrEmpty(pet.PhotoPath) && File.Exists(pet.PhotoPath)) { try { SetUploadImage(LoadBitmapWithoutLockingFile(pet.PhotoPath)); _selectedPhotoPath = pet.PhotoPath; } catch { LoadDefaultUploadFrame(); } }
             SetMode(readOnly ? "VIEW" : "EDIT");
         }
         // Phát thông báo khi hủy thêm thú cưng, Action nhận phương thức void không tham số.
@@ -169,9 +191,15 @@ namespace Animal_Spa.Components
         private void Save_Click(object sender, RoutedEventArgs e)
         {
             if (Mode == "VIEW") return;
-            StatusText.Text = CurrentCustomerId is int customerId
-                ? $"UI ready for customer #{customerId} — Save is not connected to pet creation yet."
-                : "UI ready — Save is not connected to pet creation yet.";
+            if (CurrentCustomerId is not int customerId || SaveRequested == null) { StatusText.Text = "Save is unavailable."; return; }
+            if (string.IsNullOrWhiteSpace(PetNameTextBox.Text) || string.IsNullOrWhiteSpace(SpeciesTextBox.Text)) { StatusText.Text = "Name and species are required."; return; }
+            var pet = _loadedPet ?? new PetDetailItem();
+            pet.Name = PetNameTextBox.Text.Trim(); pet.Type = SpeciesTextBox.Text.Trim();
+            pet.Gender = MaleRadioButton.IsChecked == true ? "Male" : FemaleRadioButton.IsChecked == true ? "Female" : "";
+            pet.SpecialNote = SpecialTextBox.Text.Trim(); pet.DateOfBirth = BirthDayTextBox.Text.Trim();
+            pet.Weight = WeightTextBox.Text.Trim(); pet.Height = HeightTextBox.Text.Trim();
+            pet.PhotoPath = _selectedPhotoPath;
+            SaveRequested.Invoke(customerId, pet);
         }
 
         // Xóa form, bỏ mã khách hàng và phát sự kiện CancelRequested khi nhấn Cancel.
@@ -196,7 +224,10 @@ namespace Animal_Spa.Components
             _selectedPhotoPath = null;
 
             if (!keepCustomer)
+            {
                 CurrentCustomerId = null;
+                _loadedPet = null;
+            }
 
             UploadRectangle.Fill = new SolidColorBrush(Color.FromRgb(245, 245, 245));
             UploadFallback.Visibility = Visibility.Visible;

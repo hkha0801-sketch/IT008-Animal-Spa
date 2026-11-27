@@ -13,9 +13,16 @@ namespace Animal_Spa.Components
         public event Action? CancelRequested;
         public event Action<PetDetailItem>? ConfirmRequested;
         public SELECT_PET() { InitializeComponent(); }
+        public void ClearCustomer()
+        {
+            _customerId = 0; PetList.ItemsSource = null; PetList.SelectedIndex = -1;
+            EmptyText.Text = "Select a customer first."; EmptyText.Visibility = Visibility.Visible;
+            UpdateSelection();
+        }
         public void LoadCustomer(CustomerDetailItem customer)
         {
             _customerId = customer.Id;
+            EmptyText.Text = "No active registered pets. Please contact the receptionist to add a pet.";
             var pets = customer.Pets.Where(p => !p.IsInactive && !ProfileStatusDemo.IsPetInactive(p.Id) && !ProfileStatusDemo.IsCustomerInactive(customer.Id)).ToList();
             PetList.ItemsSource = pets;
             PetList.SelectedIndex = -1;

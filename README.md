@@ -1,23 +1,24 @@
 # Animal Spa
 
+WPF desktop client (.NET 8, Windows). Current baseline: offline UI development, without backend integration.
+
 ## Run on Windows
 
-Xem [hướng dẫn chạy WPF client và kiểm tra kết nối](HUONG-DAN-CHAY.md).
+Open `Animal-Spa.sln` in Visual Studio, or run:
 
-Designer stability fix:
-- Dashboard constructors skip runtime-only setup in Visual Studio Designer.
-- Image loading in SERVICE_DETAIL is guarded and cached safely.
-- AddCustomer/AddPet skip runtime image initialization at design time.
+```powershell
+dotnet build Animal-Spa.csproj
+dotnet run --project Animal-Spa.csproj
+```
 
-## Receptionist workflow (demo mới)
+Login is a local UI demo, not authentication. Do not use real credentials or deploy this baseline as a production system. Booking data is stored locally through `BookingWorkflowStore`; existing demo data and role-based dashboards are retained.
 
-Đã bổ sung tab quản lý booking ngay trong `BOOKING` và dùng lại `ROOM_STAFF` gốc cho bước chọn phòng/nhân viên sau khi tạo booking. Hai XAML thừa đã được gỡ, vẫn giữ tìm/lọc/xem chi tiết/xác nhận/hủy và kiểm tra trùng lịch trước khi tạo session. Workflow chạy bằng JSON offline; **chưa tích hợp API server**. Xem [hướng dẫn và test](docs/BOOKING_WORKFLOW.md).
+The old HTTP client, automatic server probe, retry control and old API specification have been removed from this baseline. The original ZIP retains them. See [API reset notes](docs/API_RESET.md).
 
-## Three role-based Dashboards (updated)
+## UI and tests
 
-- Receptionist: menu quản lý khách hàng, dịch vụ và booking; `ROOM_STAFF` chỉ mở trong luồng booking.
-- Customer: hồ sơ mẫu và duyệt dịch vụ; chưa có chức năng đặt lịch trực tuyến.
-- Staff: menu có placeholder cho các component chưa được phát triển.
-- Ba Dashboard đều có điều hướng và nút Đăng xuất. Không tạo số liệu thống kê mới giả lập.
-
-Xem [docs/DASHBOARDS.md](docs/DASHBOARDS.md) và chạy kiểm tra tĩnh `python Tests/DashboardStaticCheck.py`.
+- 38 shared components and three two-column dashboards.
+- Receptionist: customer, service, booking, room/staff and session views; billing is not implemented.
+- Customer: own-profile demo and service browsing.
+- Staff: task, shift and notification views; authenticated staff identity and live data remain unconnected.
+- Run static checks: `python Tests/DashboardStaticCheck.py` and the other `*StaticCheck.py` scripts.

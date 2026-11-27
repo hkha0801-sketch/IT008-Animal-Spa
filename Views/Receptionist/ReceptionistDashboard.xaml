@@ -38,12 +38,14 @@
     <Grid>
      <StackPanel x:Name="HomeSection" Visibility="Visible"/>
 <StackPanel x:Name="CustomersSection" Visibility="Collapsed">
-<components:SELECT_CUSTOMER x:Name="CustomerDirectory" Visibility="Collapsed"/>
-
-<components:CUSTOMER_DETAIL x:Name="CustomerDetail" Visibility="Collapsed"/>
-<components:FORM_CUSTOMER x:Name="AddCustomer" Visibility="Collapsed"/>
-<components:FORM_PET x:Name="AddPet" Visibility="Collapsed"/>
-                    </StackPanel>
+<Grid Height="{Binding ActualHeight, ElementName=Workspace}">
+ <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+ <components:SELECT_CUSTOMER x:Name="CustomerDirectory" Grid.RowSpan="2" Visibility="Collapsed"/>
+ <components:CUSTOMER_DETAIL x:Name="CustomerDetail" Grid.Row="0" Visibility="Collapsed"/>
+ <components:FORM_CUSTOMER x:Name="AddCustomer" Grid.Row="1" Visibility="Collapsed"/>
+ <components:FORM_PET x:Name="AddPet" Grid.Row="1" Visibility="Collapsed"/>
+ <ContentControl x:Name="DeactivateHost" Grid.RowSpan="2" HorizontalAlignment="Center" VerticalAlignment="Center" Width="490" Height="295" MaxWidth="{Binding ActualWidth, ElementName=Workspace}" Visibility="Collapsed"/>
+</Grid></StackPanel>
 <StackPanel x:Name="ServicesSection" Visibility="Collapsed">
 <components:CATEGORY x:Name="Category"/>
 <StackPanel x:Name="ServiceResults" Visibility="Collapsed">
@@ -55,19 +57,23 @@
 <components:SELECT_SERVICE_OPTION x:Name="SelectOption" Visibility="Collapsed"/>
                     </StackPanel>
 <StackPanel x:Name="BookingsSection" Visibility="Collapsed">
-<components:BOOKING x:Name="Booking"/>
-<components:SELECT_CUSTOMER x:Name="SelectCustomer" Visibility="Collapsed"/>
-<components:SELECT_PET x:Name="SelectPet" Visibility="Collapsed"/>
+<components:BOOKING x:Name="Booking"/><ContentControl x:Name="BookingEditHost" Visibility="Collapsed"/><ContentControl x:Name="BookingDialogHost" Visibility="Collapsed" Height="{Binding ActualHeight, ElementName=Workspace}" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"/>
+<Grid x:Name="PickerLayout" Visibility="Collapsed" Height="{Binding ActualHeight, ElementName=Workspace}">
+ <Grid.RowDefinitions><RowDefinition Height="3*"/><RowDefinition Height="2*"/></Grid.RowDefinitions>
+ <components:SELECT_CUSTOMER x:Name="SelectCustomer" Grid.Row="0" Visibility="Collapsed" Margin="0,0,0,6"/>
+ <Viewbox Grid.Row="1" Stretch="Uniform" StretchDirection="DownOnly"><components:SELECT_PET x:Name="SelectPet" Width="760" Visibility="Collapsed"/></Viewbox>
+</Grid>
+<components:BOOKING_RESULT x:Name="BookingResult" Visibility="Collapsed" MaxWidth="600" HorizontalAlignment="Center"/>
 <components:BOOKING_LIST x:Name="BookingList" Visibility="Collapsed"/>
 <components:BOOKING_DETAIL x:Name="BookingDetail" Visibility="Collapsed"/>
 <components:CHOOSE_ROOM_STAFF x:Name="RoomStaff" Visibility="Collapsed"/>
                     </StackPanel>
-<StackPanel x:Name="ResourcesSection" Visibility="Collapsed">
+<Grid x:Name="ResourcesSection" Visibility="Collapsed" MinHeight="{Binding ActualHeight, ElementName=Workspace}">
 <components:ROOM_STAFF x:Name="Availability"/>
 <components:ROOM_DETAIL x:Name="RoomDetail" Visibility="Collapsed"/>
 <components:STAFF_DETAIL x:Name="StaffDetail" Visibility="Collapsed"/>
-</StackPanel>
-<StackPanel x:Name="SessionGroupsSection" Visibility="Collapsed"><components:SESSION_GROUP_LIST x:Name="SessionGroups"/><components:SESSION_GROUP_DETAIL x:Name="SessionGroupDetail" Visibility="Collapsed"/><components:SESSION_DETAIL x:Name="SessionDetail" Visibility="Collapsed"/></StackPanel>
+</Grid>
+<Grid x:Name="SessionGroupsSection" Visibility="Collapsed" MinHeight="{Binding ActualHeight, ElementName=Workspace}"><components:SESSION_GROUP_LIST x:Name="SessionGroups"/><components:SESSION_GROUP_DETAIL x:Name="SessionGroupDetail" Visibility="Collapsed"/><components:SESSION_DETAIL x:Name="SessionDetail" Visibility="Collapsed"/><ContentControl x:Name="SessionDialogHost" Visibility="Collapsed" HorizontalAlignment="Center" VerticalAlignment="Center" Width="490" Height="300" MaxWidth="{Binding ActualWidth, ElementName=Workspace}"/></Grid>
 
      <StackPanel x:Name="BillingSection" Visibility="Collapsed"><Border Background="#EEF5FA" CornerRadius="12" Padding="24"><StackPanel><TextBlock Text="BILLING" FontSize="25" FontWeight="Bold"/><TextBlock Text="Billing is not available yet." TextWrapping="Wrap" Foreground="#526D80" Margin="0,8,0,0"/></StackPanel></Border></StackPanel>
     </Grid>

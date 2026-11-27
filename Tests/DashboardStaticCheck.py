@@ -38,7 +38,7 @@ assert '<components:BOOKING' in r and '<components:ROOM_STAFF' in r
 assert '<components:BOOKING' not in c and '<components:ROOM_STAFF' not in c
 assert '<components:BOOKING' not in s and '<components:ROOM_STAFF' not in s
 assert '<components:CUSTOMER_DETAIL' in c and '<components:CATEGORY' in c
-assert '<components:MY_TASKS' in s and '<components:SESSION_DETAIL' in s
+assert '<components:MY_TASKS' in s and 'TaskDetailHost' in s and 'new SESSION_DETAIL()' in (ROOT/'Views/Staff/StaffDashboard.xaml.cs').read_text()
 assert 'ServiceDetail.SetCustomerBrowseMode()' in (ROOT/'Views/Customer/CustomerDashboard.xaml.cs').read_text(encoding='utf-8')
 assert 'result.LoadBooking(created)' in (ROOT/'Views/Receptionist/ReceptionistDashboard.xaml.cs').read_text(encoding='utf-8')
 assert 'Booking.SaveRequested += CreateBookingFromCart;' in (ROOT/'Views/Receptionist/ReceptionistDashboard.xaml.cs').read_text(encoding='utf-8')

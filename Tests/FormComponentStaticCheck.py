@@ -16,5 +16,5 @@ for name in ('FORM_PET','FORM_CUSTOMER'):
     assert 'UploadPhotoArea.IsHitTestVisible = !view' in cs
     assert 'if (Mode == "VIEW") return;' in cs
 c=(r/'Views/Customer/CustomerDashboard.xaml.cs').read_text()
-assert 'AddPet.LoadPet(MockCustomerId, pet, true)' in c and 'AddPetRequested +=' not in c
+assert 'AddPet.LoadPet(customer.Id, selectedPet, true)' in c and 'AddPetRequested +=' not in c
 print('PASS: 11 component names/classes, event handlers, read-only guards and customer routing')

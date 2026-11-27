@@ -41,6 +41,14 @@ namespace Animal_Spa.Services
                         ?? throw new InvalidDataException("File dữ liệu trống.");
                     if (_state.Bookings == null || _state.Sessions == null || _state.Rooms == null || _state.Staff == null)
                         throw new InvalidDataException("File dữ liệu thiếu danh sách bắt buộc.");
+                    var demoIds = _state.Bookings.Where(b => b.Id >= 101 && b.Id <= 106 && b.PetId == null && b.Note == "Dữ liệu minh họa (offline)").Select(b => b.Id).ToHashSet();
+                    if (demoIds.Count > 0)
+                    {
+                        File.Copy(_path, _path + ".before-demo-cleanup-" + Guid.NewGuid().ToString("N") + ".bak");
+                        _state.Bookings.RemoveAll(b => demoIds.Contains(b.Id));
+                        _state.Sessions.RemoveAll(s => demoIds.Contains(s.BookingId));
+                        Persist();
+                    }
                 }
                 catch (Exception e) when (e is JsonException || e is InvalidDataException)
                 {
@@ -285,6 +293,30 @@ namespace Animal_Spa.Services
             }
         }
 
+        // Offline transition only; the caller supplies an authenticated staff identity.
+        public SpaServiceSession AdvanceStaffSession(long sessionId, long staffId, string expectedState)
+        {
+            lock (_gate)
+            {
+                var session = _state.Sessions.FirstOrDefault(s => s.Id == sessionId);
+                if (staffId <= 0 || session == null || session.StaffId != staffId || !_state.Staff.Any(s => s.Id == staffId && s.IsActive))
+                    throw new BookingWorkflowException("Session is not assigned to this active staff member.");
+                string state = session.Status switch { "ASSIGNED" => "WAITING", "WORKING" => "IN_PROGRESS", _ => session.Status };
+                if (state != expectedState || state is not ("WAITING" or "IN_PROGRESS") || RequireBooking(session.BookingId).Status != BookingStatuses.Confirmed)
+                    throw new BookingWorkflowException("Session state has changed or the booking is not confirmed.");
+                var before = Clone(_state);
+                try
+                {
+                    var now = DateTimeOffset.Now;
+                    if (state == "WAITING") { session.Status = "IN_PROGRESS"; session.ActualStart = now; session.ActualEnd = null; }
+                    else { if (session.ActualStart.HasValue && now < session.ActualStart.Value) throw new BookingWorkflowException("Local clock precedes actual start."); session.Status = "COMPLETED"; session.ActualEnd = now; }
+                    Persist();
+                }
+                catch { _state = before; throw; }
+                return Clone(session);
+            }
+        }
+
         // Two appointments touching at their endpoints do not conflict.
         public static bool Overlaps(DateTimeOffset aStart, DateTimeOffset aEnd,
             DateTimeOffset bStart, DateTimeOffset bEnd) => aStart < bEnd && bStart < aEnd;
@@ -304,35 +336,12 @@ namespace Animal_Spa.Services
 
         private static WorkflowData MakeDemoData()
         {
-            var now = DateTimeOffset.Now;
-            DateTimeOffset t(int days, int hour, int minute = 0) =>
-                new(DateTime.Today.AddDays(days).AddHours(hour).AddMinutes(minute));
-            ReceptionistBooking Sample(long id, string owner, string pet, DateTimeOffset time,
-                int minutes, string status, string service) => new()
-                {
-                    Id = id, CustomerId = id - 100, CustomerName = owner, PetName = pet,
-                    BookingTime = time, DurationMinutes = minutes, Status = status,
-                    Services = new() { new BookingLine { ServiceName = service, DurationMinutes = minutes, UnitPrice = 250000m } },
-                    Note = "Dữ liệu minh họa (offline)", CreatedAt = now, UpdatedAt = now
-                };
             return new WorkflowData
             {
                 Rooms = new() { new() { Id = 1, Name = "ROOM 1" }, new() { Id = 2, Name = "ROOM 2" }, new() { Id = 3, Name = "ROOM 3" } },
                 Staff = new() { new() { Id = 1, Name = "Nguyen Van A" }, new() { Id = 2, Name = "Nguyen Van B" }, new() { Id = 3, Name = "Nguyen Van C" } },
-                Bookings = new()
-                {
-                    Sample(101, "Võ Hải", "Milo", t(1, 9), 60, BookingStatuses.Pending, "Tắm vệ sinh"),
-                    Sample(102, "Kha Bùi", "Bông", t(1, 10), 90, BookingStatuses.Confirmed, "Cắt tỉa lông"),
-                    Sample(103, "Nguyễn An", "Miu", t(1, 10, 30), 60, BookingStatuses.Confirmed, "Spa toàn diện"),
-                    Sample(104, "Lê Minh", "Cún", t(2, 14), 45, BookingStatuses.Cancelled, "Vệ sinh tai"),
-                    Sample(105, "Trần Vy", "Lucky", t(-1, 9), 60, BookingStatuses.Completed, "Tắm vệ sinh"),
-                    Sample(106, "Võ Hải", "Coco", t(0, 15), 60, BookingStatuses.CheckedIn, "Tắm dưỡng lông")
-                },
+                Bookings = new(),
                 Sessions = new()
-                {
-                    new SpaServiceSession { Id = 1001, BookingId = 103, RoomId = 1, StaffId = 1,
-                        StartTime = t(1, 10, 30), EndTime = t(1, 11, 30), CreatedAt = now }
-                }
             };
         }
     }

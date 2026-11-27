@@ -17,6 +17,7 @@ namespace Animal_Spa.Components
         private void ViewProfile_Click(object sender, RoutedEventArgs e) { if (_customer != null) ViewCustomerRequested?.Invoke(_customer); }
         public event Action<PetDetailItem>? PetRequested;
         private CustomerDetailItem? _customer;
+        public CustomerDetailItem? CurrentCustomer => _customer;
         private bool _customerMode;
         public void SetCustomerMode() { _customerMode = true; DeactivateCustomerButton.Visibility = Visibility.Collapsed; ViewProfileButton.Visibility = Visibility.Visible; AddPetSmall.Visibility = AddPetLarge.Visibility = Visibility.Collapsed; }
         private void PetCard_Click(object sender, System.Windows.Input.MouseButtonEventArgs e)
@@ -42,8 +43,12 @@ namespace Animal_Spa.Components
             CurrentCustomerName = customer.Name;
 
             CustomerNameText.Text = customer.Name;
+            try { CustomerAvatar.Source = new System.Windows.Media.Imaging.BitmapImage(new Uri(!string.IsNullOrEmpty(customer.PhotoPath) && System.IO.File.Exists(customer.PhotoPath) ? customer.PhotoPath : "pack://application:,,,/Animal-Spa;component/Asset/ICON-COSTUMER.png", UriKind.Absolute)); }
+            catch { CustomerAvatar.Source = new System.Windows.Media.Imaging.BitmapImage(new Uri("pack://application:,,,/Animal-Spa;component/Asset/ICON-COSTUMER.png", UriKind.Absolute)); }
             bool inactive = Animal_Spa.Common.ProfileStatusDemo.IsCustomerInactive(customer.Id);
+            DeactivateCustomerButton.Visibility = Visibility.Collapsed;
             DeactivateCustomerButton.IsEnabled = !inactive;
+            AddPetSmall.Visibility = AddPetLarge.Visibility = _customerMode || inactive ? Visibility.Collapsed : Visibility.Visible;
             DeactivateCustomerButton.Content = inactive ? "INACTIVE (DEMO)" : "Deactivate Customer";
             foreach (var pet in customer.Pets) pet.IsInactive = Animal_Spa.Common.ProfileStatusDemo.IsPetInactive(pet.Id);
             CustomerPhoneText.Text = customer.Phone;
@@ -51,12 +56,21 @@ namespace Animal_Spa.Components
             NoteText.Text = customer.Note;
 
             // ItemsSource cung cấp danh sách thú cưng cho vùng biểu tượng và vùng chi tiết.
+            CustomerPetIconsControl.ItemsSource = null;
+            PetItemsControl.ItemsSource = null;
             CustomerPetIconsControl.ItemsSource = customer.Pets;
             PetItemsControl.ItemsSource = customer.Pets;
         }
 
         // Tạo dữ liệu khách hàng mẫu và các thú cưng tương ứng với mã được truyền vào.
+        private static readonly Dictionary<int, CustomerDetailItem> Profiles = new();
         public static CustomerDetailItem BuildMockCustomer(int customerId)
+        {
+            if (!Profiles.TryGetValue(customerId, out var profile)) Profiles[customerId] = profile = CreateMockCustomer(customerId);
+            return profile;
+        }
+        public static void SaveProfile(CustomerDetailItem profile) => Profiles[profile.Id] = profile;
+        private static CustomerDetailItem CreateMockCustomer(int customerId)
         {
             if (customerId == 3)
             {

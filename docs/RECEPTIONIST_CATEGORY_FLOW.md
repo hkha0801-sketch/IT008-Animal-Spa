@@ -1,0 +1,2 @@
+# Receptionist category flow
+CATEGORY menu opens browse mode. Clicking a category card opens SERVICE_LIST; clicking a service card opens SERVICE_DETAIL. Back returns to the preceding screen; category Back and CLEAR close the workspace. Existing selection/next buttons remain. Booking mode retains its original selection/confirmation behavior and SELECT_SERVICE_OPTION. Catalog CRUD remains disabled. Offline data unchanged. Static checks only; Windows WPF runtime not verified.

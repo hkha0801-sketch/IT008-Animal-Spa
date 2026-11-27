@@ -21,6 +21,7 @@ namespace Animal_Spa.Components
         public event Action<string>? CategorySelected;
         public event Action? BackRequested;
         private string? _selectedCategory;
+        public bool OpenOnCardClick { get; set; }
         private void Back_Click(object sender, RoutedEventArgs e) => BackRequested?.Invoke();
         private void Next_Click(object sender, RoutedEventArgs e) { if (_selectedCategory != null) CategorySelected?.Invoke(_selectedCategory); }
 
@@ -52,6 +53,7 @@ namespace Animal_Spa.Components
             button.BorderBrush = _selectedBorder;
             _selectedCategory = category;
             NextButton.IsEnabled = true;
+            if (OpenOnCardClick) CategorySelected?.Invoke(category);
         }
 
         // Khôi phục màu nền và viền ban đầu cho tất cả thẻ danh mục.

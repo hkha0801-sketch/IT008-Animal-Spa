@@ -28,7 +28,7 @@ namespace Animal_Spa.Components
         private bool _suppressBookingSelection;
         private bool _workflowBusy;
 
-        public bool TryGetSchedule(out string petName, out DateTimeOffset start, out string note, out string error)
+        public bool TryGetSchedule(out string petName, out DateTimeOffset start, out string note, out string error, bool allowPast = false)
         {
             petName = PetNameInput.Text.Trim();
             start = default;
@@ -47,7 +47,7 @@ namespace Animal_Spa.Components
                 return false;
             }
             start = new DateTimeOffset(DateTime.SpecifyKind(date.Date + time, DateTimeKind.Local));
-            if (start <= DateTimeOffset.Now)
+            if (!allowPast && start <= DateTimeOffset.Now)
             {
                 error = "Giờ hẹn phải nằm trong tương lai.";
                 return false;
@@ -59,6 +59,14 @@ namespace Animal_Spa.Components
         public void ShowCreateTab() => BookingTabs.SelectedIndex = 0;
         public void ShowManagementTab() => BookingTabs.SelectedIndex = 1;
 
+        public void InitializeSchedule(string phone)
+        {
+            var now = DateTime.Now;
+            var next = now.Date.AddMinutes(Math.Floor(now.TimeOfDay.TotalMinutes) + 15);
+            BookingDateInput.SelectedDate = next.Date;
+            BookingTimeInput.Text = next.ToString("HH:mm", CultureInfo.InvariantCulture);
+            ContactPhoneInput.Text = phone ?? "";
+        }
         public void ClearSchedule()
         {
             PetNameInput.Clear();

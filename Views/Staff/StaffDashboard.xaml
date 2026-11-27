@@ -46,8 +46,8 @@
    <ScrollViewer x:Name="ContentScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" HorizontalContentAlignment="Stretch">
     <Grid>
      <StackPanel x:Name="HomeSection"/>
-     <StackPanel x:Name="SessionsSection" Visibility="Collapsed"><components:MY_TASKS x:Name="MyTasks"/><components:SESSION_DETAIL x:Name="TaskDetail" Visibility="Collapsed"/></StackPanel>
-     <StackPanel x:Name="ScheduleSection" Visibility="Collapsed"><components:MY_SHIFT x:Name="MyShift"/></StackPanel>
+     <StackPanel x:Name="SessionsSection" Visibility="Collapsed"><components:MY_TASKS x:Name="MyTasks"/><Grid MinHeight="690" x:Name="TaskDetailArea" Visibility="Collapsed"><ContentControl x:Name="TaskDetailHost"/><ContentControl x:Name="TaskDialogHost" HorizontalAlignment="Center" VerticalAlignment="Center"/></Grid></StackPanel>
+     <StackPanel x:Name="ScheduleSection" Visibility="Collapsed"><Grid MinHeight="690"><components:MY_SHIFT x:Name="MyShift"/><ContentControl x:Name="ShiftDialogHost" HorizontalAlignment="Center" VerticalAlignment="Center"/></Grid></StackPanel>
      <StackPanel x:Name="StaffProfileSection" Visibility="Collapsed"><components:NOTIFICATIONS x:Name="Notifications"/></StackPanel>
     </Grid>
    </ScrollViewer>

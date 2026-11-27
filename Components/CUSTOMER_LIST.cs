@@ -43,7 +43,7 @@ namespace Animal_Spa.Components
         // Lọc khách hàng theo tên hoặc số điện thoại với từ khóa không phân biệt chữ hoa, chữ thường.
         private bool FilterCustomer(object item)
         {
-            if (item is not CustomerListItem customer)
+            if (item is not CustomerListItem customer || Animal_Spa.Common.ProfileStatusDemo.IsCustomerInactive(customer.Id))
                 return false;
 
             string keyword = SearchTextBox?.Text?.Trim() ?? string.Empty;

@@ -26,10 +26,16 @@ void MustReject(Action action, string expected, string name)
 try
 {
     var db = new BookingWorkflowStore(file);
-    Check(db.GetBookings().Count == 6, "seed booking list");
+    Check(db.GetBookings().Count == 0 && db.GetSessions().Count == 0, "fresh store is empty");
+    var testTime = DateTimeOffset.Now.AddDays(2);
+    var line = new[] { new BookingLine { ServiceName = "Bath", DurationMinutes = 60, UnitPrice = 100000 } };
+    for (int i = 1; i <= 3; i++) db.AddBooking(i, "Test customer " + i, "Pet", testTime, line, "Test fixture");
+    db.Confirm(102);
+    db.Confirm(103);
+    db.CreateSession(103, 1, 1);
     Check(db.GetBooking(101).Status == BookingStatuses.Pending, "PENDING status");
     Check(db.GetBooking(102).Status == BookingStatuses.Confirmed, "CONFIRMED status");
-    Check(db.GetSession(103) != null, "existing session in sample");
+    Check(db.GetSession(103) != null, "explicit test session");
 
     db.Confirm(101);
     Check(db.GetBooking(101).Status == BookingStatuses.Confirmed, "confirm pending");
@@ -37,8 +43,7 @@ try
     db.Cancel(101);
     Check(db.GetBooking(101).Status == BookingStatuses.Cancelled, "cancel confirmed without session");
     MustReject(() => db.Confirm(101), "PENDING", "block confirm cancelled");
-    MustReject(() => db.Cancel(104), "Không thể hủy", "block double cancel");
-    MustReject(() => db.Cancel(105), "Không thể hủy", "block cancel completed");
+    MustReject(() => db.Cancel(101), "Không thể hủy", "block double cancel");
     MustReject(() => db.CreateSession(101, 2, 2), "CONFIRMED", "reject session for cancelled booking");
 
     var availability = db.GetAvailability(102);
@@ -70,6 +75,14 @@ try
     MustReject(() => reopened.UpdatePending(added.Id, services: Array.Empty<BookingLine>()), "At least one", "reject empty service list");
     reopened.Confirm(added.Id);
     MustReject(() => reopened.UpdatePending(added.Id, note: "invalid"), "Only pending", "reject edit after check-in");
+    MustReject(() => reopened.AdvanceStaffSession(session.Id, 1, "WAITING"), "not assigned", "reject wrong staff");
+    var started = reopened.AdvanceStaffSession(session.Id, 2, "WAITING");
+    Check(started.Status == "IN_PROGRESS" && started.ActualStart.HasValue, "start session");
+    MustReject(() => reopened.AdvanceStaffSession(session.Id, 2, "WAITING"), "state has changed", "reject repeated start");
+    var finished = reopened.AdvanceStaffSession(session.Id, 2, "IN_PROGRESS");
+    Check(finished.Status == "COMPLETED" && finished.ActualEnd.HasValue && finished.ActualStart == started.ActualStart, "complete session");
+    Check(new BookingWorkflowStore(file).GetSession(102)?.Status == "COMPLETED", "completed session persisted");
+    Check(reopened.GetBooking(102).Status == BookingStatuses.Confirmed, "session completion does not close booking");
     Console.WriteLine($"ALL {passed} WORKFLOW TESTS PASSED");
 }
 finally

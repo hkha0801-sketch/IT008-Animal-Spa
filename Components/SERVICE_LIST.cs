@@ -11,6 +11,7 @@ namespace Animal_Spa.Components
         // Các Brush quy định màu nền, viền và chấm tròn của thẻ dịch vụ theo trạng thái chọn.
         public event System.Action? BackRequested;
         private int _selectedIndex = -1;
+        public bool OpenOnCardClick { get; set; }
         public void SetCustomerMode() => AddServiceButton.Visibility = Visibility.Collapsed;
         private void Back_Click(object sender, RoutedEventArgs e) => BackRequested?.Invoke();
         private void Next_Click(object sender, RoutedEventArgs e)
@@ -152,6 +153,7 @@ namespace Animal_Spa.Components
 
                 _selectedIndex = index;
                 NextButton.IsEnabled = true;
+                if (OpenOnCardClick) Next_Click(sender, e);
             }
         }
 

@@ -11,9 +11,9 @@
   <Border Background="#ABC8E5" CornerRadius="10,10,0,0"><Grid Margin="20,14"><StackPanel VerticalAlignment="Center"><TextBlock Text="CANCEL BOOKING" FontSize="23" FontWeight="ExtraBold"/><TextBlock Text="Confirm booking cancellation" FontSize="13" Foreground="#526D80"/></StackPanel><Image Source="/Animal-Spa;component/Asset/animal/CAT.png" Width="50" Height="50" HorizontalAlignment="Right" VerticalAlignment="Center" Stretch="Uniform"/></Grid></Border>
   <Grid Grid.Row="1" Margin="18,10,18,14"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
    <TextBlock Text="Cancel this booking?" FontSize="20" FontWeight="Bold"/>
-   <Border Grid.Row="1" Background="White" CornerRadius="8" Padding="12,5" Margin="0,6,0,0"><StackPanel><TextBlock x:Name="BookingLabel" FontSize="16" FontWeight="Bold"/><TextBlock x:Name="CustomerPet" FontSize="14" TextTrimming="CharacterEllipsis"/><TextBlock Text="PENDING → CANCELLED" Foreground="#AA514B" FontSize="13" FontWeight="Bold"/></StackPanel></Border>
+   <Border Grid.Row="1" Background="White" CornerRadius="8" Padding="12,5" Margin="0,6,0,0"><StackPanel><TextBlock x:Name="BookingLabel" FontSize="16" FontWeight="Bold"/><TextBlock x:Name="CustomerPet" FontSize="14" TextTrimming="CharacterEllipsis"/><TextBlock x:Name="TransitionLabel" Text="PENDING → CANCELLED" Foreground="#AA514B" FontSize="13" FontWeight="Bold"/></StackPanel></Border>
    <TextBlock Grid.Row="2" Text="Existing records will be retained." FontSize="13" Margin="0,8,0,0" TextWrapping="Wrap"/>
-   <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right"><Button Content="Back" Width="98" Background="#D9D9D9" Foreground="#142735" Click="Cancel_Click"/><Button Content="Confirm" Width="116" Margin="8,0,0,0" Background="#C65D59" Foreground="White" Click="Confirm_Click"/></StackPanel>
+   <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right"><Button Content="Back" Width="98" Background="#D9D9D9" Foreground="#142735" Click="Cancel_Click"/><Button x:Name="ConfirmButton" Content="Confirm" Width="116" Margin="8,0,0,0" Background="#C65D59" Foreground="White" Click="Confirm_Click"/></StackPanel>
   </Grid>
  </Grid></Border></Viewbox>
 </UserControl>

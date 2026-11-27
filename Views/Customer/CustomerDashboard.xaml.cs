@@ -18,11 +18,13 @@ namespace Animal_Spa.Views.Customer
 
             Category.SetCustomerMode();
             Service.SetCustomerMode();
+            Category.OpenOnCardClick = true;
+            Service.OpenOnCardClick = true;
             CustomerDetail.LoadCustomer(MockCustomerId);
             CustomerDetail.SetCustomerMode();
             CustomerDetail.PetRequested += ShowPet;
             CustomerDetail.ViewCustomerRequested += ShowCustomerForm;
-            CustomerDetail.EditCustomerRequested += customer => ShowCustomerForm(customer, false);
+            CustomerDetail.EditCustomerRequested += ShowCustomerForm;
             FormCustomer.CancelRequested += HideAddPet;
             AddPet.CancelRequested += HideAddPet;
             Category.CategorySelected += ShowServiceCategory;
@@ -37,8 +39,15 @@ namespace Animal_Spa.Views.Customer
         private void Navigate_Click(object sender, RoutedEventArgs e)
         {
             if (sender is not Button { Tag: string page }) return;
-            if (page == "catalog") BackToCategories_Click(sender, e);
-            else if (page == "profile") ShowCustomerForm(Animal_Spa.Components.CUSTOMER_DETAIL.BuildMockCustomer(MockCustomerId), false);
+            if (page == "catalog")
+            {
+                Category.SetCustomerMode();
+                BackToCategories_Click(sender, e);
+            }
+            else if (page == "profile")
+            {
+                if (CustomerDetail.CurrentCustomer is { } customer) ShowCustomerForm(customer);
+            }
             else Navigate(page);
         }
 
@@ -47,13 +56,14 @@ namespace Animal_Spa.Views.Customer
             HomeSection.Visibility = Visibility.Collapsed;
             ProfileSection.Visibility = Visibility.Collapsed;
             CatalogSection.Visibility = Visibility.Collapsed;
-            var target = page switch
+            FrameworkElement target = page switch
             {
                 "profile" => ProfileSection,
                 "catalog" => CatalogSection,
                 _ => HomeSection
             };
             target.Visibility = Visibility.Visible;
+            ContentScroll.Visibility = page == "catalog" ? Visibility.Visible : Visibility.Collapsed;
             Dispatcher.BeginInvoke(new Action(() => ContentScroll.ScrollToTop()), DispatcherPriority.Loaded);
         }
 
@@ -65,15 +75,19 @@ namespace Animal_Spa.Views.Customer
 
         private void ShowPet(Animal_Spa.Models.PetDetailItem pet)
         {
-            AddPet.LoadPet(MockCustomerId, pet, true);
+            // Resolve the selected card against the currently displayed owner, not a second mock lookup.
+            var customer = CustomerDetail.CurrentCustomer;
+            if (customer == null) return;
+            var selectedPet = customer.Pets.Find(item => item.Id == pet.Id);
+            if (selectedPet == null) return;
+            AddPet.LoadPet(customer.Id, selectedPet, true);
             FormCustomer.Visibility = Visibility.Collapsed;
             AddPet.Visibility = Visibility.Visible;
             Navigate("profile");
         }
-        private void ShowCustomerForm(Animal_Spa.Models.CustomerDetailItem customer) => ShowCustomerForm(customer, true);
-        private void ShowCustomerForm(Animal_Spa.Models.CustomerDetailItem customer, bool readOnly)
+        private void ShowCustomerForm(Animal_Spa.Models.CustomerDetailItem customer)
         {
-            FormCustomer.LoadCustomer(customer, readOnly);
+            FormCustomer.LoadCustomer(customer, true);
             AddPet.Visibility = Visibility.Collapsed;
             FormCustomer.Visibility = Visibility.Visible;
             Navigate("profile");

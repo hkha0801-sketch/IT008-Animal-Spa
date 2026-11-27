@@ -30,18 +30,18 @@ namespace Animal_Spa.Components
   private static TextBlock Text(string value, int size=13, bool bold=false, Brush? color=null) => new() { Text=value, FontSize=size, FontWeight=bold?FontWeights.Bold:FontWeights.Normal, Foreground=color??Paint("#142735"), TextWrapping=TextWrapping.Wrap };
   public void Refresh() {
    if(!_ready)return;
-   foreach(var button in new[]{AllFilter,ActiveFilter,ReadyFilter}) { bool selected=(string)button.Tag==_filter;button.Background=Paint(selected?"#449BE0":"#EEF5FA");button.Foreground=selected?Brushes.White:Paint("#142735"); }
+   foreach(var button in new[]{AllFilter,ActiveFilter,ReadyFilter,CancelledFilter}) { bool selected=(string)button.Tag==_filter;button.Background=Paint(selected?"#449BE0":"#EEF5FA");button.Foreground=selected?Brushes.White:Paint("#142735"); }
    Rows.Children.Clear();
    try {
     var store=BookingWorkflowStore.Current;
     var groups=store.GetSessions().GroupBy(s=>s.BookingId).Join(store.GetBookings(),g=>g.Key,b=>b.Id,(g,b)=>new { Booking=b, Done=g.Count(s=>s.Status=="COMPLETED"), Working=g.Count(s=>s.Status is "IN_PROGRESS" or "WORKING"), Waiting=g.Count(s=>s.Status is "WAITING" or "ASSIGNED"), Cancelled=g.Count(s=>s.Status=="CANCELLED"), Total=g.Count() }).OrderBy(g=>g.Booking.Id).ToList();
     // ASSIGNED is a legacy waiting state. Unknown states are never considered terminal.
-    var items=groups.Select(g=>new { Group=g, Ready=g.Done+g.Cancelled==g.Total && g.Booking.Status=="CONFIRMED", Active=g.Done+g.Cancelled<g.Total }).ToList();
+    var items=groups.Select(g=>new { Group=g, Ready=g.Done>0 && g.Done+g.Cancelled==g.Total && g.Booking.Status=="CONFIRMED", AllCancelled=g.Cancelled==g.Total, Active=g.Done+g.Cancelled<g.Total }).ToList();
     TotalGroups.Text=items.Count.ToString(); ActiveGroups.Text=items.Count(g=>g.Active).ToString(); ReadyGroups.Text=items.Count(g=>g.Ready).ToString();
-    string q=Search.Text.Trim(); var filtered=items.Where(x=>(_filter=="all"||(_filter=="active"?x.Active:x.Ready)) && (x.Group.Booking.BookingCode+" "+x.Group.Booking.CustomerName+" "+x.Group.Booking.PetName).Contains(q,StringComparison.OrdinalIgnoreCase)).ToList();
+    string q=Search.Text.Trim(); var filtered=items.Where(x=>(_filter=="all"||(_filter=="active"?x.Active:_filter=="cancelled"?x.AllCancelled:x.Ready)) && (x.Group.Booking.BookingCode+" "+x.Group.Booking.CustomerName+" "+x.Group.Booking.PetName).Contains(q,StringComparison.OrdinalIgnoreCase)).ToList();
     foreach(var item in filtered.Take(_limit)) {
      var g=item.Group;var b=g.Booking;var panel=new StackPanel();var head=new DockPanel();
-     var state=Text(item.Ready?"READY TO CLOSE":item.Active?"ACTIVE":"CLOSED",12,true,Paint(item.Active?"#397FB8":"#28765B"));DockPanel.SetDock(state,Dock.Right);head.Children.Add(state);
+     var state=Text(item.AllCancelled?"ALL CANCELLED":item.Ready?"READY TO CLOSE":item.Active?"ACTIVE":"CLOSED",12,true,Paint(item.AllCancelled?"#AA514B":item.Active?"#397FB8":"#28765B"));DockPanel.SetDock(state,Dock.Right);head.Children.Add(state);
      var img=new Image { Width=42,Height=44,Margin=new Thickness(0,0,10,0),Source=new BitmapImage(new Uri("/Animal-Spa;component/Asset/animal/CAT.png",UriKind.Relative)) };DockPanel.SetDock(img,Dock.Left);head.Children.Add(img);
      var info=new StackPanel();info.Children.Add(Text("#"+b.BookingCode+" — "+b.CustomerName,16,true));info.Children.Add(Text("Pet: "+b.PetName,13,false,Paint("#526D80")));head.Children.Add(info);panel.Children.Add(head);
      var progress=new Grid{Height=8,Margin=new Thickness(0,8,0,5)};

@@ -6,6 +6,7 @@ namespace Animal_Spa.Models
     {
         public int Id { get; set; }
         public string Name { get; set; } = string.Empty;
+        public string? PhotoPath { get; set; }
         public string Email { get; set; } = string.Empty;
         public string Gender { get; set; } = string.Empty;
         public string Phone { get; set; } = string.Empty;
@@ -18,6 +19,7 @@ namespace Animal_Spa.Models
     {
         public int Id { get; set; }
         public string Name { get; set; } = string.Empty;
+        public string? PhotoPath { get; set; }
         public string Type { get; set; } = string.Empty;
         public string Gender { get; set; } = string.Empty;
         public string SpecialNote { get; set; } = string.Empty;

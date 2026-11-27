@@ -14,6 +14,7 @@ namespace Animal_Spa.Components
    StaffCode.Text = valid ? $"STAFF #ST{verifiedId.GetValueOrDefault():000}" : "STAFF —";
    ShiftLabel.Text = "Working shift: " + (valid && !string.IsNullOrWhiteSpace(shift) ? shift : "not available");
   }
+  public void LoadOfflineDemo(string? hours) { StaffName.Text = "Offline demo staff"; StaffCode.Text = "STAFF — DEMO"; ShiftLabel.Text = "Working shift: " + (hours ?? "not available"); }
   private void Logout_Click(object sender, RoutedEventArgs e) => LogoutRequested?.Invoke();
  }
 }

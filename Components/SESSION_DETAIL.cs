@@ -11,6 +11,9 @@ namespace Animal_Spa.Components
  public partial class SESSION_DETAIL : UserControl
  {
   public event Action? BackRequested;
+  public event Action<long>? StaffSessionChanged;
+  public event Action<UserControl, Action<Action>>? DialogRequested;
+  private void OpenDialog(UserControl dialog, Action<Action> onBack) { if(DialogRequested != null) DialogRequested(dialog,onBack); else SessionDialogPreview.Open(this,dialog,onBack); }
   public SESSION_DETAIL(){InitializeComponent();}
   // Staff mode is a presentation mode, not authentication. Caller must supply verified staff ID.
   public void LoadSession(long id,long? staffId=null){
@@ -24,12 +27,19 @@ namespace Animal_Spa.Components
    // Legacy store does not persist pet care notes or actual session timestamps.
    string note="Not recorded in current session data";
    if(!staffMode){Field(info,"Special Note",note);var controls=new WrapPanel();info.Children.Add(controls);Button(controls,"Edit Special Note",false);if(status=="WAITING")Button(controls,"Edit Room & Time",false);
-    var assignment=Card(Body,"STAFF ASSIGNMENT");Field(assignment,assigned?staff??"Unknown staff":"No active assignment",assigned?"Assigned staff":"Assign an available staff member");if(status=="WAITING"){var buttons=new WrapPanel();assignment.Children.Add(buttons);Button(buttons,"Add Staff",false);if(assigned){Button(buttons,"Change Staff",false);Button(buttons,"Remove Staff",true,()=>{var d=new REMOVE_ASSIGNMENT_DIALOG();d.LoadContext(staff??"Unknown staff",$"Session #S{s.Id:0000} — {Service(b)}");SessionDialogPreview.Open(this,d,back=>d.CancelRequested+=back);},red:true);}}
+    var assignment=Card(Body,"STAFF ASSIGNMENT");Field(assignment,assigned?staff??"Unknown staff":"No active assignment",assigned?"Assigned staff":"Assign an available staff member");if(status=="WAITING"){var buttons=new WrapPanel();assignment.Children.Add(buttons);Button(buttons,"Add Staff",false);if(assigned){Button(buttons,"Change Staff",false);Button(buttons,"Remove Staff",true,()=>{var d=new REMOVE_ASSIGNMENT_DIALOG();d.LoadContext(staff??"Unknown staff",$"Session #S{s.Id:0000} — {Service(b)}");OpenDialog(d,back=>d.CancelRequested+=back);},red:true);}}
    }else{var notes=Card(Body,"SPECIAL NOTE",true);notes.Children.Add(Text(note));}
-   var stateCard=Card(Body,"SESSION STATUS");stateCard.Children.Add(Text(status switch {"WAITING"=>"Scheduled: "+Time(s),"IN_PROGRESS"=>"Actual start: not recorded","COMPLETED"=>"Actual start / end: not recorded","CANCELLED"=>"Session cancelled; historical record retained.",_=>"Unknown status"}));
-   if(staffMode){if(status=="WAITING")Button(Actions,"Start Session",true,()=>{var d=new START_SESSION_DIALOG();d.LoadContext($"Session #S{s.Id:0000} — {Service(b)}",$"{b.PetName} / {room ?? "Unknown room"}",reason:"Requires verified active assignment and server validation.");SessionDialogPreview.Open(this,d,back=>d.CancelRequested+=back);});if(status=="IN_PROGRESS")Button(Actions,"Complete Session",true,()=>{var d=new COMPLETE_SESSION_DIALOG();d.LoadContext($"Session #S{s.Id:0000} — {Service(b)}",$"{b.PetName} / {room ?? "Unknown room"}",reason:"Requires server validation.");SessionDialogPreview.Open(this,d,back=>d.CancelRequested+=back);},green:true);Hint.Text=status is "WAITING" or "IN_PROGRESS"?"Service actions require authenticated staff and server validation.":"Read-only record.";}
-   else{if(status=="WAITING")Button(Actions,"Cancel Session",true,()=>{var d=new CANCEL_SESSION_DIALOG();d.LoadContext($"Session #S{s.Id:0000} — {Service(b)}",$"{b.PetName} / Booking #{b.BookingCode}");SessionDialogPreview.Open(this,d,back=>d.CancelRequested+=back);},red:true);if(assigned&&(status is "WAITING" or "IN_PROGRESS"))Button(Actions,"Send Reminder",true,()=>{var d=new SEND_REMINDER_DIALOG();d.LoadContext(staff??"Unknown staff",$"Session #S{s.Id:0000} — {Service(b)}");SessionDialogPreview.Open(this,d,back=>d.CancelRequested+=back);});Hint.Text="Offline preview: session changes and assignment notifications are not implemented yet.";}
+   var stateCard=Card(Body,"SESSION STATUS");stateCard.Children.Add(Text(status switch {"WAITING"=>"Scheduled: "+Time(s),"IN_PROGRESS"=>"Actual start: "+Actual(s.ActualStart),"COMPLETED"=>"Actual start: "+Actual(s.ActualStart)+" • Actual end: "+Actual(s.ActualEnd),"CANCELLED"=>"Session cancelled; historical record retained.",_=>"Unknown status"}));
+   if(staffMode){
+    bool canConfirm=store.GetStaffMembers().Any(x=>x.Id==staffId.Value&&x.IsActive)&&b.Status==BookingStatuses.Confirmed;
+    void Advance(){try{store.AdvanceStaffSession(id,staffId.Value,status);StaffSessionChanged?.Invoke(id);}catch(Exception ex){MessageBox.Show(ex.Message,"Session",MessageBoxButton.OK,MessageBoxImage.Warning);}}
+    if(status=="WAITING")Button(Actions,"Start Session",true,()=>{var d=new START_SESSION_DIALOG();d.LoadContext($"Session #S{s.Id:0000} — {Service(b)}",$"{b.PetName} / {room ?? "Unknown room"}",canConfirm);d.ConfirmRequested+=Advance;OpenDialog(d,back=>d.CancelRequested+=back);});
+    if(status=="IN_PROGRESS")Button(Actions,"Complete Session",true,()=>{var d=new COMPLETE_SESSION_DIALOG();d.LoadContext($"Session #S{s.Id:0000} — {Service(b)}",$"{b.PetName} / {room ?? "Unknown room"}",canConfirm);d.ConfirmRequested+=Advance;OpenDialog(d,back=>d.CancelRequested+=back);},green:true);
+    Hint.Text=status is "WAITING" or "IN_PROGRESS"?"Offline session actions record local time; server validation is pending.":"Read-only record.";
+   }
+   else{if(status=="WAITING")Button(Actions,"Cancel Session",true,()=>{var d=new CANCEL_SESSION_DIALOG();d.LoadContext($"Session #S{s.Id:0000} — {Service(b)}",$"{b.PetName} / Booking #{b.BookingCode}");OpenDialog(d,back=>d.CancelRequested+=back);},red:true);if(assigned&&(status is "WAITING" or "IN_PROGRESS"))Button(Actions,"Send Reminder",true,()=>{var d=new SEND_REMINDER_DIALOG();d.LoadContext(staff??"Unknown staff",$"Session #S{s.Id:0000} — {Service(b)}");OpenDialog(d,back=>d.CancelRequested+=back);});Hint.Text="Offline preview: session changes and assignment notifications are not implemented yet.";}
   }
+  private static string Actual(DateTimeOffset? time)=>time?.ToLocalTime().ToString("dd/MM/yyyy HH:mm:ss")??"not recorded";
   private void Back_Click(object sender,RoutedEventArgs e)=>BackRequested?.Invoke();
  }
 }

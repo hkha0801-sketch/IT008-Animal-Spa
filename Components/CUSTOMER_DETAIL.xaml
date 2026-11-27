@@ -75,7 +75,7 @@
                                 HorizontalAlignment="Center"
                                 VerticalAlignment="Center"
                                 ClipToBounds="True">
-                            <Image Source="/Animal-Spa;component/Asset/ICON-COSTUMER.png"
+                            <Image x:Name="CustomerAvatar" Source="/Animal-Spa;component/Asset/ICON-COSTUMER.png"
                                    Stretch="UniformToFill"/>
                         </Border>
 
@@ -285,12 +285,12 @@
                                                     VerticalAlignment="Center"
                                                     Background="#D8D8D8"
                                                     CornerRadius="14">
-                                                <TextBlock Text="PHOTO"
+                                                <Grid><TextBlock Text="PHOTO"
                                                            FontSize="18"
                                                            FontWeight="SemiBold"
                                                            Foreground="#A0A0A0"
                                                            HorizontalAlignment="Center"
-                                                           VerticalAlignment="Center"/>
+                                                           VerticalAlignment="Center"/><Image Source="{Binding PhotoPath}" Stretch="UniformToFill"/></Grid>
                                             </Border>
 
                                             <StackPanel Grid.Row="3"

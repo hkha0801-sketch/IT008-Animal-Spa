@@ -30,9 +30,29 @@ namespace Animal_Spa.Components
 
         // Phát thông báo khi yêu cầu lưu lịch, Action nhận phương thức void không tham số.
         public event Action? SaveRequested;
+        public event Action? CancelRequested;
         public event Action? AddServiceRequested;
         public string ContactPhone => ContactPhoneInput.Text.Trim();
         private void AddService_Click(object sender, RoutedEventArgs e) => AddServiceRequested?.Invoke();
+
+        public event Action<BookingServiceItem>? EditOptionRequested;
+        public Visibility EditOptionVisibility { get; private set; } = Visibility.Collapsed;
+        private void EditOption_Click(object sender, RoutedEventArgs e)
+        { if (sender is Button { Tag: BookingServiceItem item }) EditOptionRequested?.Invoke(item); }
+        public void LoadForEdit(ReceptionistBooking b)
+        {
+            EditOptionVisibility = Visibility.Visible;
+            SaveDraftButton.Content = "Save Changes";
+            SetCustomer((int)b.CustomerId, b.CustomerName);
+            PetNameInput.Text = b.PetName;
+            BookingDateInput.SelectedDate = b.BookingTime.LocalDateTime.Date;
+            BookingTimeInput.Text = b.BookingTime.LocalDateTime.ToString("HH:mm");
+            ContactPhoneInput.Text = b.ContactPhone;
+            BookingNoteInput.Text = b.Note;
+            BookingItems.Clear();
+            foreach (var line in b.Services) BookingItems.Add(new BookingServiceItem { ServiceName=line.ServiceName, Duration=line.DurationMinutes+" min", AnimalType=line.AnimalType, Weight=line.WeightRange, PriceValue=line.UnitPrice, PriceText=FormatPrice(line.UnitPrice) });
+            ShowCreateTab();
+        }
 
         // ObservableCollection thông báo cho giao diện khi thêm hoặc xóa dịch vụ trong lịch.
         public ObservableCollection<BookingServiceItem> BookingItems { get; } = new();
@@ -73,6 +93,8 @@ namespace Animal_Spa.Components
                 CustomerComboBox.Items.Refresh();
             }
 
+            option.Name = customerName;
+            CustomerComboBox.Items.Refresh();
             CustomerComboBox.SelectedValue = customerId;
         }
 
@@ -113,7 +135,7 @@ namespace Animal_Spa.Components
         // Xóa danh sách dịch vụ khi người dùng nhấn Cancel.
         private void Cancel_Click(object sender, RoutedEventArgs e)
         {
-            ClearBooking();
+            CancelRequested?.Invoke();
         }
 
         // Kiểm tra lịch có dịch vụ rồi phát sự kiện SaveRequested khi nhấn Save.

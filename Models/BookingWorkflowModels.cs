@@ -4,7 +4,7 @@ using System.Linq;
 
 namespace Animal_Spa.Models
 {
-    // The strings match the BookingStatus values defined in openapi.yaml.
+    // Local workflow status values; reconcile with the new server contract during integration.
     public static class BookingStatuses
     {
         public const string Pending = "PENDING";
@@ -83,6 +83,8 @@ namespace Animal_Spa.Models
         public DateTimeOffset StartTime { get; set; }
         public DateTimeOffset EndTime { get; set; }
         public string Status { get; set; } = "ASSIGNED";
+        public DateTimeOffset? ActualStart { get; set; }
+        public DateTimeOffset? ActualEnd { get; set; }
         public DateTimeOffset CreatedAt { get; set; }
     }
 

@@ -28,20 +28,20 @@
    </Grid>
   </Grid>
   <Grid x:Name="Workspace" Grid.Column="1" Margin="12,20,24,24" ClipToBounds="True">
-   <ScrollViewer x:Name="ContentScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" HorizontalContentAlignment="Stretch">
+   <ScrollViewer x:Name="ContentScroll" VerticalScrollBarVisibility="Disabled" HorizontalScrollBarVisibility="Disabled" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
     <Grid>
      <StackPanel x:Name="HomeSection"/>
-     <StackPanel x:Name="ProfileSection" Visibility="Collapsed">
-      <components:FORM_CUSTOMER x:Name="FormCustomer" Visibility="Collapsed"/>
-      <components:FORM_PET x:Name="AddPet" Visibility="Collapsed"/>
-     </StackPanel>
-     <StackPanel x:Name="CatalogSection" Visibility="Collapsed">
+     <Grid x:Name="CatalogSection" Visibility="Collapsed">
       <components:CATEGORY x:Name="Category"/>
-      <StackPanel x:Name="ServiceResults" Visibility="Collapsed"><components:SERVICE_LIST x:Name="Service"/></StackPanel>
-      <StackPanel x:Name="ServiceDetails" Visibility="Collapsed"><components:SERVICE_DETAIL x:Name="ServiceDetail"/></StackPanel>
-     </StackPanel>
+      <Grid x:Name="ServiceResults" Visibility="Collapsed"><components:SERVICE_LIST x:Name="Service"/></Grid>
+      <Grid x:Name="ServiceDetails" Visibility="Collapsed"><components:SERVICE_DETAIL x:Name="ServiceDetail"/></Grid>
+     </Grid>
     </Grid>
    </ScrollViewer>
+   <Grid x:Name="ProfileSection" Visibility="Collapsed">
+    <components:FORM_CUSTOMER x:Name="FormCustomer" Visibility="Collapsed"/>
+    <components:FORM_PET x:Name="AddPet" Visibility="Collapsed"/>
+   </Grid>
   </Grid>
  </Grid>
 </UserControl>

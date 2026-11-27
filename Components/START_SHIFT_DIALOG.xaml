@@ -12,7 +12,7 @@
   <Grid Grid.Row="1" Margin="18,10,18,14"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
    <TextBlock Text="Start your shift?" FontSize="20" FontWeight="Bold"/>
    <Border Grid.Row="1" Background="White" CornerRadius="8" Padding="12,10" Margin="0,6,0,0"><StackPanel><TextBlock x:Name="PrimaryLabel" FontSize="16" FontWeight="Bold"/><TextBlock x:Name="SecondaryLabel" FontSize="14" Foreground="#526D80" TextTrimming="CharacterEllipsis" Margin="0,5,0,0"/></StackPanel></Border>
-   <TextBlock Grid.Row="2" Text="Actual start time is recorded by the server." FontSize="13" Margin="0,8,0,0" TextWrapping="Wrap"/>
+   <TextBlock Grid.Row="2" Text="Actual start time is recorded using the local clock in offline demo." FontSize="13" Margin="0,8,0,0" TextWrapping="Wrap"/>
    <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right"><Button Content="Back" Width="98" Background="#D9D9D9" Foreground="#142735" Click="Cancel_Click"/><Button x:Name="ConfirmButton" IsEnabled="False" Content="Start" Width="116" Margin="8,0,0,0" Background="#449BE0" Foreground="White" Click="Confirm_Click"/></StackPanel>
   </Grid>
  </Grid></Border></Viewbox>

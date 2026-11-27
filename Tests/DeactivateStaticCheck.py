@@ -9,7 +9,8 @@ for kind in ('CUSTOMER','PET'):
     assert 'ConfirmRequested?.Invoke()' in cs and 'CancelRequested?.Invoke()' in cs
     assert (root/'Asset/animal/ELEPHANT.png').is_file()
 r=(root/'Views/Receptionist/ReceptionistDashboard.xaml.cs').read_text()
-assert r.count('if (window.ShowDialog() != true) return;')==2
+assert r.count('ShowInlineDeactivate(dialog,') == 2
+assert 'DeactivateHost.Content = dialog' in r and 'confirm(); CloseDeactivate(); Navigate("home");' in r
 assert 'ProfileStatusDemo.DeactivateCustomer(customer.Id)' in r and 'ProfileStatusDemo.DeactivatePet(pet.Id)' in r
 c=(root/'Components/CUSTOMER_DETAIL.cs').read_text()
 assert 'DeactivateCustomerButton.Visibility = Visibility.Collapsed' in c and 'if (!_customerMode && _customer != null)' in c

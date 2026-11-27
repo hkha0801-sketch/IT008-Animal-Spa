@@ -24,8 +24,8 @@ namespace Animal_Spa.Components
    bool valid=_staffId.HasValue&&_staffId.Value>0&&BookingWorkflowStore.Current.GetStaffMembers().Any(x=>x.Id==_staffId.Value&&x.IsActive);
    var shown=valid?_items.Where(x=>_filter=="ALL"||(_filter=="READ"?x.IsRead:!x.IsRead)).ToArray():Array.Empty<StaffNotificationSnapshot>();
    Empty.Visibility=shown.Length==0?Visibility.Visible:Visibility.Collapsed;
-   EmptyTitle.Text=!valid?"Staff identity not verified":!_providerAvailable?"Notifications unavailable":_filter=="ALL"?"No notifications yet":"No matching notifications";
-   EmptyDescription.Text=!valid||!_providerAvailable?"Authentication and a notification provider are required.":"New assignments and reminders will appear here.";
+   EmptyTitle.Text=!valid||!_providerAvailable||_items.Length==0?"No notifications yet":"No matching notifications";
+   EmptyDescription.Text="New assignments and reminders will appear here.";
    foreach(var n in shown){var card=Card(Cards);((Border)Cards.Children[Cards.Children.Count-1]).Background=Paint(n.IsRead?"#FFFFFF":"#DCECF9");var row=new DockPanel();Mascot(row,"Cat");var info=new StackPanel();info.Children.Add(Text(n.Title,20,true));info.Children.Add(Text(n.Description));info.Children.Add(Text(n.Time+"  ·  "+(n.IsRead?"Read":"Unread"),13,false,Paint("#526D80")));row.Children.Add(info);card.Children.Add(row);var buttons=new StackPanel{HorizontalAlignment=HorizontalAlignment.Right};card.Children.Add(buttons);Button(buttons,"View Session",CanOpen(n.SessionId),()=>{if(CanOpen(n.SessionId))SessionRequested?.Invoke(n.SessionId);});}
   }
  }
