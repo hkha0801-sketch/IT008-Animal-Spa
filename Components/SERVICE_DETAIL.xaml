@@ -1,0 +1,174 @@
+<UserControl xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="Animal_Spa.Components.SERVICE_DETAIL" FontFamily="{StaticResource Baloo2}" Background="Transparent">
+  <UserControl.Resources>
+    <Style TargetType="Button" x:Key="Action">
+      <Setter Property="Background" Value="#449BE0"/>
+      <Setter Property="Foreground" Value="White"/>
+      <Setter Property="FontWeight" Value="Bold"/>
+      <Setter Property="Padding" Value="10,5"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border Background="{TemplateBinding Background}" CornerRadius="5" Padding="{TemplateBinding Padding}">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Opacity" Value="0.45"/>
+              </Trigger>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Opacity" Value="0.85"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="Card" TargetType="Button">
+      <Setter Property="Background" Value="#ABC8E5"/>
+      <Setter Property="BorderBrush" Value="Transparent"/>
+      <Setter Property="BorderThickness" Value="2"/>
+      <Setter Property="Margin" Value="8"/>
+      <Setter Property="Padding" Value="8"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="10" Padding="{TemplateBinding Padding}">
+              <ContentPresenter HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
+            </Border>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+  </UserControl.Resources>
+  <Viewbox Stretch="Uniform">
+    <Grid Width="704" Height="938" Background="#ABC8E5">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="70"/>
+        <RowDefinition Height="*"/>
+        <RowDefinition Height="50"/>
+      </Grid.RowDefinitions>
+      <Border Grid.Row="0" Background="#ABC8E5" CornerRadius="10,10,0,0" Padding="18,10">
+        <DockPanel>
+          <Image Source="/Animal-Spa;component/Asset/animal/DOG.png" DockPanel.Dock="Right" Width="52" Height="52"/>
+          <StackPanel>
+            <TextBlock Text="SERVICE DETAIL" FontSize="23" FontWeight="ExtraBold"/>
+            <TextBlock Text="Choose a service and view details of the service" FontSize="13"/>
+          </StackPanel>
+        </DockPanel>
+      </Border>
+      <Grid Grid.Row="1" Margin="12,0,12,12">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="2*"/>
+          <ColumnDefinition Width="12"/>
+          <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        <Border Background="White" CornerRadius="15" Padding="14">
+          <Grid>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="160"/>
+              <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="140"/>
+                <ColumnDefinition Width="*"/>
+              </Grid.ColumnDefinitions>
+              <Border Background="#ABC8E5" CornerRadius="12" Margin="0,0,10,10">
+                <Image Source="/Animal-Spa;component/Asset/ICON-BATH.jpg" Stretch="Uniform" Margin="6"/>
+              </Border>
+              <StackPanel Grid.Column="1">
+                <TextBlock x:Name="ServiceNameText" Text="Basic Bath" FontSize="22" FontWeight="Bold" TextWrapping="Wrap" TextAlignment="Center"/>
+                <Border Background="#ABC8E5" CornerRadius="12" Padding="5" Margin="0,5">
+                  <StackPanel Orientation="Horizontal">
+                    <Image x:Name="SelectedAnimalIcon" Width="24" Height="24"/>
+                    <TextBlock x:Name="AnimalTypeText" Text="Animal type" FontSize="12" Margin="4,0"/>
+                    <TextBlock x:Name="WeightText" Text="Choose" FontSize="11"/>
+                  </StackPanel>
+                </Border>
+                <Border Background="#ABC8E5" CornerRadius="12" Padding="7" Margin="0,3">
+                  <DockPanel>
+                    <TextBlock Text="Price"/>
+                    <TextBlock x:Name="PriceText" HorizontalAlignment="Right"/>
+                  </DockPanel>
+                </Border>
+                <Border Background="#ABC8E5" CornerRadius="12" Padding="7" Margin="0,3">
+                  <DockPanel>
+                    <TextBlock Text="Duration"/>
+                    <TextBlock x:Name="DurationText" HorizontalAlignment="Right"/>
+                  </DockPanel>
+                </Border>
+              </StackPanel>
+            </Grid>
+            <Border Grid.Row="1" Background="#ABC8E5" CornerRadius="14" Padding="12">
+              <StackPanel>
+                <TextBlock Text="Service description" FontSize="19"/>
+                <TextBlock x:Name="DescriptionText" TextWrapping="Wrap" FontSize="15" Margin="0,8,0,0"/>
+              </StackPanel>
+            </Border>
+          </Grid>
+        </Border>
+        <Border Grid.Column="2" Background="White" CornerRadius="15" Padding="9" VerticalAlignment="Top" MinHeight="520">
+          <StackPanel>
+            <TextBlock Text="PRICING MATRIX" FontSize="20" FontWeight="ExtraBold"/>
+            <TextBlock Text="Price varies by animal type and weight" FontSize="12" TextWrapping="Wrap"/>
+            <Grid Margin="0,12,0,0">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="48"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+              </Grid.ColumnDefinitions>
+              <Grid.RowDefinitions>
+                <RowDefinition Height="44"/>
+                <RowDefinition Height="58"/>
+                <RowDefinition Height="58"/>
+                <RowDefinition Height="58"/>
+              </Grid.RowDefinitions>
+              <Border Grid.Column="0" Background="#ABC8E5" Margin="2" Padding="3">
+                <TextBlock Text="Animal type" TextAlignment="Center" TextWrapping="Wrap" FontSize="11" VerticalAlignment="Center"/>
+              </Border>
+              <Border Grid.Column="1" Background="#ABC8E5" Margin="2" Padding="3">
+                <TextBlock Text="Under 10kg" TextAlignment="Center" TextWrapping="Wrap" FontSize="11" VerticalAlignment="Center"/>
+              </Border>
+              <Border Grid.Column="2" Background="#ABC8E5" Margin="2" Padding="3">
+                <TextBlock Text="Over 10kg" TextAlignment="Center" TextWrapping="Wrap" FontSize="11" VerticalAlignment="Center"/>
+              </Border>
+              <Border Grid.Row="1" Background="#ABC8E5" Margin="2">
+                <Image Source="/Animal-Spa;component/Asset/animal/DOG.png" Margin="4"/>
+              </Border>
+              <Button Grid.Row="1" Grid.Column="1" x:Name="DogUnderButton" Tag="Dog|Under 10kg" Click="PriceCell_Click" Background="#ABC8E5" BorderThickness="2" Margin="2" Padding="0">
+                <TextBlock x:Name="DogUnderPrice" Text="120.000đ" FontSize="13"/>
+              </Button>
+              <Button Grid.Row="1" Grid.Column="2" x:Name="DogOverButton" Tag="Dog|Over 10kg" Click="PriceCell_Click" Background="#ABC8E5" BorderThickness="2" Margin="2" Padding="0">
+                <TextBlock x:Name="DogOverPrice" Text="180.000đ" FontSize="13"/>
+              </Button>
+              <Border Grid.Row="2" Background="#ABC8E5" Margin="2">
+                <Image Source="/Animal-Spa;component/Asset/animal/CAT.png" Margin="4"/>
+              </Border>
+              <Button Grid.Row="2" Grid.Column="1" x:Name="CatUnderButton" Tag="Cat|Under 10kg" Click="PriceCell_Click" Background="#ABC8E5" BorderThickness="2" Margin="2" Padding="0">
+                <TextBlock x:Name="CatUnderPrice" Text="100.000đ" FontSize="13"/>
+              </Button>
+              <Button Grid.Row="2" Grid.Column="2" x:Name="CatOverButton" Tag="Cat|Over 10kg" Click="PriceCell_Click" Background="#ABC8E5" BorderThickness="2" Margin="2" Padding="0">
+                <TextBlock x:Name="CatOverPrice" Text="150.000đ" FontSize="13"/>
+              </Button>
+              <Border Grid.Row="3" Background="#ABC8E5" Margin="2">
+                <Image Source="/Animal-Spa;component/Asset/animal/HAMSTER.png" Margin="4"/>
+              </Border>
+              <Button Grid.Row="3" Grid.Column="1" x:Name="HamsterUnderButton" Tag="Hamster|Under 10kg" Click="PriceCell_Click" Background="#ABC8E5" BorderThickness="2" Margin="2" Padding="0">
+                <TextBlock x:Name="HamsterUnderPrice" Text="70.000đ" FontSize="13"/>
+              </Button>
+              <Button Grid.Row="3" Grid.Column="2" x:Name="HamsterOverButton" Tag="Hamster|Over 10kg" Click="PriceCell_Click" Background="#ABC8E5" BorderThickness="2" Margin="2" Padding="0">
+                <TextBlock x:Name="HamsterOverPrice" Text="120.000đ" FontSize="13"/>
+              </Button>
+            </Grid>
+          </StackPanel>
+        </Border>
+      </Grid>
+      <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="12,6">
+        <Button Content="Back" Click="Cancel_Click" Style="{StaticResource Action}" Background="#D9D9D9" Foreground="#142735" Margin="0,0,8,0"/>
+        <Button Content="Choose" Click="Choose_Click" Style="{StaticResource Action}" x:Name="ChooseButton"/>
+      </StackPanel>
+    </Grid>
+  </Viewbox>
+</UserControl>

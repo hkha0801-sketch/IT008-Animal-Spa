@@ -15,17 +15,17 @@
 | Khách hàng | CustomerList → CustomerDetail / AddCustomer / AddPet |
 | Thú cưng | Chỗ trống cho danh sách thú cưng, có hướng dẫn vào chi tiết khách hàng |
 | Danh mục & dịch vụ | Category → Service → ServiceDetail → thêm vào Booking |
-| Booking | Tab tạo booking + tab quản lý; khi tạo/nhận phân công, chuyển đến RoomStaffView |
+| Booking | Tab tạo booking + tab quản lý; sau khi lưu hiển thị booking PENDING; chỉ mở ROOM_STAFF khi phân công |
 | Phòng & nhân viên | Không mở RoomStaff đơn lẻ; dẫn về booking CONFIRMED để phân công |
 | Báo cáo | Chỗ trống |
 
-**Booking không bị thay đổi hướng xử lý:** `BookingView` tạo booking `PENDING`, sau đó `RoomStaffView` xác nhận, chọn phòng/nhân viên và lưu session; từ tab quản lý cũng có thể mở phân công. Các quy tắc nghiệp vụ và JSON vẫn nằm trong `BookingWorkflowStore.cs`.
+**Luồng Booking cập nhật:** `BOOKING` tạo booking `PENDING` và mở chi tiết trong tab quản lý. Xác nhận booking tại đó, sau đó mở `ROOM_STAFF` để phân công. Các quy tắc nghiệp vụ và JSON vẫn nằm trong `BookingWorkflowStore.cs`.
 
 ## Customer Dashboard
 
 - Tổng quan: chỗ trống.
-- Hồ sơ & thú cưng: component `CustomerDetailView` và `AddPetView` hiện có, **dữ liệu mẫu ID = 3**, không ánh xạ tài khoản.
-- Danh mục & dịch vụ: duyệt `CategoryView`, `ServiceView`, `ServiceDetailView`. Ẩn nút `Choose` trong chế độ Customer để tránh dẫn nhầm sang giỏ đặt lịch lễ tân.
+- Hồ sơ & thú cưng: component `CUSTOMER_DETAIL` và `FORM_PET` hiện có, **dữ liệu mẫu ID = 3**, không ánh xạ tài khoản.
+- Danh mục & dịch vụ: duyệt `CATEGORY`, `SERVICE_LIST`, `SERVICE_DETAIL`. Ẩn nút `Choose` trong chế độ Customer để tránh dẫn nhầm sang giỏ đặt lịch lễ tân.
 - Lịch hẹn của tôi / Thanh toán: chỗ trống.
 
 ## Staff Dashboard
@@ -63,6 +63,6 @@ Thử thủ công:
 - `Views/Receptionist/ReceptionistDashboard.xaml` và `.xaml.cs`
 - `Views/Customer/CustomerDashboard.xaml` và `.xaml.cs`
 - `Views/Staff/StaffDashboard.xaml` và `.xaml.cs`
-- `Components/Receptionist/BookingView.Workflow.cs` (public methods để Dashboard chuyển tab)
-- `Components/Receptionist/ServiceDetailView.xaml` và `.xaml.cs` (tắt `Choose` trong chế độ Customer)
+- `Components/BOOKING.Workflow.cs` (public methods để Dashboard chuyển tab)
+- `Components/SERVICE_DETAIL.xaml` và `SERVICE_DETAIL.cs` (tắt `Choose` trong chế độ Customer)
 - `Tests/DashboardStaticCheck.py` (mới)

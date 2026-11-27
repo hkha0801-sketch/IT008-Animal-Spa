@@ -88,7 +88,7 @@ namespace Animal_Spa.Services
         }
 
         public ReceptionistBooking AddBooking(long customerId, string customerName, string petName,
-            DateTimeOffset bookingTime, IReadOnlyCollection<BookingLine> services, string note)
+            DateTimeOffset bookingTime, IReadOnlyCollection<BookingLine> services, string note, string contactPhone = "", int? petId = null, string petSpecies = "")
         {
             lock (_gate)
             {
@@ -108,6 +108,9 @@ namespace Animal_Spa.Services
                     CustomerId = customerId,
                     CustomerName = customerName.Trim(),
                     PetName = petName.Trim(),
+                    PetId = petId,
+                    PetSpecies = petSpecies,
+                    ContactPhone = contactPhone.Trim(),
                     BookingTime = bookingTime,
                     DurationMinutes = services.Sum(s => s.DurationMinutes),
                     Services = Clone(services.ToList()),
@@ -128,6 +131,28 @@ namespace Animal_Spa.Services
                     throw;
                 }
                 return Clone(booking);
+            }
+        }
+
+        public void UpdatePending(long id, DateTimeOffset? time = null, string? phone = null, string? note = null, IReadOnlyCollection<BookingLine>? services = null)
+        {
+            lock (_gate)
+            {
+                var booking = RequireBooking(id);
+                if (booking.Status != BookingStatuses.Pending || _state.Sessions.Any(s => s.BookingId == id && s.Status != "CANCELLED"))
+                    throw new BookingWorkflowException("Only pending bookings without sessions can be edited.");
+                if (time.HasValue && time.Value != booking.BookingTime && time.Value <= DateTimeOffset.Now)
+                    throw new BookingWorkflowException("Choose a future booking time.");
+                if (services != null && (services.Count == 0 || services.Any(s => s.DurationMinutes <= 0 || s.UnitPrice < 0 || string.IsNullOrWhiteSpace(s.ServiceName))))
+                    throw new BookingWorkflowException("At least one valid service is required.");
+                var before = Clone(_state);
+                try {
+                    if(time.HasValue) booking.BookingTime=time.Value;
+                    if(phone!=null) booking.ContactPhone=phone.Trim();
+                    if(note!=null) booking.Note=note.Trim();
+                    if(services!=null){booking.Services=Clone(services.ToList());booking.DurationMinutes=services.Sum(s=>s.DurationMinutes);}
+                    booking.UpdatedAt=DateTimeOffset.Now; Persist();
+                } catch { _state=before; throw; }
             }
         }
 
@@ -176,6 +201,9 @@ namespace Animal_Spa.Services
                 }
             }
         }
+
+        public List<SpaServiceSession> GetSessions()
+        { lock (_gate) return Clone(_state.Sessions); }
 
         public List<SpaRoom> GetRooms()
         {

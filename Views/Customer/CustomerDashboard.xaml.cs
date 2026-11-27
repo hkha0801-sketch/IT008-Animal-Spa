@@ -19,10 +19,17 @@ namespace Animal_Spa.Views.Customer
             if (DesignerProperties.GetIsInDesignMode(this)) return;
 
             Category.SetCustomerMode();
+            Service.SetCustomerMode();
             CustomerDetail.LoadCustomer(MockCustomerId);
-            CustomerDetail.AddPetRequested += ShowAddPet;
+            CustomerDetail.SetCustomerMode();
+            CustomerDetail.PetRequested += ShowPet;
+            CustomerDetail.ViewCustomerRequested += ShowCustomerForm;
+            CustomerDetail.EditCustomerRequested += customer => ShowCustomerForm(customer, false);
+            FormCustomer.CancelRequested += HideAddPet;
             AddPet.CancelRequested += HideAddPet;
             Category.CategorySelected += ShowServiceCategory;
+            Category.BackRequested += () => Navigate("home");
+            Service.BackRequested += () => BackToCategories_Click(this, new RoutedEventArgs());
             Service.ServiceSelected += ShowServiceDetail;
             ServiceDetail.SetCustomerBrowseMode();
             ServiceDetail.CloseRequested += HideServiceDetail;
@@ -71,16 +78,27 @@ namespace Animal_Spa.Views.Customer
             Window.GetWindow(this)?.Close();
         }
 
-        private void ShowAddPet(int customerId)
+        private void ShowPet(Animal_Spa.Models.PetDetailItem pet)
         {
-            AddPet.PrepareForCustomer(customerId);
+            AddPet.LoadPet(MockCustomerId, pet, true);
             CustomerDetail.Visibility = Visibility.Collapsed;
+            FormCustomer.Visibility = Visibility.Collapsed;
             AddPet.Visibility = Visibility.Visible;
+            Navigate("profile");
+        }
+        private void ShowCustomerForm(Animal_Spa.Models.CustomerDetailItem customer) => ShowCustomerForm(customer, true);
+        private void ShowCustomerForm(Animal_Spa.Models.CustomerDetailItem customer, bool readOnly)
+        {
+            FormCustomer.LoadCustomer(customer, readOnly);
+            CustomerDetail.Visibility = Visibility.Collapsed;
+            AddPet.Visibility = Visibility.Collapsed;
+            FormCustomer.Visibility = Visibility.Visible;
             Navigate("profile");
         }
 
         private void HideAddPet()
         {
+            FormCustomer.Visibility = Visibility.Collapsed;
             AddPet.Visibility = Visibility.Collapsed;
             CustomerDetail.Visibility = Visibility.Visible;
             Navigate("profile");

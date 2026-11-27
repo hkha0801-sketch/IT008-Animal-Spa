@@ -17,6 +17,8 @@ namespace Animal_Spa.Models
     public sealed class BookingLine
     {
         public string ServiceName { get; set; } = "";
+        public string AnimalType { get; set; } = "";
+        public string WeightRange { get; set; } = "";
         public int DurationMinutes { get; set; }
         public decimal UnitPrice { get; set; }
         public string Summary => $"{ServiceName} · {DurationMinutes} phút · {UnitPrice:N0}đ";
@@ -28,6 +30,9 @@ namespace Animal_Spa.Models
         public long CustomerId { get; set; }
         public string CustomerName { get; set; } = "";
         public string PetName { get; set; } = "";
+        public int? PetId { get; set; }
+        public string PetSpecies { get; set; } = "";
+        public string ContactPhone { get; set; } = "";
         public DateTimeOffset BookingTime { get; set; }
         public int DurationMinutes { get; set; }
         public string Note { get; set; } = "";

@@ -1,0 +1,5 @@
+# Session Group List update
+- Updated CHECK_IN_DIALOG and CANCEL_BOOKING_DIALOG from supplied PDF; booking ID, customer and pet are passed from the current record. Existing confirmation and cancellation store operations retained.
+- Added SESSION_GROUP_LIST to Receptionist navigation. Counts, search, status filters, progress bars, pagination (4 rows per page) and 15-second refresh while visible use existing JSON store records. Legacy ASSIGNED counts as WAITING; unknown states are not terminal. Ready to Close is a display summary for existing sessions, not authorization to close a booking.
+- View Group and Booking Detail's View Session Group open a temporary read-only preview of stored sessions. Full SESSION_GROUP_DETAIL and per-service handover are not implemented. No new session records are fabricated. The store still permits only one non-cancelled session per booking; no new backend or billing operations added.
+- Static checks only; .NET/WPF build and visual/runtime checks require a suitable environment.

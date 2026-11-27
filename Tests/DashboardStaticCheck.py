@@ -34,13 +34,13 @@ s = check_view('Staff',
                ['HomeSection','SessionsSection','ScheduleSection','StaffProfileSection'],
                ['HomeNavButton','SessionsNavButton','ScheduleNavButton','StaffProfileNavButton'])
 
-assert '<components:BookingView' in r and '<components:RoomStaffView' in r
-assert '<components:BookingView' not in c and '<components:RoomStaffView' not in c
-assert '<components:BookingView' not in s and '<components:RoomStaffView' not in s
-assert '<components:CustomerDetailView' in c and '<components:CategoryView' in c
-assert '<components:' not in s, 'Staff should have no fake operational component'
+assert '<components:BOOKING' in r and '<components:ROOM_STAFF' in r
+assert '<components:BOOKING' not in c and '<components:ROOM_STAFF' not in c
+assert '<components:BOOKING' not in s and '<components:ROOM_STAFF' not in s
+assert '<components:CUSTOMER_DETAIL' in c and '<components:CATEGORY' in c
+assert '<components:MY_TASKS' in s and '<components:SESSION_DETAIL' in s
 assert 'ServiceDetail.SetCustomerBrowseMode()' in (ROOT/'Views/Customer/CustomerDashboard.xaml.cs').read_text(encoding='utf-8')
-assert 'ShowRoomStaff(created.Id)' in (ROOT/'Views/Receptionist/ReceptionistDashboard.xaml.cs').read_text(encoding='utf-8')
+assert 'result.LoadBooking(created)' in (ROOT/'Views/Receptionist/ReceptionistDashboard.xaml.cs').read_text(encoding='utf-8')
 assert 'Booking.SaveRequested += CreateBookingFromCart;' in (ROOT/'Views/Receptionist/ReceptionistDashboard.xaml.cs').read_text(encoding='utf-8')
 assert 'RoomStaff.Confirmed += FinishSession;' in (ROOT/'Views/Receptionist/ReceptionistDashboard.xaml.cs').read_text(encoding='utf-8')
 

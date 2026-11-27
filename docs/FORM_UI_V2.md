@@ -1,0 +1,4 @@
+# Form UI V2
+Based on PDF FORM PET - CUSTOMER and FORM CUSTOMER - CUSTOMER, both page 1.
+All nine UserControl component file/class names are uppercase snake case; XAML tags and tests updated. Dashboard class names are unchanged.
+FORM_PET and FORM_CUSTOMER share ADD, EDIT, VIEW modes; Customer pet cards open VIEW, and profile has View and Edit. Receptionist opens ADD or EDIT. Customer Add Pet controls hidden. VIEW has Back only, no upload or save. No real photos in mock model; view shows No photo. Address retained in editable customer form for legacy model, hidden in VIEW. New email, gender, weight, height and special note model fields default to empty when source data is missing. Save remains an existing UI-only placeholder, no CRUD or persistence added. Authentication and demo customer ID unchanged. Layout uses scalable 1200x1600 WPF design surface based on PDF proportions. Static checks only; Windows WPF build/runtime not verified.

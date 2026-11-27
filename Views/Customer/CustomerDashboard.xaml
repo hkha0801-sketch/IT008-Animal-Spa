@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             xmlns:components="clr-namespace:Animal_Spa.Components.Receptionist"
+             xmlns:components="clr-namespace:Animal_Spa.Components"
              mc:Ignorable="d" d:DesignWidth="1440" d:DesignHeight="900"
              Background="#F4F9FD" FontFamily="{StaticResource Baloo2}">
     <UserControl.Resources>
@@ -90,21 +90,20 @@
 <Border Background="#EAF5FC" CornerRadius="10" Padding="14" Margin="0,0,0,12">
     <TextBlock Text="Hồ sơ mẫu dùng để trình diễn giao diện; chưa liên kết tài khoản đăng nhập." Foreground="#315D7D" FontSize="14" TextWrapping="Wrap"/>
 </Border>
-<components:CustomerDetailView x:Name="CustomerDetail"/>
-<components:AddPetView x:Name="AddPet" Visibility="Collapsed"/>
+<components:CUSTOMER_DETAIL x:Name="CustomerDetail"/>
+<components:FORM_CUSTOMER x:Name="FormCustomer" Visibility="Collapsed"/>
+<components:FORM_PET x:Name="AddPet" Visibility="Collapsed"/>
                     </StackPanel>
 <StackPanel x:Name="CatalogSection" Visibility="Collapsed">
 <Border Background="#EAF5FC" CornerRadius="10" Padding="14" Margin="0,0,0,12">
     <TextBlock Text="Chế độ xem dịch vụ. Đặt lịch trực tuyến cho khách hàng chưa được phát triển." Foreground="#315D7D" FontSize="14" TextWrapping="Wrap"/>
 </Border>
-<components:CategoryView x:Name="Category"/>
+<components:CATEGORY x:Name="Category"/>
 <StackPanel x:Name="ServiceResults" Visibility="Collapsed">
-    <Button Content="← Danh mục dịch vụ" Style="{StaticResource PrimaryButtonStyle}" HorizontalAlignment="Left" Margin="0,0,0,12" Click="BackToCategories_Click"/>
-    <components:ServiceView x:Name="Service"/>
+    <components:SERVICE_LIST x:Name="Service"/>
 </StackPanel>
 <StackPanel x:Name="ServiceDetails" Visibility="Collapsed">
-    <Button Content="← Danh sách dịch vụ" Style="{StaticResource PrimaryButtonStyle}" HorizontalAlignment="Left" Margin="0,0,0,12" Click="BackToServices_Click"/>
-    <components:ServiceDetailView x:Name="ServiceDetail"/>
+    <components:SERVICE_DETAIL x:Name="ServiceDetail"/>
 </StackPanel>
                     </StackPanel>
 <StackPanel x:Name="AppointmentsSection" Visibility="Collapsed">

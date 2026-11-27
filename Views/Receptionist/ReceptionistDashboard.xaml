@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             xmlns:components="clr-namespace:Animal_Spa.Components.Receptionist"
+             xmlns:components="clr-namespace:Animal_Spa.Components"
              mc:Ignorable="d" d:DesignWidth="1440" d:DesignHeight="900"
              Background="#F4F9FD" FontFamily="{StaticResource Baloo2}">
     <UserControl.Resources>
@@ -61,7 +61,9 @@
 <Button x:Name="PetsNavButton" Content="Thú cưng" Tag="pets" Style="{StaticResource SidebarButtonStyle}" Click="Navigate_Click"/>
 <Button x:Name="ServicesNavButton" Content="Danh mục &amp; dịch vụ" Tag="services" Style="{StaticResource SidebarButtonStyle}" Click="Navigate_Click"/>
 <Button x:Name="BookingsNavButton" Content="Booking" Tag="bookings" Style="{StaticResource SidebarButtonStyle}" Click="Navigate_Click"/>
+<Button Content="BOOKING LIST" Tag="bookinglist" Style="{StaticResource SidebarButtonStyle}" Click="Navigate_Click"/>
 <Button x:Name="ResourcesNavButton" Content="Phòng &amp; nhân viên" Tag="resources" Style="{StaticResource SidebarButtonStyle}" Click="Navigate_Click"/>
+<Button x:Name="SessionGroupsNavButton" Content="SESSION GROUP" Tag="sessiongroups" Style="{StaticResource SidebarButtonStyle}" Click="Navigate_Click"/>
 <Button x:Name="ReportsNavButton" Content="Báo cáo" Tag="reports" Style="{StaticResource SidebarButtonStyle}" Click="Navigate_Click"/></StackPanel>
             </ScrollViewer>
             <Button Grid.Row="3" Content="↩ Đăng xuất" Tag="logout" Style="{StaticResource SidebarButtonStyle}" Margin="13,18,13,20" Click="Logout_Click"/>
@@ -89,10 +91,10 @@
     </Border>
                     </StackPanel>
 <StackPanel x:Name="CustomersSection" Visibility="Collapsed">
-<components:CustomerListView x:Name="CustomerList"/>
-<components:CustomerDetailView x:Name="CustomerDetail" Visibility="Collapsed"/>
-<components:AddCustomerView x:Name="AddCustomer" Visibility="Collapsed"/>
-<components:AddPetView x:Name="AddPet" Visibility="Collapsed"/>
+<components:CUSTOMER_LIST x:Name="CustomerList"/>
+<components:CUSTOMER_DETAIL x:Name="CustomerDetail" Visibility="Collapsed"/>
+<components:FORM_CUSTOMER x:Name="AddCustomer" Visibility="Collapsed"/>
+<components:FORM_PET x:Name="AddPet" Visibility="Collapsed"/>
                     </StackPanel>
 <StackPanel x:Name="PetsSection" Visibility="Collapsed">
 <Border Background="White" BorderBrush="#D8E7F2" BorderThickness="1" CornerRadius="18" Padding="36" MinHeight="290" Margin="0,0,0,12">
@@ -108,33 +110,26 @@
     </Border>
                     </StackPanel>
 <StackPanel x:Name="ServicesSection" Visibility="Collapsed">
-<components:CategoryView x:Name="Category"/>
+<components:CATEGORY x:Name="Category"/>
 <StackPanel x:Name="ServiceResults" Visibility="Collapsed">
-    <Button Content="← Danh mục dịch vụ" Style="{StaticResource PrimaryButtonStyle}" HorizontalAlignment="Left" Margin="0,0,0,12" Click="BackToCategories_Click"/>
-    <components:ServiceView x:Name="Service"/>
+    <components:SERVICE_LIST x:Name="Service"/>
 </StackPanel>
 <StackPanel x:Name="ServiceDetails" Visibility="Collapsed">
-    <Button Content="← Danh sách dịch vụ" Style="{StaticResource PrimaryButtonStyle}" HorizontalAlignment="Left" Margin="0,0,0,12" Click="BackToServices_Click"/>
-    <components:ServiceDetailView x:Name="ServiceDetail"/>
+    <components:SERVICE_DETAIL x:Name="ServiceDetail"/>
 </StackPanel>
                     </StackPanel>
 <StackPanel x:Name="BookingsSection" Visibility="Collapsed">
-<components:BookingView x:Name="Booking"/>
-<components:RoomStaffView x:Name="RoomStaff" Visibility="Collapsed"/>
+<components:BOOKING x:Name="Booking"/>
+<components:BOOKING_LIST x:Name="BookingList" Visibility="Collapsed"/>
+<components:BOOKING_DETAIL x:Name="BookingDetail" Visibility="Collapsed"/>
+<components:CHOOSE_ROOM_STAFF x:Name="RoomStaff" Visibility="Collapsed"/>
                     </StackPanel>
 <StackPanel x:Name="ResourcesSection" Visibility="Collapsed">
-<Border Background="White" BorderBrush="#D8E7F2" BorderThickness="1" CornerRadius="18" Padding="36" MinHeight="290" Margin="0,0,0,12">
-        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="720">
-            <Border Width="62" Height="62" CornerRadius="18" Background="#E5F3FE" HorizontalAlignment="Center" Margin="0,8,0,16">
-                <TextBlock Text="✦" Foreground="#398DD0" FontSize="31" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-            </Border>
-            <TextBlock Text="Phòng và nhân viên" FontSize="25" FontWeight="Bold" Foreground="#123C59" TextAlignment="Center" TextWrapping="Wrap"/>
-            <TextBlock Text="Không mở phân công trực tiếp khi chưa có booking." FontSize="15" Foreground="#607A8E" TextAlignment="Center" TextWrapping="Wrap" Margin="0,9,0,0"/>
-            <TextBlock Text="Vào Booking → Danh sách/Quản lý → chọn booking CONFIRMED → Phân công session." FontSize="14" Foreground="#53738B" TextAlignment="Center" TextWrapping="Wrap" Margin="0,9,0,0"/>
-            <Button Content="Đi đến quản lý booking" Style="{StaticResource PrimaryButtonStyle}" HorizontalAlignment="Center" Margin="0,22,0,0" Click="OpenBookingManagement_Click"/>
-        </StackPanel>
-    </Border>
-                    </StackPanel>
+<components:ROOM_STAFF x:Name="Availability"/>
+<components:ROOM_DETAIL x:Name="RoomDetail" Visibility="Collapsed"/>
+<components:STAFF_DETAIL x:Name="StaffDetail" Visibility="Collapsed"/>
+</StackPanel>
+<StackPanel x:Name="SessionGroupsSection" Visibility="Collapsed"><components:SESSION_GROUP_LIST x:Name="SessionGroups"/><components:SESSION_GROUP_DETAIL x:Name="SessionGroupDetail" Visibility="Collapsed"/><components:SESSION_DETAIL x:Name="SessionDetail" Visibility="Collapsed"/></StackPanel>
 <StackPanel x:Name="ReportsSection" Visibility="Collapsed">
 <Border Background="White" BorderBrush="#D8E7F2" BorderThickness="1" CornerRadius="18" Padding="36" MinHeight="290" Margin="0,0,0,12">
         <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="720">

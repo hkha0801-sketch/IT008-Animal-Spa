@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             xmlns:components="clr-namespace:Animal_Spa.Components.Receptionist"
+             xmlns:components="clr-namespace:Animal_Spa.Components"
              mc:Ignorable="d" d:DesignWidth="1440" d:DesignHeight="900"
              Background="#F4F9FD" FontFamily="{StaticResource Baloo2}">
     <UserControl.Resources>
@@ -50,16 +50,12 @@
                 <TextBlock Text="🐾 Animal Spa" Foreground="White" FontSize="26" FontWeight="ExtraBold"/>
                 <TextBlock Text="Pet Care Management" Foreground="#A9D4EA" FontSize="13"/>
             </StackPanel>
-            <Border Grid.Row="1" Margin="14,0,14,16" Background="#235676" CornerRadius="12" Padding="13,11">
-                <StackPanel><TextBlock Text="STAFF" Foreground="#BAE1F8" FontSize="11" FontWeight="Bold"/>
-                    <TextBlock Text="Nhân viên" Foreground="White" FontSize="16" FontWeight="SemiBold"/>
-                </StackPanel>
-            </Border>
+            <components:STAFF_PROFILE_CARD Grid.Row="1" x:Name="StaffCard" Margin="10,0,10,16"/>
             <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                <StackPanel><Button x:Name="HomeNavButton" Content="Tổng quan" Tag="home" Style="{StaticResource SidebarButtonStyle}" Click="Navigate_Click"/>
-<Button x:Name="SessionsNavButton" Content="Ca dịch vụ" Tag="sessions" Style="{StaticResource SidebarButtonStyle}" Click="Navigate_Click"/>
-<Button x:Name="ScheduleNavButton" Content="Lịch làm việc" Tag="schedule" Style="{StaticResource SidebarButtonStyle}" Click="Navigate_Click"/>
-<Button x:Name="StaffProfileNavButton" Content="Hồ sơ cá nhân" Tag="staffprofile" Style="{StaticResource SidebarButtonStyle}" Click="Navigate_Click"/></StackPanel>
+                <StackPanel><Button x:Name="HomeNavButton" Content="CLEAR" Tag="home" Style="{StaticResource SidebarButtonStyle}" Click="Navigate_Click"/>
+<Button x:Name="SessionsNavButton" Content="MY TASKS" Tag="sessions" Style="{StaticResource SidebarButtonStyle}" Click="Navigate_Click"/>
+<Button x:Name="ScheduleNavButton" Content="MY SHIFT" Tag="schedule" Style="{StaticResource SidebarButtonStyle}" Click="Navigate_Click"/>
+<Button x:Name="StaffProfileNavButton" Content="NOTIFICATIONS" Tag="staffprofile" Style="{StaticResource SidebarButtonStyle}" Click="Navigate_Click"/></StackPanel>
             </ScrollViewer>
             <Button Grid.Row="3" Content="↩ Đăng xuất" Tag="logout" Style="{StaticResource SidebarButtonStyle}" Margin="13,18,13,20" Click="Logout_Click"/>
         </Grid>
@@ -73,51 +69,13 @@
             </Border>
             <ScrollViewer x:Name="ContentScroll" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                 <Grid Margin="25,25,25,34">
-<StackPanel x:Name="HomeSection" Visibility="Visible">
-<Border Background="White" BorderBrush="#D8E7F2" BorderThickness="1" CornerRadius="18" Padding="36" MinHeight="290" Margin="0,0,0,12">
-        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="720">
-            <Border Width="62" Height="62" CornerRadius="18" Background="#E5F3FE" HorizontalAlignment="Center" Margin="0,8,0,16">
-                <TextBlock Text="✦" Foreground="#398DD0" FontSize="31" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-            </Border>
-            <TextBlock Text="Tổng quan nhân viên" FontSize="25" FontWeight="Bold" Foreground="#123C59" TextAlignment="Center" TextWrapping="Wrap"/>
-            <TextBlock Text="Chưa có component tổng quan cho Staff. Khu vực này tạm để trống." FontSize="15" Foreground="#607A8E" TextAlignment="Center" TextWrapping="Wrap" Margin="0,9,0,0"/>
-        </StackPanel>
-    </Border>
-                    </StackPanel>
+<StackPanel x:Name="HomeSection" Visibility="Visible"></StackPanel>
 <StackPanel x:Name="SessionsSection" Visibility="Collapsed">
-<Border Background="White" BorderBrush="#D8E7F2" BorderThickness="1" CornerRadius="18" Padding="36" MinHeight="290" Margin="0,0,0,12">
-        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="720">
-            <Border Width="62" Height="62" CornerRadius="18" Background="#E5F3FE" HorizontalAlignment="Center" Margin="0,8,0,16">
-                <TextBlock Text="✦" Foreground="#398DD0" FontSize="31" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-            </Border>
-            <TextBlock Text="Ca dịch vụ được phân công" FontSize="25" FontWeight="Bold" Foreground="#123C59" TextAlignment="Center" TextWrapping="Wrap"/>
-            <TextBlock Text="Chưa có component xem, bắt đầu hoặc hoàn tất service session cho Staff." FontSize="15" Foreground="#607A8E" TextAlignment="Center" TextWrapping="Wrap" Margin="0,9,0,0"/>
-            <TextBlock Text="Không dùng màn hình phân công của Receptionist tại đây." FontSize="14" Foreground="#53738B" TextAlignment="Center" TextWrapping="Wrap" Margin="0,9,0,0"/>
-        </StackPanel>
-    </Border>
-                    </StackPanel>
-<StackPanel x:Name="ScheduleSection" Visibility="Collapsed">
-<Border Background="White" BorderBrush="#D8E7F2" BorderThickness="1" CornerRadius="18" Padding="36" MinHeight="290" Margin="0,0,0,12">
-        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="720">
-            <Border Width="62" Height="62" CornerRadius="18" Background="#E5F3FE" HorizontalAlignment="Center" Margin="0,8,0,16">
-                <TextBlock Text="✦" Foreground="#398DD0" FontSize="31" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-            </Border>
-            <TextBlock Text="Lịch làm việc" FontSize="25" FontWeight="Bold" Foreground="#123C59" TextAlignment="Center" TextWrapping="Wrap"/>
-            <TextBlock Text="Chưa có component lịch làm việc của nhân viên." FontSize="15" Foreground="#607A8E" TextAlignment="Center" TextWrapping="Wrap" Margin="0,9,0,0"/>
-        </StackPanel>
-    </Border>
-                    </StackPanel>
-<StackPanel x:Name="StaffProfileSection" Visibility="Collapsed">
-<Border Background="White" BorderBrush="#D8E7F2" BorderThickness="1" CornerRadius="18" Padding="36" MinHeight="290" Margin="0,0,0,12">
-        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="720">
-            <Border Width="62" Height="62" CornerRadius="18" Background="#E5F3FE" HorizontalAlignment="Center" Margin="0,8,0,16">
-                <TextBlock Text="✦" Foreground="#398DD0" FontSize="31" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-            </Border>
-            <TextBlock Text="Hồ sơ nhân viên" FontSize="25" FontWeight="Bold" Foreground="#123C59" TextAlignment="Center" TextWrapping="Wrap"/>
-            <TextBlock Text="Chưa có component quản lý hồ sơ nhân viên." FontSize="15" Foreground="#607A8E" TextAlignment="Center" TextWrapping="Wrap" Margin="0,9,0,0"/>
-        </StackPanel>
-    </Border>
-                    </StackPanel>
+<components:MY_TASKS x:Name="MyTasks"/>
+<components:SESSION_DETAIL x:Name="TaskDetail" Visibility="Collapsed"/>
+</StackPanel>
+<StackPanel x:Name="ScheduleSection" Visibility="Collapsed"><components:MY_SHIFT x:Name="MyShift"/></StackPanel>
+<StackPanel x:Name="StaffProfileSection" Visibility="Collapsed"><components:NOTIFICATIONS x:Name="Notifications"/></StackPanel>
                 </Grid>
             </ScrollViewer>
         </Grid>

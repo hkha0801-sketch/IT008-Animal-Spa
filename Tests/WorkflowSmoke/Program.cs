@@ -64,6 +64,12 @@ try
     var added = reopened.AddBooking(7, "Khách mới", "Bé Mây", future,
         new[] { new BookingLine { ServiceName = "Tắm", DurationMinutes = 30, UnitPrice = 150000 } }, "Test");
     Check(added.Status == BookingStatuses.Pending && reopened.GetBooking(added.Id).PetName == "Bé Mây", "new bookings start PENDING");
+    reopened.UpdatePending(added.Id, future.AddHours(1), "0901234567", "Updated", new[] { new BookingLine { ServiceName = "Tắm", DurationMinutes = 40, UnitPrice = 150000 } });
+    var updated = new BookingWorkflowStore(file).GetBooking(added.Id);
+    Check(updated.ContactPhone == "0901234567" && updated.Note == "Updated" && updated.DurationMinutes == 40 && updated.Services[0].UnitPrice == 150000, "pending edit persisted with snapshot price");
+    MustReject(() => reopened.UpdatePending(added.Id, services: Array.Empty<BookingLine>()), "At least one", "reject empty service list");
+    reopened.Confirm(added.Id);
+    MustReject(() => reopened.UpdatePending(added.Id, note: "invalid"), "Only pending", "reject edit after check-in");
     Console.WriteLine($"ALL {passed} WORKFLOW TESTS PASSED");
 }
 finally

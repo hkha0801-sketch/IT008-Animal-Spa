@@ -6,6 +6,8 @@ namespace Animal_Spa.Models
     {
         public int Id { get; set; }
         public string Name { get; set; } = string.Empty;
+        public string Email { get; set; } = string.Empty;
+        public string Gender { get; set; } = string.Empty;
         public string Phone { get; set; } = string.Empty;
         public string Address { get; set; } = string.Empty;
         public string Note { get; set; } = string.Empty;
@@ -17,8 +19,14 @@ namespace Animal_Spa.Models
         public int Id { get; set; }
         public string Name { get; set; } = string.Empty;
         public string Type { get; set; } = string.Empty;
+        public string Gender { get; set; } = string.Empty;
+        public string SpecialNote { get; set; } = string.Empty;
+        public string Weight { get; set; } = string.Empty;
+        public string Height { get; set; } = string.Empty;
         public string Breed { get; set; } = string.Empty;
         public string DateOfBirth { get; set; } = string.Empty;
+        public bool IsInactive { get; set; }
+        public string DisplayName => IsInactive ? Name + " (INACTIVE)" : Name;
         public string AnimalIcon { get; set; } = string.Empty;
     }
 }
