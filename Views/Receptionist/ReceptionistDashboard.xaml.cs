@@ -21,9 +21,9 @@ namespace Animal_Spa.Views.Receptionist
         private bool _bookingMode;
         private PetDetailItem? _selectedPet;
         private int _selectedPetCustomerId;
-        private const string DefaultHeader = "Chọn chức năng ở menu bên trái để bắt đầu.";
+        private CustomerDetailItem? _pickerCustomer;
         private static readonly Brush ActiveBackground = new SolidColorBrush(Color.FromRgb(64, 151, 211));
-        private static readonly Brush NormalBackground = Brushes.Transparent;
+        private static readonly Brush NormalBackground = new SolidColorBrush(Color.FromRgb(171, 200, 229));
 
         public ReceptionistDashboard()
         {
@@ -32,6 +32,8 @@ namespace Animal_Spa.Views.Receptionist
 
             CustomerList.ViewDetailRequested += ShowCustomerDetail;
             CustomerList.AddCustomerRequested += ShowAddCustomer;
+            CustomerDirectory.CustomerSelected += item => ShowCustomerDetail(item.Id);
+            CustomerDirectory.CancelRequested += () => Navigate("home");
             AddCustomer.CancelRequested += HideAddCustomer;
             CustomerDetail.AddPetRequested += ShowAddPet;
             CustomerDetail.EditCustomerRequested += ShowEditCustomer;
@@ -41,7 +43,7 @@ namespace Animal_Spa.Views.Receptionist
             AddPet.CancelRequested += HideAddPet;
 
             Category.CategorySelected += ShowServiceCategory;
-            Category.BackRequested += () => Navigate("home");
+            Category.BackRequested += () => { if (_bookingMode) OpenBookingDraft(); else Navigate("home"); };
             Service.BackRequested += () => BackToCategories_Click(this, new RoutedEventArgs());
             Service.ServiceSelected += ShowServiceDetail;
             ServiceDetail.ServiceChosen += AddServiceToBooking;
@@ -49,6 +51,12 @@ namespace Animal_Spa.Views.Receptionist
 
             Booking.SaveRequested += CreateBookingFromCart;
             Booking.AddServiceRequested += SelectPetBeforeServices;
+            SelectCustomer.CustomerSelected += OnCustomerSelected;
+            SelectCustomer.CancelRequested += OpenBookingDraft;
+            SelectPet.CancelRequested += OpenCustomerPicker;
+            SelectPet.ConfirmRequested += OnPetSelected;
+            SelectOption.BackRequested += HideServiceDetail;
+            SelectOption.ServiceChosen += AddServiceToBooking;
             Booking.AssignSessionRequested += ShowRoomStaff;
             RoomStaff.CancelRequested += ReturnToBooking;
             RoomStaff.Confirmed += FinishSession;
@@ -73,12 +81,14 @@ namespace Animal_Spa.Views.Receptionist
             {
                 case "customers": OpenCustomers_Click(sender, e); break;
                 case "services": _bookingMode = false; BackToCategories_Click(sender,e); break;
-                case "bookings" when RoomStaff.Visibility == Visibility.Visible:
-                    ReturnToBooking(); break;
                 case "sessiongroups": ShowSessionGroupList(); break;
                 case "bookinglist": OpenBookingManagement_Click(sender,e); break;
                 case "resources": BackToAvailability(); Availability.Refresh(); Navigate("resources"); break;
-                case "bookings": BookingDetail.Visibility=Visibility.Collapsed; BookingList.Visibility=Visibility.Collapsed; Booking.Visibility=Visibility.Visible; Booking.ShowCreateTab(); Navigate("bookings"); break;
+                case "bookings":
+                    if (Booking.BookingItems.Count > 0 || HasValidPet()) OpenBookingDraft();
+                    else SelectPetBeforeServices();
+                    break;
+                case "home": _bookingMode = false; Navigate("home"); break;
                 default: Navigate(page); break;
             }
         }
@@ -87,34 +97,27 @@ namespace Animal_Spa.Views.Receptionist
         {
             HomeSection.Visibility = Visibility.Collapsed;
             CustomersSection.Visibility = Visibility.Collapsed;
-            PetsSection.Visibility = Visibility.Collapsed;
             ServicesSection.Visibility = Visibility.Collapsed;
             BookingsSection.Visibility = Visibility.Collapsed;
             ResourcesSection.Visibility = Visibility.Collapsed;
-            ReportsSection.Visibility = Visibility.Collapsed;
+            BillingSection.Visibility = Visibility.Collapsed;
             SessionGroupsSection.Visibility = Visibility.Collapsed;
 
-            (StackPanel section, Button nav, string title, string description) target = page switch
+            (StackPanel section, Button nav) target = page switch
             {
-                "customers" => (CustomersSection, CustomersNavButton, "Khách hàng", "Danh sách, chi tiết, thêm khách hàng và thú cưng (dữ liệu mẫu)."),
-                "pets" => (PetsSection, PetsNavButton, "Thú cưng", "Chưa có danh sách thú cưng độc lập."),
-                "services" => (ServicesSection, ServicesNavButton, "Danh mục và dịch vụ", "Chọn danh mục → xem dịch vụ → xem chi tiết."),
-                "bookings" => (BookingsSection, BookingsNavButton, "Booking & Service Session", "Tạo lịch hẹn, xác nhận/hủy booking và phân công ca dịch vụ."),
-                "resources" => (ResourcesSection, ResourcesNavButton, "Phòng & nhân viên", "Read-only room and staff availability."),
-                "sessiongroups" => (SessionGroupsSection, SessionGroupsNavButton, "Session Group", "Monitor and manage service sessions."),
-                "reports" => (ReportsSection, ReportsNavButton, "Báo cáo", "Chưa có component báo cáo."),
-                _ => (HomeSection, HomeNavButton, "Tổng quan lễ tân", DefaultHeader),
+                "customers" => (CustomersSection, CustomersNavButton),
+                "services" => (ServicesSection, _bookingMode ? BookingsNavButton : ServicesNavButton),
+                "bookings" => (BookingsSection, BookingsNavButton),
+                "bookinglist" => (BookingsSection, BookingListNavButton),
+                "resources" => (ResourcesSection, ResourcesNavButton),
+                "sessiongroups" => (SessionGroupsSection, SessionGroupsNavButton),
+                "billing" => (BillingSection, BillingNavButton),
+                _ => (HomeSection, ClearNavButton),
             };
-
             target.section.Visibility = Visibility.Visible;
-            PageTitle.Text = target.title;
-            PageDescription.Text = target.description;
-            foreach (Button b in new[] { HomeNavButton, CustomersNavButton, PetsNavButton,
-                       ServicesNavButton, BookingsNavButton, ResourcesNavButton, ReportsNavButton, SessionGroupsNavButton })
-            {
+            foreach (Button b in new[] { CustomersNavButton, ServicesNavButton, BookingsNavButton,
+                       BookingListNavButton, ResourcesNavButton, BillingNavButton, SessionGroupsNavButton })
                 b.Background = b == target.nav ? ActiveBackground : NormalBackground;
-                b.Foreground = Brushes.White;
-            }
             ScrollTop();
         }
 
@@ -129,17 +132,17 @@ namespace Animal_Spa.Views.Receptionist
 
         private void OpenCustomers_Click(object sender, RoutedEventArgs e)
         {
-            CustomerList.Visibility = Visibility.Visible;
-            CustomerDetail.Visibility = Visibility.Collapsed;
-            AddCustomer.Visibility = Visibility.Collapsed;
-            AddPet.Visibility = Visibility.Collapsed;
+            _bookingMode = false;
+            CustomerDirectory.LoadCustomers(CustomerList.Customers, showInactive: true);
+            AddCustomer.Visibility = AddPet.Visibility = CustomerDetail.Visibility = Visibility.Collapsed;
+            CustomerDirectory.Visibility = Visibility.Visible;
             Navigate("customers");
         }
 
         private void ShowAddCustomer()
         {
+            CustomerDirectory.Visibility = Visibility.Collapsed;
             AddCustomer.PrepareForAdd();
-            CustomerList.Visibility = Visibility.Collapsed;
             CustomerDetail.Visibility = Visibility.Collapsed;
             AddPet.Visibility = Visibility.Collapsed;
             AddCustomer.Visibility = Visibility.Visible;
@@ -207,6 +210,7 @@ namespace Animal_Spa.Views.Receptionist
 
         private void ShowCustomerDetail(int customerId)
         {
+            CustomerDirectory.Visibility = Visibility.Collapsed;
             CustomerDetail.LoadCustomer(customerId);
             if (Booking.BookingItems.Count == 0 && Booking.SelectedCustomerId != customerId)
             {
@@ -214,7 +218,6 @@ namespace Animal_Spa.Views.Receptionist
                 Booking.ClearSchedule();
             }
             if (Booking.BookingItems.Count == 0) Booking.SetCustomer(customerId, CustomerDetail.CurrentCustomerName);
-            CustomerList.Visibility = Visibility.Collapsed;
             AddCustomer.Visibility = Visibility.Collapsed;
             AddPet.Visibility = Visibility.Collapsed;
             CustomerDetail.Visibility = Visibility.Visible;
@@ -223,8 +226,8 @@ namespace Animal_Spa.Views.Receptionist
 
         private void ShowAddPet(int customerId)
         {
+            CustomerDirectory.Visibility = Visibility.Collapsed;
             AddPet.PrepareForCustomer(customerId);
-            CustomerList.Visibility = Visibility.Collapsed;
             CustomerDetail.Visibility = Visibility.Collapsed;
             AddCustomer.Visibility = Visibility.Collapsed;
             AddPet.Visibility = Visibility.Visible;
@@ -245,28 +248,53 @@ namespace Animal_Spa.Views.Receptionist
         private void SelectPetBeforeServices()
         {
             _bookingMode = true;
-            if (Booking.BookingItems.Count > 0)
+            if (Booking.BookingItems.Count > 0 || HasValidPet())
             {
                 if (HasValidPet()) BackToCategories_Click(this, new RoutedEventArgs());
                 else MessageBox.Show("The selected profile is inactive. Cancel the draft before continuing.");
                 return;
             }
-            var picker = new Animal_Spa.Components.SELECT_CUSTOMER();
-            picker.LoadCustomers(CustomerList.Customers);
-            var customerWindow = CreateDeactivateWindow(picker); customerWindow.Width=1050; customerWindow.Height=640;
-            CustomerListItem? selectedCustomer=null;
-            picker.CancelRequested += () => customerWindow.Close();
-            picker.CustomerSelected += c => { selectedCustomer=c; customerWindow.DialogResult=true; };
-            if(customerWindow.ShowDialog()!=true || selectedCustomer==null) return;
-            var customer = Animal_Spa.Components.CUSTOMER_DETAIL.BuildMockCustomer(selectedCustomer.Id);
-            var dialog = new Animal_Spa.Components.SELECT_PET();
-            dialog.LoadCustomer(customer);
-            var window = CreateDeactivateWindow(dialog);
-            window.Width = 850; window.Height = 480;
-            PetDetailItem? chosen = null;
-            dialog.CancelRequested += () => window.Close();
-            dialog.ConfirmRequested += pet => { chosen = pet; window.DialogResult = true; };
-            if (window.ShowDialog() != true || chosen == null) return;
+            OpenCustomerPicker();
+        }
+
+        private void HideBookingChildren()
+        {
+            Booking.Visibility = BookingList.Visibility = BookingDetail.Visibility = RoomStaff.Visibility = SelectCustomer.Visibility = SelectPet.Visibility = Visibility.Collapsed;
+        }
+
+        private void OpenBookingDraft()
+        {
+            _bookingMode = true;
+            HideBookingChildren();
+            Booking.Visibility = Visibility.Visible;
+            Booking.ShowCreateTab();
+            Navigate("bookings");
+        }
+
+        private void OpenCustomerPicker()
+        {
+            _bookingMode = true;
+            _pickerCustomer = null;
+            SelectCustomer.LoadCustomers(CustomerList.Customers);
+            HideBookingChildren();
+            SelectCustomer.Visibility = Visibility.Visible;
+            Navigate("bookings");
+        }
+
+        private void OnCustomerSelected(CustomerListItem selectedCustomer)
+        {
+            _pickerCustomer = Animal_Spa.Components.CUSTOMER_DETAIL.BuildMockCustomer(selectedCustomer.Id);
+            SelectPet.LoadCustomer(_pickerCustomer);
+            HideBookingChildren();
+            SelectPet.Visibility = Visibility.Visible;
+            Navigate("bookings");
+        }
+
+        private void OnPetSelected(PetDetailItem chosen)
+        {
+            var customer = _pickerCustomer;
+            if (customer == null || Animal_Spa.Common.ProfileStatusDemo.IsCustomerInactive(customer.Id) || Animal_Spa.Common.ProfileStatusDemo.IsPetInactive(chosen.Id)) return;
+            if (Booking.SelectedCustomerId != customer.Id || _selectedPet?.Id != chosen.Id) Booking.ClearSchedule();
             Booking.SetCustomer(customer.Id, customer.Name);
             _selectedPet = chosen;
             _selectedPetCustomerId = customer.Id;
@@ -276,6 +304,7 @@ namespace Animal_Spa.Views.Receptionist
 
         private void BackToCategories_Click(object sender, RoutedEventArgs e)
         {
+            SelectOption.Visibility = Visibility.Collapsed;
             Category.Visibility = Visibility.Visible;
             ServiceResults.Visibility = Visibility.Collapsed;
             ServiceDetails.Visibility = Visibility.Collapsed;
@@ -286,6 +315,7 @@ namespace Animal_Spa.Views.Receptionist
 
         private void ShowServiceCategory(string category)
         {
+            SelectOption.Visibility = Visibility.Collapsed;
             Service.LoadCategory(category);
             Category.Visibility = Visibility.Collapsed;
             ServiceResults.Visibility = Visibility.Visible;
@@ -297,13 +327,10 @@ namespace Animal_Spa.Views.Receptionist
         {
             if (_bookingMode) {
                 if (!HasValidPet()) { SelectPetBeforeServices(); return; }
-                var option = new Animal_Spa.Components.SELECT_SERVICE_OPTION();
-                option.LoadService(name, description, duration, _selectedPet!, ServiceDetail.GetPricing(name));
-                var window=CreateDeactivateWindow(option); window.Width=880; window.Height=780;
-                BookingServiceItem? picked=null;
-                option.BackRequested += () => window.Close();
-                option.ServiceChosen += item => {picked=item;window.DialogResult=true;};
-                if(window.ShowDialog()==true && picked!=null) AddServiceToBooking(picked);
+                SelectOption.LoadService(name, description, duration, _selectedPet!, ServiceDetail.GetPricing(name));
+                Category.Visibility = ServiceResults.Visibility = ServiceDetails.Visibility = Visibility.Collapsed;
+                SelectOption.Visibility = Visibility.Visible;
+                Navigate("services");
                 return;
             }
             ServiceDetail.SetCustomerBrowseMode();
@@ -316,6 +343,7 @@ namespace Animal_Spa.Views.Receptionist
 
         private void HideServiceDetail()
         {
+            SelectOption.Visibility = Visibility.Collapsed;
             Category.Visibility = Visibility.Collapsed;
             ServiceResults.Visibility = Visibility.Visible;
             ServiceDetails.Visibility = Visibility.Collapsed;
@@ -330,8 +358,7 @@ namespace Animal_Spa.Views.Receptionist
                 MessageBox.Show("Choose a pricing option matching the selected pet species.");
                 return;
             }
-            BookingDetail.Visibility = Visibility.Collapsed;
-            BookingList.Visibility = Visibility.Collapsed;
+            HideBookingChildren();
             Booking.AddService(item);
             Booking.ShowCreateTab();
             RoomStaff.Visibility = Visibility.Collapsed;
@@ -341,12 +368,10 @@ namespace Animal_Spa.Views.Receptionist
 
         private void OpenBookingManagement_Click(object sender, RoutedEventArgs e)
         {
-            Booking.Visibility = Visibility.Collapsed;
-            RoomStaff.Visibility = Visibility.Collapsed;
-            BookingDetail.Visibility = Visibility.Collapsed;
+            HideBookingChildren();
             BookingList.Visibility = Visibility.Visible;
             BookingList.Refresh();
-            Navigate("bookings");
+            Navigate("bookinglist");
         }
 
         private void CreateBookingFromCart()
@@ -400,9 +425,7 @@ namespace Animal_Spa.Views.Receptionist
                 // Prepare first: a failure must not hide BOOKING.
                 RoomStaff.PrepareBooking(bookingId);
                 _activeBookingId = bookingId;
-                Booking.Visibility = Visibility.Collapsed;
-                BookingDetail.Visibility = Visibility.Collapsed;
-                BookingList.Visibility = Visibility.Collapsed;
+                HideBookingChildren();
                 RoomStaff.Visibility = Visibility.Visible;
                 Navigate("bookings");
             }
@@ -430,8 +453,8 @@ namespace Animal_Spa.Views.Receptionist
             try {
                 var store=BookingWorkflowStore.Current;
                 BookingDetail.LoadBooking(store.GetBooking(id),store.GetSessions().Any(session=>session.BookingId==id));
-                Booking.Visibility=BookingList.Visibility=RoomStaff.Visibility=Visibility.Collapsed;
-                BookingDetail.Visibility=Visibility.Visible; Navigate("bookings");
+                HideBookingChildren();
+                BookingDetail.Visibility=Visibility.Visible; Navigate("bookinglist");
             } catch(Exception ex) { MessageBox.Show(ex.Message); }
         }
 

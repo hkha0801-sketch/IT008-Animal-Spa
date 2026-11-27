@@ -10,6 +10,6 @@ for name in ['CARD_CUSTOMER','SELECT_CUSTOMER','SELECT_SERVICE_OPTION']:
 assert '<local:CARD_CUSTOMER' in (r/'Components/CUSTOMER_LIST.xaml').read_text()
 assert '<local:CARD_CUSTOMER' in (r/'Components/SELECT_CUSTOMER.xaml').read_text()
 d=(r/'Views/Receptionist/ReceptionistDashboard.xaml.cs').read_text()
-assert 'picker.LoadCustomers(CustomerList.Customers)' in d and 'Booking.SetCustomer(customer.Id, customer.Name)' in d and 'ServiceDetail.GetPricing(name)' in d
+assert 'SelectCustomer.LoadCustomers(CustomerList.Customers)' in d and 'Booking.SetCustomer(customer.Id, customer.Name)' in d and 'ServiceDetail.GetPricing(name)' in d
 assert 'ProfileStatusDemo.IsCustomerInactive' in (r/'Components/SELECT_CUSTOMER.cs').read_text()
 print('PASS: new component structure, assets, event names and routing (static only)')

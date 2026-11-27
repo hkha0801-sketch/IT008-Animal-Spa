@@ -21,15 +21,15 @@ def check_view(role, expected_sections, expected_buttons):
     assert sum(named[section].get('Visibility', 'Visible') == 'Visible' for section in expected_sections) == 1
     handlers = set(re.findall(r'\b(?:Click|Loaded|SelectionChanged)="([A-Za-z_]\w*)"', xaml.read_text(encoding='utf-8')))
     assert all(re.search(r'\b' + h + r'\s*\(', source) for h in handlers), f'{role}: missing click handler'
-    assert 'Logout_Click' in handlers
+    assert 'Logout_Click' in handlers or (role == 'Staff' and 'StaffCard.LogoutRequested += ' in source and 'Logout_Click(' in source)
     return xaml.read_text(encoding='utf-8')
 
 r = check_view('Receptionist',
-               ['HomeSection', 'CustomersSection','PetsSection','ServicesSection','BookingsSection','ResourcesSection','ReportsSection'],
-               ['HomeNavButton','CustomersNavButton','PetsNavButton','ServicesNavButton','BookingsNavButton','ResourcesNavButton','ReportsNavButton'])
+               ['HomeSection', 'CustomersSection','ServicesSection','BookingsSection','ResourcesSection','SessionGroupsSection','BillingSection'],
+               ['ClearNavButton','CustomersNavButton','ServicesNavButton','BookingsNavButton','ResourcesNavButton','SessionGroupsNavButton','BookingListNavButton','BillingNavButton'])
 c = check_view('Customer',
-               ['HomeSection','ProfileSection','CatalogSection','AppointmentsSection','PaymentsSection'],
-               ['HomeNavButton','ProfileNavButton','CatalogNavButton','AppointmentsNavButton','PaymentsNavButton'])
+               ['HomeSection','ProfileSection','CatalogSection'],
+               ['HomeNavButton','ProfileNavButton','CatalogNavButton'])
 s = check_view('Staff',
                ['HomeSection','SessionsSection','ScheduleSection','StaffProfileSection'],
                ['HomeNavButton','SessionsNavButton','ScheduleNavButton','StaffProfileNavButton'])

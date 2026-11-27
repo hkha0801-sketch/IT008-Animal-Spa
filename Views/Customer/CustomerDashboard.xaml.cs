@@ -2,7 +2,6 @@ using System;
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Media;
 using System.Windows.Threading;
 
 namespace Animal_Spa.Views.Customer
@@ -11,7 +10,6 @@ namespace Animal_Spa.Views.Customer
     public partial class CustomerDashboard : UserControl
     {
         private const int MockCustomerId = 3; // Demo only. No authenticated customer id is available yet.
-        private static readonly Brush ActiveBackground = new SolidColorBrush(Color.FromRgb(64, 151, 211));
 
         public CustomerDashboard()
         {
@@ -40,7 +38,7 @@ namespace Animal_Spa.Views.Customer
         {
             if (sender is not Button { Tag: string page }) return;
             if (page == "catalog") BackToCategories_Click(sender, e);
-            else if (page == "profile") HideAddPet();
+            else if (page == "profile") ShowCustomerForm(Animal_Spa.Components.CUSTOMER_DETAIL.BuildMockCustomer(MockCustomerId), false);
             else Navigate(page);
         }
 
@@ -49,26 +47,13 @@ namespace Animal_Spa.Views.Customer
             HomeSection.Visibility = Visibility.Collapsed;
             ProfileSection.Visibility = Visibility.Collapsed;
             CatalogSection.Visibility = Visibility.Collapsed;
-            AppointmentsSection.Visibility = Visibility.Collapsed;
-            PaymentsSection.Visibility = Visibility.Collapsed;
-
-            (StackPanel section, Button nav, string title, string description) target = page switch
+            var target = page switch
             {
-                "profile" => (ProfileSection, ProfileNavButton, "Hồ sơ & thú cưng", "Hồ sơ minh họa; thao tác chỉnh sửa/lưu vẫn chưa kết nối hệ thống."),
-                "catalog" => (CatalogSection, CatalogNavButton, "Danh mục & dịch vụ", "Duyệt và xem chi tiết; chưa hỗ trợ khách hàng tự đặt lịch."),
-                "appointments" => (AppointmentsSection, AppointmentsNavButton, "Lịch hẹn của tôi", "Chưa có component theo dõi lịch hẹn của khách hàng."),
-                "payments" => (PaymentsSection, PaymentsNavButton, "Thanh toán", "Chưa có component thanh toán."),
-                _ => (HomeSection, HomeNavButton, "Tổng quan khách hàng", "Chỉ hiển thị những chức năng dành cho khách hàng."),
+                "profile" => ProfileSection,
+                "catalog" => CatalogSection,
+                _ => HomeSection
             };
-            target.section.Visibility = Visibility.Visible;
-            PageTitle.Text = target.title;
-            PageDescription.Text = target.description;
-            foreach (Button b in new[] { HomeNavButton, ProfileNavButton, CatalogNavButton,
-                                         AppointmentsNavButton, PaymentsNavButton })
-            {
-                b.Background = b == target.nav ? ActiveBackground : Brushes.Transparent;
-                b.Foreground = Brushes.White;
-            }
+            target.Visibility = Visibility.Visible;
             Dispatcher.BeginInvoke(new Action(() => ContentScroll.ScrollToTop()), DispatcherPriority.Loaded);
         }
 
@@ -81,7 +66,6 @@ namespace Animal_Spa.Views.Customer
         private void ShowPet(Animal_Spa.Models.PetDetailItem pet)
         {
             AddPet.LoadPet(MockCustomerId, pet, true);
-            CustomerDetail.Visibility = Visibility.Collapsed;
             FormCustomer.Visibility = Visibility.Collapsed;
             AddPet.Visibility = Visibility.Visible;
             Navigate("profile");
@@ -90,7 +74,6 @@ namespace Animal_Spa.Views.Customer
         private void ShowCustomerForm(Animal_Spa.Models.CustomerDetailItem customer, bool readOnly)
         {
             FormCustomer.LoadCustomer(customer, readOnly);
-            CustomerDetail.Visibility = Visibility.Collapsed;
             AddPet.Visibility = Visibility.Collapsed;
             FormCustomer.Visibility = Visibility.Visible;
             Navigate("profile");
@@ -100,8 +83,7 @@ namespace Animal_Spa.Views.Customer
         {
             FormCustomer.Visibility = Visibility.Collapsed;
             AddPet.Visibility = Visibility.Collapsed;
-            CustomerDetail.Visibility = Visibility.Visible;
-            Navigate("profile");
+            Navigate("home");
         }
 
         private void BackToCategories_Click(object sender, RoutedEventArgs e)

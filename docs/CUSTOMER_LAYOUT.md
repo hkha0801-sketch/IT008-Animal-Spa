@@ -1,0 +1,2 @@
+# Customer dashboard layout
+Two equal columns: fixed CUSTOMER_DETAIL above EDIT PROFILE, CATEGORY, CLEAR; right workspace initially empty. Existing asset names are preserved (including ICON-EDITIPROFILE.BUTTON.jpg). Buttons use black text, no vector icons. Customer mode hides add-pet and deactivation. Pet cards open read-only FORM_PET; profile edit opens FORM_CUSTOMER; catalog remains browse-only. Logout remains accessible. Existing demo customer ID 3 and non-persistent profile save are unchanged. No Windows build or visual verification performed.
