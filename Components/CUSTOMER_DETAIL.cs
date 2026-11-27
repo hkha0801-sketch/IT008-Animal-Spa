@@ -51,7 +51,11 @@ namespace Animal_Spa.Components
         // Tải dữ liệu mẫu theo mã khách hàng và hiển thị thông tin cùng danh sách thú cưng.
         public void LoadCustomer(int customerId)
         {
-            CustomerDetailItem customer = BuildMockCustomer(customerId);
+            RenderCustomer(BuildMockCustomer(customerId), false);
+        }
+        public void LoadApiCustomer(CustomerDetailItem customer) => RenderCustomer(customer, true);
+        private void RenderCustomer(CustomerDetailItem customer, bool remote)
+        {
             _customer = customer;
             CurrentCustomerId = customer.Id;
             CurrentCustomerName = customer.Name;
@@ -59,12 +63,12 @@ namespace Animal_Spa.Components
             CustomerNameText.Text = customer.Name;
             try { CustomerAvatar.Source = new System.Windows.Media.Imaging.BitmapImage(new Uri(!string.IsNullOrEmpty(customer.PhotoPath) && System.IO.File.Exists(customer.PhotoPath) ? customer.PhotoPath : "pack://application:,,,/Animal-Spa;component/Asset/ICON-COSTUMER.png", UriKind.Absolute)); }
             catch { CustomerAvatar.Source = new System.Windows.Media.Imaging.BitmapImage(new Uri("pack://application:,,,/Animal-Spa;component/Asset/ICON-COSTUMER.png", UriKind.Absolute)); }
-            bool inactive = Animal_Spa.Common.ProfileStatusDemo.IsCustomerInactive(customer.Id);
+            bool inactive = !remote && Animal_Spa.Common.ProfileStatusDemo.IsCustomerInactive(customer.Id);
             DeactivateCustomerButton.Visibility = Visibility.Collapsed;
             DeactivateCustomerButton.IsEnabled = !inactive;
             AddPetSmall.Visibility = AddPetLarge.Visibility = _customerMode || inactive ? Visibility.Collapsed : Visibility.Visible;
             DeactivateCustomerButton.Content = inactive ? "INACTIVE (DEMO)" : "Deactivate Customer";
-            foreach (var pet in customer.Pets) pet.IsInactive = Animal_Spa.Common.ProfileStatusDemo.IsPetInactive(pet.Id);
+            if (!remote) foreach (var pet in customer.Pets) pet.IsInactive = Animal_Spa.Common.ProfileStatusDemo.IsPetInactive(pet.Id);
             CustomerPhoneText.Text = customer.Phone;
             AddressText.Text = customer.Address;
             NoteText.Text = customer.Note;

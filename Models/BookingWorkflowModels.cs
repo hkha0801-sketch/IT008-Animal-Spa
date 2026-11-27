@@ -16,6 +16,9 @@ namespace Animal_Spa.Models
 
     public sealed class BookingLine
     {
+        public long BookingDetailId {get;set;}
+        public long ServiceId {get;set;}
+        public long ServiceOptionId {get;set;}
         public string ServiceName { get; set; } = "";
         public string AnimalType { get; set; } = "";
         public string WeightRange { get; set; } = "";

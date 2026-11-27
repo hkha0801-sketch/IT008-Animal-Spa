@@ -39,6 +39,26 @@ namespace Animal_Spa.Components
    }
    else{if(status=="WAITING")Button(Actions,"Cancel Session",true,()=>{var d=new CANCEL_SESSION_DIALOG();d.LoadContext($"Session #S{s.Id:0000} — {Service(b)}",$"{b.PetName} / Booking #{b.BookingCode}");OpenDialog(d,back=>d.CancelRequested+=back);},red:true);if(assigned&&(status is "WAITING" or "IN_PROGRESS"))Button(Actions,"Send Reminder",true,()=>{var d=new SEND_REMINDER_DIALOG();d.LoadContext(staff??"Unknown staff",$"Session #S{s.Id:0000} — {Service(b)}");OpenDialog(d,back=>d.CancelRequested+=back);});Hint.Text="Offline preview: session changes and assignment notifications are not implemented yet.";}
   }
+  public void LoadRemoteSession(ReceptionistBooking b,ApiServiceSession s,Action cancel,Action addStaff,Action editSchedule,Func<long,ApiAssignment?> known,Action<ApiAssignment> change,Action<ApiAssignment> remove,Action<ApiAssignment,string> remind){
+   Body.Children.Clear();Actions.Children.Clear();Subtitle.Text=$"Session #S{s.Id:0000} · Booking #{b.BookingCode}";
+   var name=b.Services.FirstOrDefault(x=>x.BookingDetailId==s.BookingDetailId)?.ServiceName??$"Service line #{s.BookingDetailId}";
+   var top=Card(Body,blue:true);var head=new DockPanel();Mascot(head,b.PetSpecies);var summary=new StackPanel();Heading(summary,name,s.Status);summary.Children.Add(Text(Pet(b)));head.Children.Add(summary);top.Children.Add(head);
+   var info=Card(Body,"SESSION INFORMATION");var fields=new UniformGrid{Columns=3};Field(fields,"Room",s.RoomName);Field(fields,"Scheduled Start",Actual(s.ExpectedStartAt));Field(fields,"Scheduled End",Actual(s.ExpectedFinishAt));info.Children.Add(fields);Field(info,"Special Note","—");var controls=new WrapPanel();info.Children.Add(controls);Button(controls,"Edit Special Note",false,reason:"No session note API.");if(s.Status=="WAITING")Button(controls,"Edit Room & Time",true,editSchedule);
+   var assignment=Card(Body,"STAFF ASSIGNMENT");foreach(var id in s.AssignedStaffIds){var row=known(id);Field(assignment,row?.StaffName??$"Staff #{id}","Assigned staff");if(s.Status=="WAITING"){var buttons=new WrapPanel();assignment.Children.Add(buttons);Button(buttons,"Change Staff",row!=null,()=>change(row!),reason:"Assignment ID not returned by Backend.");Button(buttons,"Remove Staff",row!=null,()=>{var d=new REMOVE_ASSIGNMENT_DIALOG();d.LoadContext(row!.StaffName,$"Session #S{s.Id:0000} — {name}",true);d.ConfirmRequested+=()=>remove(row);OpenDialog(d,back=>d.CancelRequested+=back);},red:true,reason:"Assignment ID not returned by Backend.");Button(buttons,"Send Reminder",row!=null,()=>{var d=new SEND_REMINDER_DIALOG();d.LoadContext(row!.StaffName,$"Session #S{s.Id:0000} — {name}",true);var key=Guid.NewGuid().ToString("N");d.ConfirmRequested+=()=>remind(row,key);OpenDialog(d,back=>d.CancelRequested+=back);},reason:"Assignment ID not returned by Backend.");}}
+   if(s.AssignedStaffIds.Length==0)Field(assignment,"No active assignment","Assign an available staff member");if(s.Status=="WAITING")Button(assignment,"Add Staff",s.ExpectedStartAt.HasValue&&s.ExpectedFinishAt.HasValue,addStaff);
+   var stateCard=Card(Body,"SESSION STATUS");stateCard.Children.Add(Text($"{s.Status} · Actual start: {Actual(s.StartedAt)} · Actual end: {Actual(s.FinishedAt)}"));
+   if(s.Status=="WAITING")Button(Actions,"Cancel Session",true,()=>{var d=new CANCEL_SESSION_DIALOG();d.LoadContext($"Session #S{s.Id:0000} — {name}",$"{b.PetName} / Booking #{b.BookingCode}",true);d.ConfirmRequested+=cancel;OpenDialog(d,back=>d.CancelRequested+=back);},red:true);
+   Hint.Text="Server data. Unavailable actions are disabled.";
+  }
+  public void LoadRemoteStaffSession(ApiServiceSession s,string staffName,Action<bool> advance){
+   Body.Children.Clear();Actions.Children.Clear();Subtitle.Text=$"Session #S{s.Id:0000}";
+   var top=Card(Body,blue:true);var head=new DockPanel();Mascot(head,"Other");var summary=new StackPanel();Heading(summary,$"Service line #{s.BookingDetailId}",s.Status);summary.Children.Add(Text("Pet: —"));head.Children.Add(summary);top.Children.Add(head);
+   var info=Card(Body,"SERVICE INFORMATION");var fields=new UniformGrid{Columns=2};Field(fields,"Assigned Room",s.RoomName);Field(fields,"Assigned Staff",staffName);Field(fields,"Scheduled Start",Actual(s.ExpectedStartAt));Field(fields,"Scheduled End",Actual(s.ExpectedFinishAt));info.Children.Add(fields);Card(Body,"SPECIAL NOTE",true).Children.Add(Text("—"));
+   Card(Body,"SESSION STATUS").Children.Add(Text($"{s.Status} · Actual start: {Actual(s.StartedAt)} · Actual end: {Actual(s.FinishedAt)}"));
+   if(s.Status=="WAITING")Button(Actions,"Start Session",true,()=>{var d=new START_SESSION_DIALOG();d.LoadContext($"Session #S{s.Id:0000}",s.RoomName,true);d.ConfirmRequested+=()=>advance(true);OpenDialog(d,back=>d.CancelRequested+=back);});
+   if(s.Status=="IN_PROGRESS")Button(Actions,"Complete Session",true,()=>{var d=new COMPLETE_SESSION_DIALOG();d.LoadContext($"Session #S{s.Id:0000}",s.RoomName,true);d.ConfirmRequested+=()=>advance(false);OpenDialog(d,back=>d.CancelRequested+=back);},green:true);
+   Hint.Text="Server data. Actual times are recorded by Backend.";
+  }
   private static string Actual(DateTimeOffset? time)=>time?.ToLocalTime().ToString("dd/MM/yyyy HH:mm:ss")??"not recorded";
   private void Back_Click(object sender,RoutedEventArgs e)=>BackRequested?.Invoke();
  }

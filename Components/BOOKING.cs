@@ -32,13 +32,18 @@ namespace Animal_Spa.Components
         public event Action? SaveRequested;
         public event Action? CancelRequested;
         public event Action? AddServiceRequested;
+        private bool remoteBookingMode;
+        public void UseRemoteBooking(){remoteBookingMode=true;ContactPhoneInput.IsReadOnly=true;}
+        public void ConfigureRemoteEdit(bool services) { UseRemoteBooking(); BookingDateInput.IsEnabled=!services; BookingTimeInput.IsReadOnly=services; BookingNoteInput.IsReadOnly=services; ItemsEditingEnabled=services; BookingItemsControl.IsEnabled=services; if(!services) Loaded+=(_,_)=>DisableAddService(this); EditOptionVisibility=services?Visibility.Visible:Visibility.Collapsed; }
+        private static void DisableAddService(DependencyObject root){for(int i=0;i<System.Windows.Media.VisualTreeHelper.GetChildrenCount(root);i++){var child=System.Windows.Media.VisualTreeHelper.GetChild(root,i);if(child is Button b && Equals(b.Content,"+ Add Service"))b.IsEnabled=false;DisableAddService(child);}}
+        private bool ItemsEditingEnabled=true;
         public string ContactPhone => ContactPhoneInput.Text.Trim();
-        private void AddService_Click(object sender, RoutedEventArgs e) => AddServiceRequested?.Invoke();
+        private void AddService_Click(object sender, RoutedEventArgs e) { if(ItemsEditingEnabled) AddServiceRequested?.Invoke(); }
 
         public event Action<BookingServiceItem>? EditOptionRequested;
         public Visibility EditOptionVisibility { get; private set; } = Visibility.Collapsed;
         private void EditOption_Click(object sender, RoutedEventArgs e)
-        { if (sender is Button { Tag: BookingServiceItem item }) EditOptionRequested?.Invoke(item); }
+        { if (ItemsEditingEnabled && sender is Button { Tag: BookingServiceItem item }) EditOptionRequested?.Invoke(item); }
         public void LoadForEdit(ReceptionistBooking b)
         {
             EditOptionVisibility = Visibility.Visible;
@@ -50,7 +55,7 @@ namespace Animal_Spa.Components
             ContactPhoneInput.Text = b.ContactPhone;
             BookingNoteInput.Text = b.Note;
             BookingItems.Clear();
-            foreach (var line in b.Services) BookingItems.Add(new BookingServiceItem { ServiceName=line.ServiceName, Duration=line.DurationMinutes+" min", AnimalType=line.AnimalType, Weight=line.WeightRange, PriceValue=line.UnitPrice, PriceText=FormatPrice(line.UnitPrice) });
+            foreach (var line in b.Services) BookingItems.Add(new BookingServiceItem { ServiceId=line.ServiceId, ServiceOptionId=line.ServiceOptionId, ServiceName=line.ServiceName, Duration=line.DurationMinutes+" min", AnimalType=line.AnimalType, Weight=line.WeightRange, PriceValue=line.UnitPrice, PriceText=FormatPrice(line.UnitPrice) });
             ShowCreateTab();
         }
 
@@ -126,7 +131,7 @@ namespace Animal_Spa.Components
         // Lấy dịch vụ từ Tag của nút được nhấn và xóa khỏi lịch đặt.
         private void RemoveService_Click(object sender, RoutedEventArgs e)
         {
-            if (sender is Button button && button.Tag is BookingServiceItem item)
+            if (ItemsEditingEnabled && sender is Button button && button.Tag is BookingServiceItem item)
             {
                 BookingItems.Remove(item);
             }
@@ -141,7 +146,7 @@ namespace Animal_Spa.Components
         // Kiểm tra lịch có dịch vụ rồi phát sự kiện SaveRequested khi nhấn Save.
         private void SaveBooking_Click(object sender, RoutedEventArgs e)
         {
-            if (BookingItems.Count == 0)
+            if (ItemsEditingEnabled && BookingItems.Count == 0)
             {
                 MessageBox.Show(
                     "Please choose at least one service before saving the booking.",

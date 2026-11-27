@@ -74,6 +74,8 @@ namespace Animal_Spa.Components
             MaleRadioButton.FontSize = FemaleRadioButton.FontSize = 17;
         }
         public string Mode { get; private set; } = "ADD";
+        private bool _apiMode;
+        public void UseApiMode() { _apiMode = true; }
         private void SetMode(string mode)
         {
             Mode = mode;
@@ -87,8 +89,8 @@ namespace Animal_Spa.Components
             WeightTextBox.IsReadOnly = view;
             HeightTextBox.IsReadOnly = view;
             MaleRadioButton.IsEnabled = FemaleRadioButton.IsEnabled = !view;
-            UploadPhotoArea.IsHitTestVisible = !view;
-            UploadPhotoArea.Cursor = view ? Cursors.Arrow : Cursors.Hand;
+            UploadPhotoArea.IsHitTestVisible = !view && !_apiMode;
+            UploadPhotoArea.Cursor = view || _apiMode ? Cursors.Arrow : Cursors.Hand;
             SaveButton.Visibility = view ? Visibility.Collapsed : Visibility.Visible;
             CancelButton.Content = view ? "BACK" : "Cancel";
             Canvas.SetLeft(CancelButton, FormSurface.Width == 704 ? 554 : FormSurface.Height == 710 ? 960 : view ? 985 : 780);
@@ -170,7 +172,7 @@ namespace Animal_Spa.Components
         private void UploadPhotoArea_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
         {
             // OpenFileDialog cho phép duyệt và chọn một file ảnh có sẵn.
-            if (Mode == "VIEW") return;
+            if (Mode == "VIEW" || _apiMode) return;
             var dialog = new OpenFileDialog
             {
                 Title = "Choose pet photo",
@@ -230,7 +232,7 @@ namespace Animal_Spa.Components
             if (Mode == "VIEW") return;
             if (CurrentCustomerId is not int customerId || SaveRequested == null) { StatusText.Text = "Save is unavailable."; return; }
             if (string.IsNullOrWhiteSpace(PetNameTextBox.Text) || string.IsNullOrWhiteSpace(SpeciesTextBox.Text)) { StatusText.Text = "Name and species are required."; return; }
-            var pet = _loadedPet ?? new PetDetailItem();
+            var pet = _apiMode ? new PetDetailItem { Id = _loadedPet?.Id ?? 0 } : _loadedPet ?? new PetDetailItem();
             pet.Name = PetNameTextBox.Text.Trim(); pet.Type = SpeciesTextBox.Text.Trim();
             pet.Gender = MaleRadioButton.IsChecked == true ? "Male" : FemaleRadioButton.IsChecked == true ? "Female" : "";
             pet.SpecialNote = SpecialTextBox.Text.Trim(); pet.DateOfBirth = BirthDayTextBox.Text.Trim();

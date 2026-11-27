@@ -8,5 +8,5 @@ for asset in re.findall(r'/Animal-Spa;component/(Asset/[^"<>]+)',x): assert (r/a
 for token in ('ALL','WAITING','IN_PROGRESS','COMPLETED','CANCELLED'): assert f'Tag="{token}"' in x
 for token in ('_staffId.HasValue','x.StaffId==_staffId.Value','State(x)!="CANCELLED"','s.StaffId==_staffId.Value','SessionRequested?.Invoke(id)','GetSessions()'): assert token in c
 s=(r/'Views/Staff/StaffDashboard.xaml.cs').read_text()
-for token in ('this(null)','MyTasks.LoadStaff(_verifiedStaffId)','detail.LoadSession(id, _verifiedStaffId.Value)','detail.BackRequested += ShowTasks'): assert token in s
+for token in ('this((long?)null)','MyTasks.LoadStaff(_verifiedStaffId)','detail.LoadSession(id, _verifiedStaffId.Value)','detail.BackRequested += ShowTasks'): assert token in s
 print('PASS: MY_TASKS static structure, identity guard and navigation references (not runtime).')

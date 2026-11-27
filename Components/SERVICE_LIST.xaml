@@ -64,7 +64,7 @@
         <TextBlock x:Name="CategoryNameText" HorizontalAlignment="Right" VerticalAlignment="Center" FontWeight="Bold"/>
       </DockPanel>
       <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
-        <WrapPanel Margin="10" ItemWidth="222" ItemHeight="220">
+        <WrapPanel x:Name="CatalogCards" Margin="10" ItemWidth="222" ItemHeight="220">
           <Button x:Name="ServiceCard1" Tag="0" Click="ServiceCard_Click" Style="{StaticResource Card}">
             <StackPanel VerticalAlignment="Center">
               <Image Source="/Animal-Spa;component/Asset/animal/DOG.png" Width="84" Height="84" Stretch="Uniform"/>

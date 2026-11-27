@@ -1,3 +1,5 @@
+using Animal_Spa.Services;
+using System;
 using System.Windows;
 using System.Windows.Media;
 
@@ -69,8 +71,8 @@ namespace Animal_Spa
             }
         }
 
-        // Offline UI demonstration only; not authenticated.
-        private void LoginButton_Click(object sender, RoutedEventArgs e)
+        // Backend authentication; the role selector is not an authorization grant.
+        private async void LoginButton_Click(object sender, RoutedEventArgs e)
         {
             string username = UsernameTextBox.Text.Trim();
 
@@ -82,7 +84,7 @@ namespace Animal_Spa
 
             if (string.IsNullOrWhiteSpace(username))
             {
-                ErrorText.Text = "Please enter your username.";
+                ErrorText.Text = "Please enter your phone number.";
 
                 UsernameTextBox.Focus();
 
@@ -107,9 +109,22 @@ namespace Animal_Spa
 
             
 
-            MainWindow dashboardWindow = new MainWindow(_selectedRole);
-            dashboardWindow.Show();
-            Close();
+            LoginButton.IsEnabled = CustomerButton.IsEnabled = StaffButton.IsEnabled = RecepButton.IsEnabled = false;
+            PetSpaApi? api = null;
+            try
+            {
+                api = new PetSpaApi();
+                var session = await api.LoginAsync(username, password, _selectedRole.ToLowerInvariant());
+                var profile = session.Role == "customer" ? await api.GetCustomerAsync(session.User.Id) : null;
+                var customers = session.Role == "receptionist" ? await api.GetCustomersAsync() : null;
+                var dashboardWindow = new MainWindow(api, profile, customers);
+                dashboardWindow.Show();
+                api = null; // Ownership transferred to the dashboard window.
+                PasswordInput.Clear(); PasswordVisibleInput.Clear();
+                Close();
+            }
+            catch (Exception ex) { ErrorText.Text = ex.Message; }
+            finally { api?.Dispose(); LoginButton.IsEnabled = CustomerButton.IsEnabled = StaffButton.IsEnabled = RecepButton.IsEnabled = true; }
         }
     }
 }

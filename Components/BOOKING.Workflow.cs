@@ -88,20 +88,20 @@ namespace Animal_Spa.Components
 
         private void BookingWorkflow_Loaded(object sender, RoutedEventArgs e)
         {
-            if (!_workflowReady) return;
+            if (!_workflowReady || remoteBookingMode) return;
             RefreshBookings(_selectedBooking?.Id);
         }
 
         private void BookingManagement_Loaded(object sender, RoutedEventArgs e)
         {
-            if (_workflowReady) RefreshBookings(_selectedBooking?.Id);
+            if (_workflowReady && !remoteBookingMode) RefreshBookings(_selectedBooking?.Id);
         }
 
         private void Refresh_Click(object sender, RoutedEventArgs e) => RefreshBookings(_selectedBooking?.Id);
 
         private void RefreshBookings(long? selectedId = null)
         {
-            if (!_workflowReady) return;
+            if (!_workflowReady || remoteBookingMode) return;
             try
             {
                 _allBookings = BookingWorkflowStore.Current.GetBookings();

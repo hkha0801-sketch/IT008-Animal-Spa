@@ -22,6 +22,7 @@ namespace Animal_Spa.Components
         private List<SpaRoom> _rooms = new();
         private List<SpaStaff> _staff = new();
         private bool _busy;
+        private bool _remoteMode;
 
         public event Action? CancelRequested;
         // Fires only after a real service session has been persisted.
@@ -34,6 +35,7 @@ namespace Animal_Spa.Components
 
         public void PrepareBooking(long bookingId)
         {
+            _remoteMode=false;
             _bookingId = bookingId;
             _selectedRoomId = _selectedStaffId = null;
             SelectedRoom = SelectedStaff = "";
@@ -122,6 +124,7 @@ namespace Animal_Spa.Components
 
         private void Room_Click(object sender, RoutedEventArgs e)
         {
+            if(_remoteMode){SelectRemoteResource(sender,false);return;}
             if (sender is not Button { IsEnabled: true, Tag: string name } button) return;
             SpaRoom? room = _rooms.FirstOrDefault(r => r.Name == name);
             if (room == null) return;
@@ -135,6 +138,7 @@ namespace Animal_Spa.Components
 
         private void Staff_Click(object sender, RoutedEventArgs e)
         {
+            if(_remoteMode){SelectRemoteResource(sender,true);return;}
             if (sender is not Button { IsEnabled: true, Tag: string name } button) return;
             SpaStaff? staff = _staff.FirstOrDefault(r => r.Name == name);
             if (staff == null) return;
@@ -185,6 +189,7 @@ namespace Animal_Spa.Components
 
         private void ConfirmBooking_Click(object sender, RoutedEventArgs e)
         {
+            if(_remoteMode){NextRemoteChoices();return;}
             if (!_bookingId.HasValue || !ConfirmBookingButton.IsEnabled) return;
             long id = _bookingId.Value;
             if (MessageBox.Show("Xác nhận booking để tiếp tục phân công phòng và nhân viên?", "Animal Spa",
@@ -202,6 +207,7 @@ namespace Animal_Spa.Components
 
         private void Confirm_Click(object sender, RoutedEventArgs e)
         {
+            if(_remoteMode){ConfirmRemoteChoice();return;}
             if (!_bookingId.HasValue || !_selectedRoomId.HasValue || !_selectedStaffId.HasValue || !SaveSessionButton.IsEnabled) return;
             long bookingId = _bookingId.Value;
             _busy = true;

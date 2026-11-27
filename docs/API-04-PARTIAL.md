@@ -1,0 +1,5 @@
+# API-04 — Booking initial integration (V3)
+
+Implemented remote code paths for picking a real customer and pet, selecting a real service option, creating a booking, listing cursor pages, reading booking detail, confirming pending bookings and cancelling pending bookings. The existing layout is unchanged. The create endpoint derives contact phone from the customer; the existing contact input is read-only in remote create mode. UTC is sent for booking time. API response prices are used when viewing bookings; current catalog names and durations are display enrichment, not historical snapshots. Edit Booking and Edit Services are deliberately disabled, as are room/staff handoff and session operations. Legacy offline code remains for offline use; remote booking view guards legacy list loading.
+
+Build and live HTTP tests must be performed on Windows; no .NET SDK is installed in the editing environment. The API base URL and HTTPS rules from V2 are unchanged. A failed POST due to network interruption can have an unknown outcome; check Booking List before retrying. No backend files or DB migrations changed.

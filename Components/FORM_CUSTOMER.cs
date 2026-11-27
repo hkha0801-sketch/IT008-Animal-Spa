@@ -67,19 +67,22 @@ namespace Animal_Spa.Components
             if (FormCanvas.Children[5] is StackPanel note && note.Children[1] is Border fieldNote) fieldNote.Height = 410;
         }
         public string Mode { get; private set; } = "ADD";
+        private bool _apiMode;
+        public void UseApiMode() { _apiMode = true; }
         private void SetMode(string mode)
         {
             Mode = mode;
             bool view = mode == "VIEW";
             CustomerNameTextBox.IsReadOnly = view;
             PhoneNumberTextBox.IsReadOnly = view;
-            AddressTextBox.IsReadOnly = view;
+            AddressTextBox.IsReadOnly = view || _apiMode;
+            if (_apiMode) AddressTextBox.Clear();
             EmailTextBox.IsReadOnly = view;
             NoteTextBox.IsReadOnly = view;
             GenderComboBox.IsEnabled = !view;
-            AddressField.Visibility = view ? Visibility.Collapsed : Visibility.Visible;
-            UploadPhotoArea.IsHitTestVisible = !view;
-            UploadPhotoArea.Cursor = view ? Cursors.Arrow : Cursors.Hand;
+            AddressField.Visibility = view && !_apiMode ? Visibility.Collapsed : Visibility.Visible;
+            UploadPhotoArea.IsHitTestVisible = !view && !_apiMode;
+            UploadPhotoArea.Cursor = view || _apiMode ? Cursors.Arrow : Cursors.Hand;
             SaveButton.Visibility = view ? Visibility.Collapsed : Visibility.Visible;
             CancelButton.Content = view ? "BACK" : "Cancel";
             CancelButton.Background = new SolidColorBrush(Color.FromRgb(217,217,217));
@@ -145,7 +148,7 @@ namespace Animal_Spa.Components
         private void UploadPhotoArea_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
         {
             // Dialog tạo hộp thoại cho phép người dùng duyệt file từ máy tính.
-            if (Mode == "VIEW") return;
+            if (Mode == "VIEW" || _apiMode) return;
             var dialog = new OpenFileDialog
             {
                 Title = "Choose customer photo",
@@ -203,7 +206,7 @@ namespace Animal_Spa.Components
             if (Mode == "VIEW") return;
             if (string.IsNullOrWhiteSpace(CustomerNameTextBox.Text) || string.IsNullOrWhiteSpace(PhoneNumberTextBox.Text)) { StatusText.Text = "Name and phone are required."; return; }
             if (SaveRequested == null) { StatusText.Text = "Save is unavailable."; return; }
-            var c = _loadedCustomer ?? new CustomerDetailItem();
+            var c = _apiMode ? new CustomerDetailItem { Id = _loadedCustomer?.Id ?? 0 } : _loadedCustomer ?? new CustomerDetailItem();
             c.Name = CustomerNameTextBox.Text.Trim(); c.Phone = PhoneNumberTextBox.Text.Trim();
             c.Email = EmailTextBox.Text.Trim(); c.Address = AddressTextBox.Text.Trim(); c.Note = NoteTextBox.Text.Trim();
             c.Gender = (GenderComboBox.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "";

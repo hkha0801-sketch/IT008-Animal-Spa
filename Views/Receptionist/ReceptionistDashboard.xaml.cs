@@ -31,11 +31,50 @@ namespace Animal_Spa.Views.Receptionist
         private static readonly Brush ActiveBackground = new SolidColorBrush(Color.FromRgb(64, 151, 211));
         private static readonly Brush NormalBackground = new SolidColorBrush(Color.FromRgb(171, 200, 229));
 
-        public ReceptionistDashboard()
+        private PetSpaApi? _api;
+        private CatalogFlow? _catalog;
+        public ReceptionistDashboard() : this(null, null) { }
+        public ReceptionistDashboard(PetSpaApi? api, ApiCustomer[]? customers)
         {
             InitializeComponent();
             if (DesignerProperties.GetIsInDesignMode(this)) return;
 
+            _api = api;
+            if (api != null)
+            {
+                CustomerList.LoadApiCustomers(api.Session.User.FullName, (customers ?? Array.Empty<ApiCustomer>()).Where(c=>c.Status=="ACTIVE").Select(c=>new CustomerListItem{Id=checked((int)c.Id),Name=c.FullName,Phone=c.Phone,PetCount=c.Pets?.Length ?? 0}));
+                CustomerList.ViewDetailRequested += ShowRemoteCustomer;
+                CustomerDirectory.CustomerSelected += c => ShowRemoteCustomer(c.Id);
+                CustomerDirectory.CancelRequested += () => Navigate("home");
+                AddCustomer.UseApiMode(); AddPet.UseApiMode();
+                CustomerDetail.ViewCustomerRequested += c => ShowRemoteCustomerForm(c);
+                CustomerDetail.EditCustomerRequested += c => ShowRemoteCustomerForm(c);
+                CustomerDetail.PetRequested += p => { if(CustomerDetail.CurrentCustomerId is int id) { AddPet.LoadPet(id,p,p.IsInactive); AddPet.EnableDeactivation(!p.IsInactive); AddCustomer.Visibility=Visibility.Collapsed; AddPet.Visibility=Visibility.Visible; } };
+                AddCustomer.UseCompactLayout(); AddPet.UseCompactLayout();
+                CustomerList.AddCustomerRequested += () => { AddCustomer.PrepareForAdd(); CustomerDirectory.Visibility=CustomerDetail.Visibility=AddPet.Visibility=Visibility.Collapsed; AddCustomer.Visibility=Visibility.Visible; Navigate("customers"); };
+                CustomerDetail.AddPetRequested += id => { AddPet.PrepareForCustomer(id); AddCustomer.Visibility=Visibility.Collapsed; AddPet.Visibility=Visibility.Visible; };
+                AddCustomer.SaveRequested += c => RunRemoteWrite(async () => (await api.SaveCustomerAsync(c)).Id);
+                AddPet.SaveRequested += (id,p) => RunRemoteWrite(async () => { await api.SavePetAsync(id,p); return id; });
+                AddCustomer.DeactivateRequested += c => { var d=new DEACTIVATE_CUSTOMER(); d.LoadProfile(c.Name); ShowRemoteConfirm(d, back => d.CancelRequested += back, confirm => d.ConfirmRequested += confirm, async () => { await api.DeactivateCustomerAsync(c.Id); return 0L; }); };
+                AddPet.DeactivatePetRequested += p => { if(CustomerDetail.CurrentCustomerId is int id) { var d=new DEACTIVATE_PET(); d.LoadProfile(p.Name); ShowRemoteConfirm(d, back => d.CancelRequested += back, confirm => d.ConfirmRequested += confirm, async () => { await api.DeactivatePetAsync(p.Id); return id; }); } };
+
+                AddCustomer.CancelRequested += () => AddCustomer.Visibility=Visibility.Collapsed;
+                AddPet.CancelRequested += () => AddPet.Visibility=Visibility.Collapsed;
+                Category.SetCustomerMode(); Service.SetCustomerMode(); ServiceDetail.SetCustomerBrowseMode();
+                _catalog=new CatalogFlow(api,Category,Service,ServiceDetail,
+                    ()=>{Category.Visibility=Visibility.Visible; ServiceResults.Visibility=ServiceDetails.Visibility=SelectOption.Visibility=Visibility.Collapsed; Navigate("services");},
+                    ()=>{Category.Visibility=ServiceDetails.Visibility=SelectOption.Visibility=Visibility.Collapsed; ServiceResults.Visibility=Visibility.Visible; Navigate("services");},
+                    ()=>{Category.Visibility=ServiceResults.Visibility=SelectOption.Visibility=Visibility.Collapsed; ServiceDetails.Visibility=Visibility.Visible; Navigate("services");});
+                Category.BackRequested+=()=>{if(_editing!=null){_editLine=null;ShowEditForm();return;}if(_bookingMode && Booking.BookingItems.Count>0)OpenBookingDraft();else if(_bookingMode)OpenCustomerPicker();else Navigate("home");};
+                WireRemoteBooking();
+                WireRemoteSessions(api);
+                Availability.UseApi(api);
+                Availability.DetailRequested += ShowResourceDetail;
+                RoomDetail.BackRequested += BackToAvailability;
+                StaffDetail.BackRequested += BackToAvailability;
+                foreach(var b in new[]{BillingNavButton}) { b.IsEnabled=false; b.ToolTip="API integration pending."; }
+                Navigate("home"); return;
+            }
             CustomerList.ViewDetailRequested += ShowCustomerDetail;
             CustomerList.AddCustomerRequested += ShowAddCustomer;
             CustomerDirectory.CustomerSelected += item => ShowCustomerDetail(item.Id);
@@ -88,9 +127,58 @@ namespace Animal_Spa.Views.Receptionist
             Navigate("home");
         }
 
+        private void ShowRemoteConfirm(UserControl dialog, Action<Action> wireBack, Action<Action> wireConfirm, Func<System.Threading.Tasks.Task<long>> write)
+        {
+            DeactivateHost.Content=dialog; DeactivateHost.Visibility=Visibility.Visible;
+            wireBack(() => { DeactivateHost.Content=null; DeactivateHost.Visibility=Visibility.Collapsed; });
+            wireConfirm(() => RunRemoteWrite(write));
+        }
+        private async void RunRemoteWrite(Func<System.Threading.Tasks.Task<long>> write)
+        {
+            if (_api == null) return;
+            var window=Window.GetWindow(this); if(window!=null) window.IsEnabled=false;
+            bool saved=false;
+            try {
+                long id=await write(); saved=true;
+                DeactivateHost.Content=null; DeactivateHost.Visibility=Visibility.Collapsed;
+                AddCustomer.Visibility=AddPet.Visibility=CustomerDetail.Visibility=CustomerDirectory.Visibility=Visibility.Collapsed;
+                Navigate("home");
+                var customers=await _api.GetCustomersAsync();
+                CustomerList.LoadApiCustomers(_api.Session.User.FullName,customers.Where(c=>c.Status=="ACTIVE").Select(c=>new CustomerListItem{Id=checked((int)c.Id),Name=c.FullName,Phone=c.Phone,PetCount=c.Pets?.Length ?? 0}));
+                if(id>0) { var profile=await _api.GetCustomerAsync(id); CustomerDetail.LoadApiCustomer(profile); CustomerDetail.Visibility=Visibility.Visible; Navigate("customers"); }
+            } catch(Exception ex) { MessageBox.Show(saved ? "Saved on server; refresh failed. Reopen customer list. " + ex.Message : ex.Message,"Customer API"); }
+            finally { if(window!=null) window.IsEnabled=true; }
+        }
+        private void ShowRemoteCustomerForm(CustomerDetailItem customer)
+        { AddCustomer.LoadCustomer(customer,false); AddCustomer.EnableDeactivation(true); AddPet.Visibility=Visibility.Collapsed; AddCustomer.Visibility=Visibility.Visible; }
+        private async void ShowRemoteCustomer(int id)
+        {
+            if (_api == null) return;
+            var window = Window.GetWindow(this);
+            if(window != null) window.IsEnabled=false;
+            try {
+                var profile=await _api.GetCustomerAsync(id);
+                CustomerDetail.LoadApiCustomer(profile);
+                CustomerDirectory.Visibility=AddCustomer.Visibility=AddPet.Visibility=Visibility.Collapsed;
+                CustomerDetail.Visibility=Visibility.Visible; Navigate("customers");
+            } catch(Exception ex) { MessageBox.Show(ex.Message,"Customer API"); }
+            finally { if(window != null) window.IsEnabled=true; }
+        }
         private void Navigate_Click(object sender, RoutedEventArgs e)
         {
             if (sender is not Button { Tag: string page }) return;
+            if (_api != null) {
+                _scheduleSessionId=null; _handoffBooking=null; _handoffPlans.Clear(); _remotePickerBack=null;
+                if(_editing!=null){EndEdit();remoteEditPet=null;_bookingMode=false;}
+                if (page == "customers") { CustomerDirectory.LoadCustomers(CustomerList.Customers, showInactive:true); CustomerDirectory.Visibility=Visibility.Visible; CustomerDetail.Visibility=AddCustomer.Visibility=AddPet.Visibility=Visibility.Collapsed; Navigate("customers"); }
+                else if(page=="services") { _bookingMode=false; _catalog?.Open(); }
+                else if(page=="bookings") { _bookingMode=true; if(Booking.BookingItems.Count>0 && _selectedPet!=null)OpenBookingDraft();else OpenCustomerPicker(); }
+                else if(page=="bookinglist") { _bookingMode=false; RemoteBookingList(); }
+                else if(page=="resources") { OpenAvailability(); }
+                else if(page=="sessiongroups") { OpenRemoteGroups(); }
+                else if(page=="home") Navigate("home");
+                return;
+            }
             if (_editing != null) { EndEdit(); _bookingMode = false; }
             // Clicking a main menu item should open its first screen, not a hidden child view.
             switch (page)
@@ -144,6 +232,7 @@ namespace Animal_Spa.Views.Receptionist
 
         private void Logout_Click(object sender, RoutedEventArgs e)
         {
+            if (Window.GetWindow(this) is MainWindow main) { main.SignOut(); return; }
             new LoginViews().Show();
             Window.GetWindow(this)?.Close();
         }
@@ -293,7 +382,8 @@ namespace Animal_Spa.Views.Receptionist
         {
             _bookingMode = true;
             _pickerCustomer = null;
-            SelectCustomer.LoadCustomers(CustomerList.Customers);
+            if(_api!=null) SelectCustomer.LoadCustomers(CustomerList.Customers,showInactive:true);
+            else SelectCustomer.LoadCustomers(CustomerList.Customers);
             HideBookingChildren();
             PickerLayout.Visibility = SelectCustomer.Visibility = SelectPet.Visibility = Visibility.Visible;
             SelectPet.ClearCustomer();
@@ -450,6 +540,7 @@ namespace Animal_Spa.Views.Receptionist
 
         private void ShowResourceDetail(ResourceAvailabilityItem item)
         {
+            if(_api!=null&&_scheduleSessionId.HasValue){ChooseRemoteSchedule(item);return;}
             if (item.IsStaff) StaffDetail.LoadResource(item);
             else RoomDetail.LoadResource(item);
             Availability.Visibility = Visibility.Collapsed;

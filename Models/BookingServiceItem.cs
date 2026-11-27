@@ -2,6 +2,8 @@ namespace Animal_Spa.Models
 {
     public class BookingServiceItem
     {
+        public long ServiceId { get; set; }
+        public long ServiceOptionId { get; set; }
         public string ServiceName { get; set; } = string.Empty;
         public string Description { get; set; } = string.Empty;
         public string Duration { get; set; } = string.Empty;

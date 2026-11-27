@@ -40,10 +40,18 @@ namespace Animal_Spa.Components
             UpdateEmptyState();
         }
 
+        private bool _remote;
+        public void LoadApiCustomers(string receptionist, IEnumerable<CustomerListItem> customers)
+        {
+            _remote = true; ReceptionistName.Text = receptionist;
+            AddCustomerButton.IsEnabled = true; AddCustomerButton.ToolTip = null;
+            Customers.Clear(); foreach (var customer in customers) Customers.Add(customer);
+            CustomersView.Refresh(); UpdateEmptyState();
+        }
         // Lọc khách hàng theo tên hoặc số điện thoại với từ khóa không phân biệt chữ hoa, chữ thường.
         private bool FilterCustomer(object item)
         {
-            if (item is not CustomerListItem customer || Animal_Spa.Common.ProfileStatusDemo.IsCustomerInactive(customer.Id))
+            if (item is not CustomerListItem customer || (!_remote && Animal_Spa.Common.ProfileStatusDemo.IsCustomerInactive(customer.Id)))
                 return false;
 
             string keyword = SearchTextBox?.Text?.Trim() ?? string.Empty;

@@ -33,6 +33,7 @@ namespace Animal_Spa.Components
             if(Actions.Children.Count>0 && (b.Status is "COMPLETED" or "PAID")) Hint.Text="Invoice module is not implemented yet.";
 
         }
+        public void DisableRemotePendingActions(bool handedOver=false, bool confirmed=false){if(confirmed && !handedOver) AddAction("Edit Services","services"); foreach(Button b in Actions.Children)if(b.Content?.ToString() is not ("Cancel Booking" or "Check-in" or "Edit Booking" or "Edit Services" or "Choose Room & Staff" or "View Session Group") || (handedOver && (b.Content?.ToString() is "Edit Booking" or "Edit Services"))){b.IsEnabled=false;b.ToolTip="API integration pending.";}}
         private void AddField(string label,string value){var s=new StackPanel{Margin=new Thickness(0,0,8,12)};s.Children.Add(new TextBlock{Text=label,FontWeight=FontWeights.Bold});s.Children.Add(new Border{Background=Pale,CornerRadius=new CornerRadius(5),Padding=new Thickness(8),Child=new TextBlock{Text=string.IsNullOrWhiteSpace(value)?"—":value}});Fields.Children.Add(s);}
         private void AddAction(string label,string action,Brush? color=null,bool enabled=true){var b=new Button{Content=label,IsEnabled=enabled,ToolTip=enabled?null:"Module not implemented yet"};if(color!=null)b.Background=color;b.Click+=(_,_)=>ActionRequested?.Invoke(_id,action);Actions.Children.Add(b);}
         private void Back_Click(object sender,RoutedEventArgs e)=>BackRequested?.Invoke();

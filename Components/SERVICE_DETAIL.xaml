@@ -113,7 +113,7 @@
           <StackPanel>
             <TextBlock Text="PRICING MATRIX" FontSize="20" FontWeight="ExtraBold"/>
             <TextBlock Text="Price varies by animal type and weight" FontSize="12" TextWrapping="Wrap"/>
-            <Grid Margin="0,12,0,0">
+            <Grid x:Name="LegacyPrices" Margin="0,12,0,0">
               <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="48"/>
                 <ColumnDefinition Width="*"/>
@@ -162,6 +162,7 @@
                 <TextBlock x:Name="HamsterOverPrice" Text="120.000đ" FontSize="13"/>
               </Button>
             </Grid>
+            <ScrollViewer MaxHeight="545" VerticalScrollBarVisibility="Auto"><StackPanel x:Name="RemotePrices" Visibility="Collapsed"/></ScrollViewer>
           </StackPanel>
         </Border>
       </Grid>

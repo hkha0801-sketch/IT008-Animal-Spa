@@ -10,6 +10,7 @@ namespace Animal_Spa.Components
     public partial class SELECT_PET : UserControl
     {
         private int _customerId;
+        private bool remoteMode; public void UseRemoteMode()=>remoteMode=true;
         public event Action? CancelRequested;
         public event Action<PetDetailItem>? ConfirmRequested;
         public SELECT_PET() { InitializeComponent(); }
@@ -23,7 +24,7 @@ namespace Animal_Spa.Components
         {
             _customerId = customer.Id;
             EmptyText.Text = "No active registered pets. Please contact the receptionist to add a pet.";
-            var pets = customer.Pets.Where(p => !p.IsInactive && !ProfileStatusDemo.IsPetInactive(p.Id) && !ProfileStatusDemo.IsCustomerInactive(customer.Id)).ToList();
+            var pets = customer.Pets.Where(p => !p.IsInactive && (remoteMode || (!ProfileStatusDemo.IsPetInactive(p.Id) && !ProfileStatusDemo.IsCustomerInactive(customer.Id)))).ToList();
             PetList.ItemsSource = pets;
             PetList.SelectedIndex = -1;
             EmptyText.Visibility = pets.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -40,7 +41,7 @@ namespace Animal_Spa.Components
         private void Cancel_Click(object sender, RoutedEventArgs e) => CancelRequested?.Invoke();
         private void Confirm_Click(object sender, RoutedEventArgs e)
         {
-            if (PetList.SelectedItem is PetDetailItem pet && !pet.IsInactive && !ProfileStatusDemo.IsPetInactive(pet.Id) && !ProfileStatusDemo.IsCustomerInactive(_customerId)) ConfirmRequested?.Invoke(pet);
+            if (PetList.SelectedItem is PetDetailItem pet && !pet.IsInactive && (remoteMode || (!ProfileStatusDemo.IsPetInactive(pet.Id) && !ProfileStatusDemo.IsCustomerInactive(_customerId)))) ConfirmRequested?.Invoke(pet);
         }
     }
 }

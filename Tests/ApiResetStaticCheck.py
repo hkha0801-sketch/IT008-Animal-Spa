@@ -1,15 +1,9 @@
 from pathlib import Path
-import re
 import xml.etree.ElementTree as ET
-root=Path(__file__).resolve().parents[1]
-assert not (root/'Services/ApiClient.cs').exists()
-assert not (root/'openapi.yaml').exists()
-pattern=re.compile(r'\b(?:HttpClient|HttpRequestMessage|HttpWebRequest|WebClient|ApiClient|CheckHealthAsync|CheckConnectionAsync|RetryConnectionButton|ConnectionStatus|LoginViews_Loaded)\b|https?://localhost|/api/',re.I)
-for p in root.rglob('*'):
-    if p.suffix in ('.cs','.xaml','.csproj','.json','.config','.yaml'):
-        assert not pattern.search(p.read_text(encoding='utf-8-sig')), str(p)
-for p in root.rglob('*.xaml'): ET.parse(p)
-assert 'Offline demo' in (root/'Views/LoginViews.xaml').read_text()
-assert 'LoginButton_Click' in (root/'Views/LoginViews.xaml.cs').read_text()
-assert (root/'Services/BookingWorkflowStore.cs').exists()
-print('API reset static check PASS')
+r=Path(__file__).resolve().parents[1]
+a=(r/'Services/PetSpaApi.cs').read_text()
+assert 'HttpClient' in a and 'AuthenticationHeaderValue("Bearer", Session.AccessToken)' in a
+assert 'api/auth/login' in a and 'api/auth/logout' in a
+assert 'expectedRole' in a and 'checked((int)c.Id)' in a
+for p in r.rglob('*.xaml'): ET.parse(p)
+print('PASS: API foundation static check (replaces obsolete offline-only API reset check)')

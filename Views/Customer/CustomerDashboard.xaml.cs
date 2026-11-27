@@ -1,3 +1,5 @@
+using Animal_Spa.Services;
+using Animal_Spa.Models;
 using System;
 using System.ComponentModel;
 using System.Windows;
@@ -9,9 +11,11 @@ namespace Animal_Spa.Views.Customer
     /// <summary>Chỉ hiển thị các component Customer đã có; không dùng booking lễ tân.</summary>
     public partial class CustomerDashboard : UserControl
     {
+        private CatalogFlow? _catalog;
         private const int MockCustomerId = 3; // Demo only. No authenticated customer id is available yet.
 
-        public CustomerDashboard()
+        public CustomerDashboard() : this(null, null) { }
+        public CustomerDashboard(PetSpaApi? api, CustomerDetailItem? profile)
         {
             InitializeComponent();
             if (DesignerProperties.GetIsInDesignMode(this)) return;
@@ -22,7 +26,15 @@ namespace Animal_Spa.Views.Customer
             Service.SetCustomerMode();
             Category.OpenOnCardClick = true;
             Service.OpenOnCardClick = true;
-            CustomerDetail.LoadCustomer(MockCustomerId);
+            if (api == null) CustomerDetail.LoadCustomer(MockCustomerId);
+            else {
+                FormCustomer.UseApiMode(); AddPet.UseApiMode();
+                CustomerDetail.LoadApiCustomer(profile ?? throw new InvalidOperationException("Missing profile."));
+                _catalog = new CatalogFlow(api,Category,Service,ServiceDetail,
+                    ()=>{Category.Visibility=Visibility.Visible; ServiceResults.Visibility=ServiceDetails.Visibility=Visibility.Collapsed; Navigate("catalog");},
+                    ()=>{Category.Visibility=ServiceDetails.Visibility=Visibility.Collapsed; ServiceResults.Visibility=Visibility.Visible; Navigate("catalog");},
+                    ()=>{Category.Visibility=ServiceResults.Visibility=Visibility.Collapsed; ServiceDetails.Visibility=Visibility.Visible; Navigate("catalog");});
+            }
             CustomerDetail.SetCustomerMode();
             CustomerDetail.UseWideCustomerLayout();
             CustomerDetail.PetRequested += ShowPet;
@@ -32,10 +44,10 @@ namespace Animal_Spa.Views.Customer
             AddPet.CancelRequested += HideAddPet;
             Category.CategorySelected += ShowServiceCategory;
             Category.BackRequested += () => Navigate("home");
-            Service.BackRequested += () => BackToCategories_Click(this, new RoutedEventArgs());
+            if (api == null) Service.BackRequested += () => BackToCategories_Click(this, new RoutedEventArgs());
             Service.ServiceSelected += ShowServiceDetail;
             ServiceDetail.SetCustomerBrowseMode();
-            ServiceDetail.CloseRequested += HideServiceDetail;
+            if (api == null) ServiceDetail.CloseRequested += HideServiceDetail;
             Navigate("home");
         }
 
@@ -44,6 +56,7 @@ namespace Animal_Spa.Views.Customer
             if (sender is not Button { Tag: string page }) return;
             if (page == "catalog")
             {
+                if (_catalog != null) { _catalog.Open(); return; }
                 Category.SetCustomerMode();
                 BackToCategories_Click(sender, e);
             }
@@ -72,6 +85,7 @@ namespace Animal_Spa.Views.Customer
 
         private void Logout_Click(object sender, RoutedEventArgs e)
         {
+            if (Window.GetWindow(this) is MainWindow main) { main.SignOut(); return; }
             new LoginViews().Show();
             Window.GetWindow(this)?.Close();
         }

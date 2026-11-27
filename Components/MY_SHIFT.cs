@@ -9,6 +9,7 @@ namespace Animal_Spa.Components
  public partial class MY_SHIFT : UserControl
  {
   private StaffShiftSnapshot? _shift;
+  public void LoadRemote(long id, StaffShiftSnapshot? shift,string notice){LoadStaff(id,shift);Notice.Text=notice;}
   public event Action? BackRequested;
   public event Action? ShiftActionRequested;
   public MY_SHIFT(){InitializeComponent();LoadStaff(null);}
@@ -24,7 +25,7 @@ namespace Animal_Spa.Components
    foreach(var item in new (string,string?)[]{("Shift ID",_shift?.Id),("Staff",_shift?.StaffName),("Date",_shift?.Date.ToString("dd/MM/yyyy")),("Scheduled Start",_shift?.ScheduledStart),("Scheduled End",_shift?.ScheduledEnd),("Actual Start",_shift?.ActualStart),("Actual End",_shift?.ActualEnd)}){
     var row=new DockPanel{Margin=new Thickness(0,8,0,8)};var val=Text(item.Item2??"—",16,true);DockPanel.SetDock(val,Dock.Right);row.Children.Add(val);row.Children.Add(Text(item.Item1,15,false,Paint("#526D80")));Fields.Children.Add(row);
    }
-   Notice.Text=_shift==null?"Shift data is unavailable. Authentication and a shift provider are required.":"Offline preview: actual times use the local computer clock.";
+   Notice.Text=_shift==null?"Shift data unavailable. No permitted staff shift list is connected.":"Offline preview: actual times use the local computer clock.";
    ShiftAction.Visibility=_shift?.State is "SCHEDULED" or "WORKING"?Visibility.Visible:Visibility.Collapsed;
    ShiftAction.Content=_shift?.State=="WORKING"?"End Shift":"Start Shift";ShiftAction.Background=Paint(_shift?.State=="WORKING"?"#419B76":"#449BE0");ShiftAction.IsEnabled=_shift?.State is "SCHEDULED" or "WORKING";
   }

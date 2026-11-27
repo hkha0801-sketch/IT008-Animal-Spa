@@ -64,7 +64,7 @@
         <TextBlock Text="SERVICE CATEGORIES" FontSize="17" FontWeight="Bold" VerticalAlignment="Center"/>
       </DockPanel>
       <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
-        <WrapPanel Margin="10" ItemWidth="222" ItemHeight="220">
+        <WrapPanel x:Name="CatalogCards" Margin="10" ItemWidth="222" ItemHeight="220">
           <Button x:Name="BathCategoryButton" Tag="Bath &amp; Dry" Click="Category_Click" Style="{StaticResource Card}">
             <StackPanel VerticalAlignment="Center">
               <Image Source="/Animal-Spa;component/Asset/animal/DOG.png" Width="84" Height="84" Stretch="Uniform"/>

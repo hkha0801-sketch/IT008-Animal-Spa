@@ -17,10 +17,29 @@ namespace Animal_Spa.Views.Staff
 
         private readonly long? _verifiedStaffId;
         private bool _fromNotification;
+        private bool _remoteMode;
+        private void ShowRemoteShift(bool show) { HomeSection.Visibility=show?Visibility.Collapsed:Visibility.Visible; ScheduleSection.Visibility=show?Visibility.Visible:Visibility.Collapsed; ScheduleNavButton.Background=show?ActiveBackground:Paint("#ABC8E5"); }
         private StaffShiftSnapshot? _shift;
         private int _demoShiftNumber;
         private bool _localShift;
-        public StaffDashboard() : this(null) { }
+        public StaffDashboard() : this((long?)null) { }
+        public StaffDashboard(PetSpaApi api)
+        {
+            InitializeComponent();
+            _verifiedStaffId = api.Session.User.Id;
+            _remoteMode = true;
+            _staffApi = api;
+            StaffCard.LoadProfile(api.Session.User.Id, api.Session.User.FullName);
+            StaffCard.LogoutRequested += () => Logout_Click(this, new RoutedEventArgs());
+            MyTasks.SessionRequested += id => RemoteRun(() => OpenRemoteTask(id));
+            MyTasks.RefreshRequested += () => RemoteRun(RefreshRemoteTasks);
+            MyShift.BackRequested += () => RemoteRun(() => RemoteNavigate("home"));
+            MyShift.ShiftActionRequested += OpenRemoteShiftDialog;
+            Notifications.BackRequested += () => RemoteRun(() => RemoteNavigate("home"));
+            Notifications.RefreshRequested += () => RemoteRun(RefreshRemoteNotifications);
+            Notifications.RemoteNotificationRequested += n => RemoteRun(() => OpenRemoteNotification(n));
+            Loaded += (_, _) => RemoteRun(() => RemoteNavigate("home"));
+        }
         public StaffDashboard(long? verifiedStaffId)
         {
             _verifiedStaffId = verifiedStaffId;
@@ -39,7 +58,7 @@ namespace Animal_Spa.Views.Staff
 
         private void Navigate_Click(object sender, RoutedEventArgs e)
         {
-            if (sender is Button button && button.Tag is string page) Navigate(page);
+            if (sender is Button button && button.Tag is string page) { if (_remoteMode) { RemoteRun(() => RemoteNavigate(page)); return; } Navigate(page); }
         }
 
         private void Navigate(string page)
@@ -191,6 +210,7 @@ namespace Animal_Spa.Views.Staff
 
         private void Logout_Click(object sender, RoutedEventArgs e)
         {
+            if (Window.GetWindow(this) is MainWindow main) { main.SignOut(); return; }
             new LoginViews().Show();
             Window.GetWindow(this)?.Close();
         }
