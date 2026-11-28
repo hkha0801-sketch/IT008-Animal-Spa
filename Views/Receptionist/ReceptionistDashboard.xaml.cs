@@ -55,8 +55,8 @@ namespace Animal_Spa.Views.Receptionist
                 CustomerDetail.AddPetRequested += id => { AddPet.PrepareForCustomer(id); AddCustomer.Visibility=Visibility.Collapsed; AddPet.Visibility=Visibility.Visible; };
                 AddCustomer.SaveRequested += c => RunRemoteWrite(async () => (await api.SaveCustomerAsync(c)).Id);
                 AddPet.SaveRequested += (id,p) => RunRemoteWrite(async () => { await api.SavePetAsync(id,p); return id; });
-                AddCustomer.DeactivateRequested += c => { var d=new DEACTIVATE_CUSTOMER(); d.LoadProfile(c.Name); ShowRemoteConfirm(d, back => d.CancelRequested += back, confirm => d.ConfirmRequested += confirm, async () => { await api.DeactivateCustomerAsync(c.Id); return 0L; }); };
-                AddPet.DeactivatePetRequested += p => { if(CustomerDetail.CurrentCustomerId is int id) { var d=new DEACTIVATE_PET(); d.LoadProfile(p.Name); ShowRemoteConfirm(d, back => d.CancelRequested += back, confirm => d.ConfirmRequested += confirm, async () => { await api.DeactivatePetAsync(p.Id); return id; }); } };
+                AddCustomer.DeactivateRequested += c => { var d=new Animal_Spa.Components.DEACTIVATE_CUSTOMER(); d.LoadProfile(c.Name); ShowRemoteConfirm(d, back => d.CancelRequested += back, confirm => d.ConfirmRequested += confirm, async () => { await api.DeactivateCustomerAsync(c.Id); return 0L; }); };
+                AddPet.DeactivatePetRequested += p => { if(CustomerDetail.CurrentCustomerId is int id) { var d=new Animal_Spa.Components.DEACTIVATE_PET(); d.LoadProfile(p.Name); ShowRemoteConfirm(d, back => d.CancelRequested += back, confirm => d.ConfirmRequested += confirm, async () => { await api.DeactivatePetAsync(p.Id); return id; }); } };
 
                 AddCustomer.CancelRequested += () => AddCustomer.Visibility=Visibility.Collapsed;
                 AddPet.CancelRequested += () => AddPet.Visibility=Visibility.Collapsed;
