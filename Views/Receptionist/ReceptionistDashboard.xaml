@@ -73,7 +73,11 @@
 </Grid>
 <Grid x:Name="SessionGroupsSection" Visibility="Collapsed" MinHeight="{Binding ActualHeight, ElementName=Workspace}"><components:SESSION_GROUP_LIST x:Name="SessionGroups" Height="{Binding ActualHeight, ElementName=Workspace}"/><components:SESSION_GROUP_DETAIL x:Name="SessionGroupDetail" Visibility="Collapsed" Height="{Binding ActualHeight, ElementName=Workspace}"/><components:SESSION_DETAIL x:Name="SessionDetail" Visibility="Collapsed" Height="{Binding ActualHeight, ElementName=Workspace}"/><ContentControl x:Name="SessionDialogHost" Visibility="Collapsed" HorizontalAlignment="Center" VerticalAlignment="Center" Width="490" Height="300" MaxWidth="{Binding ActualWidth, ElementName=Workspace}"/></Grid>
 
-     <StackPanel x:Name="BillingSection" Visibility="Collapsed"><Border Background="#EEF5FA" CornerRadius="12" Padding="24"><StackPanel><TextBlock Text="BILLING" FontSize="25" FontWeight="Bold"/><TextBlock Text="Billing is not available yet." TextWrapping="Wrap" Foreground="#526D80" Margin="0,8,0,0"/></StackPanel></Border></StackPanel>
+     <Grid x:Name="BillingSection" Visibility="Collapsed" MinHeight="{Binding ActualHeight, ElementName=Workspace}">
+<components:INVOICE_LIST x:Name="InvoiceList" Height="{Binding ActualHeight, ElementName=Workspace}"/>
+<components:INVOICE_DETAIL x:Name="InvoiceDetail" Height="{Binding ActualHeight, ElementName=Workspace}" Visibility="Collapsed"/>
+<ContentControl x:Name="BillingDialogHost" Visibility="Collapsed" HorizontalAlignment="Center" VerticalAlignment="Center" Width="490" Height="365" MaxWidth="{Binding ActualWidth, ElementName=Workspace}"/>
+</Grid>
     </Grid>
    </ScrollViewer>
   </Grid>

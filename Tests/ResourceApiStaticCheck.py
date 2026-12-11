@@ -11,7 +11,7 @@ assert s.index('await _api.GetAvailabilityAsync') < s.index('return;}var store=B
 assert 'finally{_querying=false;IsEnabled=true;}' in s
 r=(root/'Views/Receptionist/ReceptionistDashboard.xaml.cs').read_text()
 assert 'Availability.UseApi(api)' in r and 'else if(page=="resources") { OpenAvailability(); }' in r
-assert 'new[]{BillingNavButton}' in r and 'WireRemoteSessions(api)' in r
+assert 'WireRemoteBilling()' in r and 'WireRemoteSessions(api)' in r
 for n in ['ROOM_DETAIL','STAFF_DETAIL']:
     assert 'Session details are not provided by the availability API.' in (root/'Components'/f'{n}.cs').read_text()
 print('PASS: resource API paths, UTC range, conservative status, online isolation, navigation and detail limitation (static).')

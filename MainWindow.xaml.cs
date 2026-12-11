@@ -17,7 +17,7 @@ public partial class MainWindow : Window
         MainContent.Content = api.Session.Role switch
         {
             "customer" => new CustomerDashboard(api, profile ?? throw new System.InvalidOperationException("Missing customer profile.")),
-            "receptionist" => new ReceptionistDashboard(api, customers ?? throw new System.InvalidOperationException("Missing customer list.")),
+            "receptionist" or "manager" => new ReceptionistDashboard(api, customers ?? throw new System.InvalidOperationException("Missing customer list.")),
             "staff" => new StaffDashboard(api),
             _ => throw new System.InvalidOperationException("Unsupported account role.")
         };

@@ -72,9 +72,10 @@ namespace Animal_Spa.Views.Receptionist
                 Availability.DetailRequested += ShowResourceDetail;
                 RoomDetail.BackRequested += BackToAvailability;
                 StaffDetail.BackRequested += BackToAvailability;
-                foreach(var b in new[]{BillingNavButton}) { b.IsEnabled=false; b.ToolTip="API integration pending."; }
+                WireRemoteBilling();
                 Navigate("home"); return;
             }
+            BillingNavButton.IsEnabled=false; BillingNavButton.ToolTip="Sign in to use live Billing.";
             CustomerList.ViewDetailRequested += ShowCustomerDetail;
             CustomerList.AddCustomerRequested += ShowAddCustomer;
             CustomerDirectory.CustomerSelected += item => ShowCustomerDetail(item.Id);
@@ -176,6 +177,7 @@ namespace Animal_Spa.Views.Receptionist
                 else if(page=="bookinglist") { _bookingMode=false; RemoteBookingList(); }
                 else if(page=="resources") { OpenAvailability(); }
                 else if(page=="sessiongroups") { OpenRemoteGroups(); }
+                else if(page=="billing") { _bookingMode=false; OpenRemoteBilling(); }
                 else if(page=="home") Navigate("home");
                 return;
             }
@@ -199,6 +201,7 @@ namespace Animal_Spa.Views.Receptionist
 
         private void Navigate(string page)
         {
+            if (page != "billing") ClearBillingDialog();
             if (page != "sessiongroups") { SessionDialogHost.Content = null; SessionDialogHost.Visibility = Visibility.Collapsed; }
             if (page != "customers") { DeactivateHost.Content = null; DeactivateHost.Visibility = Visibility.Collapsed; }
             HomeSection.Visibility = Visibility.Collapsed;

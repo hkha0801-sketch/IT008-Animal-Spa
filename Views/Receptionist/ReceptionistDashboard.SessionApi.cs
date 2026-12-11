@@ -22,12 +22,14 @@ public partial class ReceptionistDashboard {
  private async Task LoadRemoteGroup(long id,bool fromBooking){
   var group=(await _api!.GetSessionGroupsAsync()).SingleOrDefault(x=>x.BookingId==id)??throw new InvalidOperationException("This booking is not in the current session groups.");
   var b=await _api.MapBookingAsync(await _api.GetBookingAsync(id));
-  _groupId=id;_groupFromBooking=fromBooking;ClearSessionDialog();SessionGroupDetail.LoadRemoteGroup(b,group,complete=>CloseRemoteGroup(id,complete));SessionGroups.Visibility=SessionDetail.Visibility=Visibility.Collapsed;SessionGroupDetail.Visibility=Visibility.Visible;Navigate("sessiongroups");
+  _groupId=id;_groupFromBooking=fromBooking;ClearSessionDialog();SessionGroupDetail.LoadRemoteGroup(b,group,complete=>CloseRemoteGroup(id,complete),()=>RunBilling(()=>OpenInvoiceForBooking(id)));SessionGroups.Visibility=SessionDetail.Visibility=Visibility.Collapsed;SessionGroupDetail.Visibility=Visibility.Visible;Navigate("sessiongroups");
  }
  private async void CloseRemoteGroup(long id,bool complete)=>await RemoteBookingRun(async()=>{
   var group=(await _api!.GetSessionGroupsAsync()).SingleOrDefault(x=>x.BookingId==id)??throw new InvalidOperationException("Group is no longer current.");
   if(complete){if(!group.CanCompleteBooking)throw new InvalidOperationException("Backend no longer permits completion.");await _api.CompleteBookingAsync(id);}else{if(!group.CanCancelBooking)throw new InvalidOperationException("Backend no longer permits cancellation.");await _api.CancelBookingAsync(id);}
-  ClearSessionDialog();try{await LoadRemoteBookingDetail(id);}catch(Exception ex){Navigate("home");MessageBox.Show("Booking status saved; reload the booking. "+ex.Message);}
+  ClearSessionDialog();
+  if(complete){try{await OpenInvoiceForBooking(id);return;}catch(Exception ex){MessageBox.Show("Booking completed. Invoice creation could not be confirmed. Use Create / View Invoice on Booking Detail to retry safely. "+ex.Message,"Billing API");}}
+  try{await LoadRemoteBookingDetail(id);}catch(Exception ex){Navigate("home");MessageBox.Show("Booking status saved; reload the booking. "+ex.Message);}
  });
  private async void RemoteSession(long id)=>await RemoteBookingRun(()=>LoadRemoteSession(id));
  private async Task LoadRemoteSession(long id){

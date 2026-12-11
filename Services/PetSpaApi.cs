@@ -39,7 +39,7 @@ public sealed partial class PetSpaApi : IDisposable
         if (session.User == null || session.User.Id <= 0 || string.IsNullOrWhiteSpace(session.AccessToken) || !string.Equals(session.TokenType,"Bearer",StringComparison.OrdinalIgnoreCase) || session.ExpiresAtUtc <= DateTimeOffset.UtcNow)
             throw new InvalidOperationException("Invalid login response.");
         _session = session;
-        if (!string.Equals(session.Role, expectedRole, StringComparison.OrdinalIgnoreCase))
+        if (!string.Equals(session.Role, expectedRole, StringComparison.OrdinalIgnoreCase) && !(expectedRole == "receptionist" && session.Role == "manager"))
         {
             // Reject mismatched role locally; do not revoke all devices as a side effect.
             _session = null;

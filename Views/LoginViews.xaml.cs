@@ -116,7 +116,7 @@ namespace Animal_Spa
                 api = new PetSpaApi();
                 var session = await api.LoginAsync(username, password, _selectedRole.ToLowerInvariant());
                 var profile = session.Role == "customer" ? await api.GetCustomerAsync(session.User.Id) : null;
-                var customers = session.Role == "receptionist" ? await api.GetCustomersAsync() : null;
+                var customers = session.Role is "receptionist" or "manager" ? await api.GetCustomersAsync() : null;
                 var dashboardWindow = new MainWindow(api, profile, customers);
                 dashboardWindow.Show();
                 api = null; // Ownership transferred to the dashboard window.
