@@ -2,7 +2,10 @@ from pathlib import Path
 import xml.etree.ElementTree as ET
 r=Path(__file__).resolve().parents[1]
 s=(r/'Views/Receptionist/ReceptionistDashboard.xaml.cs').read_text()
-assert 'case "services": _bookingMode = false; BackToCategories_Click(sender,e); break;' in s
+assert 'case "services": _bookingMode = false; Service.LoadAllDemoServices();' in s
+assert '_catalog?.OpenAll();' in s
+assert 'Text="SERVICE LIST"' in (r/'Views/Receptionist/ReceptionistDashboard.xaml').read_text()
+assert 'ServiceSearch_Changed' in (r/'Components/SERVICE_LIST.cs').read_text()
 assert 'Category.OpenOnCardClick = true;' in s
 assert 'Service.OpenOnCardClick = true;' in s
 assert 'Category.CategorySelected += ShowServiceCategory;' in s

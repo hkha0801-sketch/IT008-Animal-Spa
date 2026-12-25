@@ -38,9 +38,13 @@ public partial class SERVICE_LIST
 {
     public event Action<ApiService>? RemoteServiceSelected;
     public void LoadApiServices(ApiCategory category, ApiService[] services, IReadOnlyDictionary<long,ApiServiceOption[]> options) {
-        CategoryNameText.Text=category.Name; CatalogCards.Children.Clear(); NextButton.IsEnabled=false;
-        foreach(var s in services) { var card=CatalogVisuals.Card((Style)Resources["Card"],s.ServiceName,CatalogVisuals.Duration(options[s.Id]),"CAT"); card.Click+=(_,_)=>RemoteServiceSelected?.Invoke(s); CatalogCards.Children.Add(card); }
-        if(services.Length==0) CatalogCards.Children.Add(CatalogVisuals.Label("No active services"));
+        LoadApiServiceCards(category.Name,services,options);
+    }
+    public void LoadApiServiceCards(string categoryName, ApiService[] services, IReadOnlyDictionary<long,ApiServiceOption[]> options) {
+        CategoryNameText.Text=categoryName; CatalogCards.Children.Clear(); NextButton.IsEnabled=false;
+        foreach(var s in services) { var card=CatalogVisuals.Card((Style)Resources["Card"],s.ServiceName,CatalogVisuals.Duration(options[s.Id]),"CAT"); card.Tag=s.ServiceName; card.Click+=(_,_)=>RemoteServiceSelected?.Invoke(s); CatalogCards.Children.Add(card); }
+        if(services.Length==0 && !_directBrowse) CatalogCards.Children.Add(CatalogVisuals.Label("No active services"));
+        ServiceSearch_Changed(this,null!);
     }
 }
 public partial class SERVICE_DETAIL

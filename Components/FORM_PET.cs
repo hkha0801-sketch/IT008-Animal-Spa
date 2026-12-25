@@ -227,18 +227,21 @@ namespace Animal_Spa.Components
         }
 
         // Hiển thị trạng thái form và mã khách hàng nếu có khi nhấn Save.
-        private void Save_Click(object sender, RoutedEventArgs e)
+        private void Save_Click(object sender, RoutedEventArgs e) => RequestSave();
+        public bool HasChanges => Mode == "EDIT" && _loadedPet != null && (PetNameTextBox.Text.Trim()!=_loadedPet.Name || SpeciesTextBox.Text.Trim()!=_loadedPet.Type || SpecialTextBox.Text.Trim()!=_loadedPet.SpecialNote || BirthDayTextBox.Text.Trim()!=_loadedPet.DateOfBirth || WeightTextBox.Text.Trim()!=_loadedPet.Weight || HeightTextBox.Text.Trim()!=_loadedPet.Height || (MaleRadioButton.IsChecked == true ? "Male" : FemaleRadioButton.IsChecked == true ? "Female" : "")!=_loadedPet.Gender || _selectedPhotoPath!=_loadedPet.PhotoPath);
+        public bool RequestSave()
         {
-            if (Mode == "VIEW") return;
-            if (CurrentCustomerId is not int customerId || SaveRequested == null) { StatusText.Text = "Save is unavailable."; return; }
-            if (string.IsNullOrWhiteSpace(PetNameTextBox.Text) || string.IsNullOrWhiteSpace(SpeciesTextBox.Text)) { StatusText.Text = "Name and species are required."; return; }
-            var pet = _apiMode ? new PetDetailItem { Id = _loadedPet?.Id ?? 0 } : _loadedPet ?? new PetDetailItem();
+            if (Mode == "VIEW") return false;
+            if (CurrentCustomerId is not int customerId || SaveRequested == null) { StatusText.Text = "Save is unavailable."; return false; }
+            if (string.IsNullOrWhiteSpace(PetNameTextBox.Text) || string.IsNullOrWhiteSpace(SpeciesTextBox.Text)) { StatusText.Text = "Name and species are required."; return false; }
+            var pet = new PetDetailItem { Id = _loadedPet?.Id ?? 0, Breed = _loadedPet?.Breed ?? "", AnimalIcon = _loadedPet?.AnimalIcon ?? "", IsInactive = _loadedPet?.IsInactive ?? false };
             pet.Name = PetNameTextBox.Text.Trim(); pet.Type = SpeciesTextBox.Text.Trim();
             pet.Gender = MaleRadioButton.IsChecked == true ? "Male" : FemaleRadioButton.IsChecked == true ? "Female" : "";
             pet.SpecialNote = SpecialTextBox.Text.Trim(); pet.DateOfBirth = BirthDayTextBox.Text.Trim();
             pet.Weight = WeightTextBox.Text.Trim(); pet.Height = HeightTextBox.Text.Trim();
             pet.PhotoPath = _selectedPhotoPath;
             SaveRequested.Invoke(customerId, pet);
+            return true;
         }
 
         // Xóa form, bỏ mã khách hàng và phát sự kiện CancelRequested khi nhấn Cancel.

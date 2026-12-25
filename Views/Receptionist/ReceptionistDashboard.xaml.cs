@@ -43,18 +43,18 @@ namespace Animal_Spa.Views.Receptionist
             if (api != null)
             {
                 CustomerList.LoadApiCustomers(api.Session.User.FullName, (customers ?? Array.Empty<ApiCustomer>()).Where(c=>c.Status=="ACTIVE").Select(c=>new CustomerListItem{Id=checked((int)c.Id),Name=c.FullName,Phone=c.Phone,PetCount=c.Pets?.Length ?? 0}));
-                CustomerList.ViewDetailRequested += ShowRemoteCustomer;
-                CustomerDirectory.CustomerSelected += c => ShowRemoteCustomer(c.Id);
+                CustomerList.ViewDetailRequested += id => LeaveCustomerEdit(() => ShowRemoteCustomer(id));
+                CustomerDirectory.CustomerSelected += c => LeaveCustomerEdit(() => ShowRemoteCustomer(c.Id));
                 CustomerDirectory.CancelRequested += () => Navigate("home");
                 AddCustomer.UseApiMode(); AddPet.UseApiMode();
-                CustomerDetail.ViewCustomerRequested += c => ShowRemoteCustomerForm(c);
-                CustomerDetail.EditCustomerRequested += c => ShowRemoteCustomerForm(c);
-                CustomerDetail.PetRequested += p => { if(CustomerDetail.CurrentCustomerId is int id) { AddPet.LoadPet(id,p,p.IsInactive); AddPet.EnableDeactivation(!p.IsInactive); AddCustomer.Visibility=Visibility.Collapsed; AddPet.Visibility=Visibility.Visible; } };
+                CustomerDetail.ViewCustomerRequested += c => LeaveCustomerEdit(() => ShowRemoteCustomerForm(c));
+                CustomerDetail.EditCustomerRequested += c => LeaveCustomerEdit(() => ShowRemoteCustomerForm(c));
+                CustomerDetail.PetRequested += p => LeaveCustomerEdit(() => { if(CustomerDetail.CurrentCustomerId is int id) { AddPet.LoadPet(id,p,p.IsInactive); AddPet.EnableDeactivation(!p.IsInactive); AddCustomer.Visibility=Visibility.Collapsed; AddPet.Visibility=Visibility.Visible; } });
                 AddCustomer.UseCompactLayout(); AddPet.UseCompactLayout();
-                CustomerList.AddCustomerRequested += () => { AddCustomer.PrepareForAdd(); CustomerDirectory.Visibility=CustomerDetail.Visibility=AddPet.Visibility=Visibility.Collapsed; AddCustomer.Visibility=Visibility.Visible; Navigate("customers"); };
-                CustomerDetail.AddPetRequested += id => { AddPet.PrepareForCustomer(id); AddCustomer.Visibility=Visibility.Collapsed; AddPet.Visibility=Visibility.Visible; };
-                AddCustomer.SaveRequested += c => RunRemoteWrite(async () => (await api.SaveCustomerAsync(c)).Id);
-                AddPet.SaveRequested += (id,p) => RunRemoteWrite(async () => { await api.SavePetAsync(id,p); return id; });
+                CustomerList.AddCustomerRequested += () => LeaveCustomerEdit(() => { AddCustomer.PrepareForAdd(); CustomerDirectory.Visibility=CustomerDetail.Visibility=AddPet.Visibility=Visibility.Collapsed; AddCustomer.Visibility=Visibility.Visible; Navigate("customers"); });
+                CustomerDetail.AddPetRequested += id => LeaveCustomerEdit(() => { AddPet.PrepareForCustomer(id); AddCustomer.Visibility=Visibility.Collapsed; AddPet.Visibility=Visibility.Visible; });
+                AddCustomer.SaveRequested += c => ConfirmCustomerSave(c);
+                AddPet.SaveRequested += ConfirmPetSave;
                 AddCustomer.DeactivateRequested += c => { var d=new Animal_Spa.Components.DEACTIVATE_CUSTOMER(); d.LoadProfile(c.Name); ShowRemoteConfirm(d, back => d.CancelRequested += back, confirm => d.ConfirmRequested += confirm, async () => { await api.DeactivateCustomerAsync(c.Id); return 0L; }); };
                 AddPet.DeactivatePetRequested += p => { if(CustomerDetail.CurrentCustomerId is int id) { var d=new Animal_Spa.Components.DEACTIVATE_PET(); d.LoadProfile(p.Name); ShowRemoteConfirm(d, back => d.CancelRequested += back, confirm => d.ConfirmRequested += confirm, async () => { await api.DeactivatePetAsync(p.Id); return id; }); } };
 
@@ -76,18 +76,18 @@ namespace Animal_Spa.Views.Receptionist
                 Navigate("home"); return;
             }
             BillingNavButton.IsEnabled=false; BillingNavButton.ToolTip="Sign in to use live Billing.";
-            CustomerList.ViewDetailRequested += ShowCustomerDetail;
-            CustomerList.AddCustomerRequested += ShowAddCustomer;
-            CustomerDirectory.CustomerSelected += item => ShowCustomerDetail(item.Id);
+            CustomerList.ViewDetailRequested += id => LeaveCustomerEdit(() => ShowCustomerDetail(id));
+            CustomerList.AddCustomerRequested += () => LeaveCustomerEdit(ShowAddCustomer);
+            CustomerDirectory.CustomerSelected += item => LeaveCustomerEdit(() => ShowCustomerDetail(item.Id));
             CustomerDirectory.CancelRequested += () => Navigate("home");
             AddCustomer.CancelRequested += HideAddCustomer;
-            AddCustomer.SaveRequested += SaveCustomer;
+            AddCustomer.SaveRequested += ConfirmCustomerSave;
             AddCustomer.DeactivateRequested += ShowDeactivateCustomer;
-            AddPet.SaveRequested += SavePet;
+            AddPet.SaveRequested += ConfirmPetSave;
             AddCustomer.UseCompactLayout(); AddPet.UseCompactLayout();
-            CustomerDetail.AddPetRequested += ShowAddPet;
-            CustomerDetail.EditCustomerRequested += ShowEditCustomer;
-            CustomerDetail.PetRequested += ShowEditPet;
+            CustomerDetail.AddPetRequested += id => LeaveCustomerEdit(() => ShowAddPet(id));
+            CustomerDetail.EditCustomerRequested += c => LeaveCustomerEdit(() => ShowEditCustomer(c));
+            CustomerDetail.PetRequested += p => LeaveCustomerEdit(() => ShowEditPet(p));
             CustomerDetail.DeactivateCustomerRequested += ShowDeactivateCustomer;
             AddPet.DeactivatePetRequested += ShowDeactivatePet;
             AddPet.CancelRequested += HideAddPet;
@@ -134,7 +134,7 @@ namespace Animal_Spa.Views.Receptionist
             wireBack(() => { DeactivateHost.Content=null; DeactivateHost.Visibility=Visibility.Collapsed; });
             wireConfirm(() => RunRemoteWrite(write));
         }
-        private async void RunRemoteWrite(Func<System.Threading.Tasks.Task<long>> write)
+        private async void RunRemoteWrite(Func<System.Threading.Tasks.Task<long>> write, Action? after = null, string? expectedAddress = null)
         {
             if (_api == null) return;
             var window=Window.GetWindow(this); if(window!=null) window.IsEnabled=false;
@@ -146,7 +146,9 @@ namespace Animal_Spa.Views.Receptionist
                 Navigate("home");
                 var customers=await _api.GetCustomersAsync();
                 CustomerList.LoadApiCustomers(_api.Session.User.FullName,customers.Where(c=>c.Status=="ACTIVE").Select(c=>new CustomerListItem{Id=checked((int)c.Id),Name=c.FullName,Phone=c.Phone,PetCount=c.Pets?.Length ?? 0}));
-                if(id>0) { var profile=await _api.GetCustomerAsync(id); CustomerDetail.LoadApiCustomer(profile); CustomerDetail.Visibility=Visibility.Visible; Navigate("customers"); }
+                if(id>0) { var profile=await _api.GetCustomerAsync(id); CustomerDetail.LoadApiCustomer(profile); CustomerDetail.Visibility=Visibility.Visible; Navigate("customers");
+                    if (expectedAddress != null && profile.Address != expectedAddress) { MessageBox.Show("Customer saved, but the server did not return the requested Address. Check backend support.","Customer API"); return; } }
+                after?.Invoke();
             } catch(Exception ex) { MessageBox.Show(saved ? "Saved on server; refresh failed. Reopen customer list. " + ex.Message : ex.Message,"Customer API"); }
             finally { if(window!=null) window.IsEnabled=true; }
         }
@@ -168,11 +170,15 @@ namespace Animal_Spa.Views.Receptionist
         private void Navigate_Click(object sender, RoutedEventArgs e)
         {
             if (sender is not Button { Tag: string page }) return;
+            LeaveCustomerEdit(() => NavigateFromMenu(sender,e,page));
+        }
+        private void NavigateFromMenu(object sender, RoutedEventArgs e, string page)
+        {
             if (_api != null) {
                 _scheduleSessionId=null; _handoffBooking=null; _handoffPlans.Clear(); _remotePickerBack=null;
                 if(_editing!=null){EndEdit();remoteEditPet=null;_bookingMode=false;}
                 if (page == "customers") { CustomerDirectory.LoadCustomers(CustomerList.Customers, showInactive:true); CustomerDirectory.Visibility=Visibility.Visible; CustomerDetail.Visibility=AddCustomer.Visibility=AddPet.Visibility=Visibility.Collapsed; Navigate("customers"); }
-                else if(page=="services") { _bookingMode=false; _catalog?.Open(); }
+                else if(page=="services") { _bookingMode=false; _catalog?.OpenAll(); }
                 else if(page=="bookings") { _bookingMode=true; if(Booking.BookingItems.Count>0 && _selectedPet!=null)OpenBookingDraft();else OpenCustomerPicker(); }
                 else if(page=="bookinglist") { _bookingMode=false; RemoteBookingList(); }
                 else if(page=="resources") { OpenAvailability(); }
@@ -186,7 +192,7 @@ namespace Animal_Spa.Views.Receptionist
             switch (page)
             {
                 case "customers": OpenCustomers_Click(sender, e); break;
-                case "services": _bookingMode = false; BackToCategories_Click(sender,e); break;
+                case "services": _bookingMode = false; Service.LoadAllDemoServices(); Category.Visibility=ServiceDetails.Visibility=SelectOption.Visibility=Visibility.Collapsed; ServiceResults.Visibility=Visibility.Visible; Navigate("services"); break;
                 case "sessiongroups": ShowSessionGroupList(); break;
                 case "bookinglist": OpenBookingManagement_Click(sender,e); break;
                 case "resources": OpenAvailability(); break;
@@ -260,6 +266,58 @@ namespace Animal_Spa.Views.Receptionist
             return window;
         }
 
+        private Action? _afterCustomerSave;
+        private bool _customerSaveApproved;
+        private string AskCustomerSave(bool leaving)
+        {
+            var dialog = new Animal_Spa.Components.SAVE_CUSTOMER(leaving);
+            CreateDeactivateWindow(dialog).ShowDialog();
+            return dialog.Choice;
+        }
+        private void LeaveCustomerEdit(Action next)
+        {
+            if (CustomersSection.Visibility != Visibility.Visible || AddCustomer.Visibility != Visibility.Visible) { LeavePetEdit(next); return; }
+            if (!AddCustomer.HasChanges) { if (AddCustomer.Mode == "EDIT") AddCustomer.Visibility=Visibility.Collapsed; next(); return; }
+            var choice = AskCustomerSave(true);
+            if (choice == "Discard") { AddCustomer.Visibility=Visibility.Collapsed; next(); }
+            else if (choice == "Save") {
+                _afterCustomerSave=next; _customerSaveApproved=true;
+                try { AddCustomer.RequestSave(); } finally { _customerSaveApproved=false; _afterCustomerSave=null; }
+            }
+        }
+        private void ConfirmCustomerSave(CustomerDetailItem c)
+        {
+            if (!_customerSaveApproved && AskCustomerSave(false)!="Save") return;
+            var next=_afterCustomerSave;
+            if (_api != null) RunRemoteWrite(async () => { var result=await _api.SaveCustomerAsync(c); return result.Id; },next,c.Address);
+            else { SaveCustomer(c); next?.Invoke(); }
+        }
+        private Action? _afterPetSave;
+        private bool _petSaveApproved;
+        private string AskPetSave(bool leaving)
+        {
+            var dialog = new Animal_Spa.Components.SAVE_PET(leaving);
+            CreateDeactivateWindow(dialog).ShowDialog();
+            return dialog.Choice;
+        }
+        private void LeavePetEdit(Action next)
+        {
+            if (CustomersSection.Visibility != Visibility.Visible || AddPet.Visibility != Visibility.Visible) { next(); return; }
+            if (!AddPet.HasChanges) { if (AddPet.Mode == "EDIT") AddPet.Visibility=Visibility.Collapsed; next(); return; }
+            var choice = AskPetSave(true);
+            if (choice == "Discard") { AddPet.Visibility=Visibility.Collapsed; next(); }
+            else if (choice == "Save") {
+                _afterPetSave=next; _petSaveApproved=true;
+                try { AddPet.RequestSave(); } finally { _petSaveApproved=false; _afterPetSave=null; }
+            }
+        }
+        private void ConfirmPetSave(int id, PetDetailItem pet)
+        {
+            if (!_petSaveApproved && AskPetSave(false)!="Save") return;
+            var next=_afterPetSave;
+            if (_api != null) RunRemoteWrite(async () => { await _api.SavePetAsync(id,pet); return id; },next);
+            else { SavePet(id,pet); next?.Invoke(); }
+        }
         private void CloseDeactivate() { DeactivateHost.Content = null; DeactivateHost.Visibility = Visibility.Collapsed; }
         private void ShowAddCustomer()
         {
@@ -320,8 +378,9 @@ namespace Animal_Spa.Views.Receptionist
             if (Animal_Spa.Common.ProfileStatusDemo.IsCustomerInactive(id) || Animal_Spa.Common.ProfileStatusDemo.IsPetInactive(pet.Id)) return;
             var c = Animal_Spa.Components.CUSTOMER_DETAIL.BuildMockCustomer(id);
             if (pet.Id == 0) { pet.Id = CustomerList.Customers.SelectMany(x => Animal_Spa.Components.CUSTOMER_DETAIL.BuildMockCustomer(x.Id).Pets).Select(x => x.Id).DefaultIfEmpty(0).Max()+1; c.Pets.Add(pet); }
+            else { var index=c.Pets.FindIndex(p=>p.Id==pet.Id); if(index<0) return; c.Pets[index]=pet; }
             pet.AnimalIcon = "/Animal-Spa;component/Asset/animal/" + (pet.Type.Equals("Cat",StringComparison.OrdinalIgnoreCase) ? "CAT.png" : "DOG.png");
-            RefreshCustomerList(c); ShowCustomerDetail(id);
+            Animal_Spa.Components.CUSTOMER_DETAIL.SaveProfile(c); RefreshCustomerList(c); ShowCustomerDetail(id);
         }
         private void ShowCustomerDetail(int customerId)
         {
@@ -416,6 +475,7 @@ namespace Animal_Spa.Views.Receptionist
 
         private void BackToCategories_Click(object sender, RoutedEventArgs e)
         {
+            Service.SetDirectBrowse(false);
             Category.OpenOnCardClick = true;
             Service.OpenOnCardClick = true;
             SelectOption.Visibility = Visibility.Collapsed;

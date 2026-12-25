@@ -24,18 +24,15 @@ namespace Animal_Spa.Components
             SaveButton.IsEnabled = enabled;
         }
         public void UseCompactLayout() {
-            FormSurface.Width = 1450; FormSurface.Height = 710;
-            if (FormCanvas.Children[0] is FrameworkElement e0) { Canvas.SetLeft(e0,25); Canvas.SetTop(e0,25); e0.Width=450; e0.Height=355; }
-            if (FormCanvas.Children[1] is FrameworkElement e1) { Canvas.SetLeft(e1,505); Canvas.SetTop(e1,25); e1.Width=510; }
-            if (FormCanvas.Children[2] is FrameworkElement e2) { Canvas.SetLeft(e2,1040); Canvas.SetTop(e2,25); e2.Width=385; }
-            if (FormCanvas.Children[3] is FrameworkElement e3) { Canvas.SetLeft(e3,505); Canvas.SetTop(e3,140); e3.Width=920; }
-            if (FormCanvas.Children[4] is FrameworkElement e4) { Canvas.SetLeft(e4,505); Canvas.SetTop(e4,255); e4.Width=920; }
-            if (FormCanvas.Children[5] is FrameworkElement e5) { Canvas.SetLeft(e5,505); Canvas.SetTop(e5,370); e5.Width=920; }
-            if (FormCanvas.Children[6] is FrameworkElement e6) { Canvas.SetLeft(e6,25); Canvas.SetTop(e6,390); e6.Width=450; }
-            if (FormCanvas.Children[7] is FrameworkElement e7) { Canvas.SetLeft(e7,25); Canvas.SetTop(e7,625); e7.Width=205; }
-            if (FormCanvas.Children[8] is FrameworkElement e8) { Canvas.SetLeft(e8,250); Canvas.SetTop(e8,625); e8.Width=225; }
-            if (FormCanvas.Children[9] is FrameworkElement e9) { Canvas.SetLeft(e9,505); Canvas.SetTop(e9,625); e9.Width=920; }
-            if (FormCanvas.Children[5] is StackPanel note && note.Children[1] is Border field) field.Height = 205;
+            FormSurface.Width = 1450; FormSurface.Height = 660;
+            void Place(int i, double x, double y, double w) { if (FormCanvas.Children[i] is FrameworkElement e) { Canvas.SetLeft(e,x); Canvas.SetTop(e,y); e.Width=w; } }
+            Place(0,105,75,460); UploadPhotoArea.Height=440;
+            Place(1,770,24,340); Place(2,1130,24,280);
+            Place(3,770,150,640); Place(4,770,275,640);
+            Place(6,770,400,640); Place(5,770,525,640);
+            Place(7,40,590,275); Place(8,405,590,275); Place(9,40,535,650);
+            if (FormCanvas.Children[5] is StackPanel note && note.Children[1] is Border field) field.Height=56;
+            StatusText.FontSize=17;
         }
         public void UseCustomerLayout()
         {
@@ -75,8 +72,7 @@ namespace Animal_Spa.Components
             bool view = mode == "VIEW";
             CustomerNameTextBox.IsReadOnly = view;
             PhoneNumberTextBox.IsReadOnly = view;
-            AddressTextBox.IsReadOnly = view || _apiMode;
-            if (_apiMode) AddressTextBox.Clear();
+            AddressTextBox.IsReadOnly = view;
             EmailTextBox.IsReadOnly = view;
             NoteTextBox.IsReadOnly = view;
             GenderComboBox.IsEnabled = !view;
@@ -87,7 +83,7 @@ namespace Animal_Spa.Components
             CancelButton.Content = view ? "BACK" : "Cancel";
             CancelButton.Background = new SolidColorBrush(Color.FromRgb(217,217,217));
             CancelButton.IsEnabled = SaveButton.IsEnabled = true;
-            SaveButton.Content = mode == "EDIT" ? "Save Changes" : "Save";
+            SaveButton.Content = "Save";
         }
         public void LoadCustomer(CustomerDetailItem customer, bool readOnly = true)
         {
@@ -201,17 +197,20 @@ namespace Animal_Spa.Components
         }
 
         // Xử lí khi nhấn Save
-        private void Save_Click(object sender, RoutedEventArgs e)
+        private void Save_Click(object sender, RoutedEventArgs e) => RequestSave();
+        public bool HasChanges => Mode == "EDIT" && _loadedCustomer != null && (CustomerNameTextBox.Text.Trim()!=_loadedCustomer.Name || PhoneNumberTextBox.Text.Trim()!=_loadedCustomer.Phone || EmailTextBox.Text.Trim()!=_loadedCustomer.Email || AddressTextBox.Text.Trim()!=_loadedCustomer.Address || NoteTextBox.Text.Trim()!=_loadedCustomer.Note || ((GenderComboBox.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "")!=_loadedCustomer.Gender || _selectedPhotoPath!=_loadedCustomer.PhotoPath);
+        public bool RequestSave()
         {
-            if (Mode == "VIEW") return;
-            if (string.IsNullOrWhiteSpace(CustomerNameTextBox.Text) || string.IsNullOrWhiteSpace(PhoneNumberTextBox.Text)) { StatusText.Text = "Name and phone are required."; return; }
-            if (SaveRequested == null) { StatusText.Text = "Save is unavailable."; return; }
-            var c = _apiMode ? new CustomerDetailItem { Id = _loadedCustomer?.Id ?? 0 } : _loadedCustomer ?? new CustomerDetailItem();
+            if (Mode == "VIEW") return false;
+            if (string.IsNullOrWhiteSpace(CustomerNameTextBox.Text) || string.IsNullOrWhiteSpace(PhoneNumberTextBox.Text)) { StatusText.Text = "Name and phone are required."; return false; }
+            if (SaveRequested == null) { StatusText.Text = "Save is unavailable."; return false; }
+            var c = new CustomerDetailItem { Id = _loadedCustomer?.Id ?? 0, Pets = _loadedCustomer?.Pets ?? new System.Collections.Generic.List<PetDetailItem>() };
             c.Name = CustomerNameTextBox.Text.Trim(); c.Phone = PhoneNumberTextBox.Text.Trim();
             c.Email = EmailTextBox.Text.Trim(); c.Address = AddressTextBox.Text.Trim(); c.Note = NoteTextBox.Text.Trim();
             c.Gender = (GenderComboBox.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "";
             c.PhotoPath = _selectedPhotoPath;
             SaveRequested.Invoke(c);
+            return true;
         }
         // Xử lý khi nhấn Cancel: xóa form và phát sự kiện CancelRequested.
         private void Cancel_Click(object sender, RoutedEventArgs e)

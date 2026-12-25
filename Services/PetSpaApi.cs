@@ -12,7 +12,7 @@ namespace Animal_Spa.Services;
 public sealed record ApiUser(long Id, string FullName, string Phone);
 public sealed record ApiSession(string AccessToken, string TokenType, DateTimeOffset ExpiresAtUtc, string Role, ApiUser User);
 public sealed record ApiPet(long Id, long CustomersId, string Name, string Species, string? Gender, decimal? Weight, decimal? Height, string? DateOfBirth, string? SpecialNote, string Status);
-public sealed record ApiCustomer(long Id, string FullName, string? Gender, string? Email, string Phone, string? Note, ApiPet[]? Pets, string Status);
+public sealed record ApiCustomer(long Id, string FullName, string? Gender, string? Email, string Phone, string? Note, ApiPet[]? Pets, string Status, string? Address = null);
 
 public sealed record ApiCategory(long Id, string Name, string? Description, string Status);
 public sealed record ApiService(long Id, long CategoryId, string ServiceName, string? Description, string Status);
@@ -68,7 +68,7 @@ public sealed partial class PetSpaApi : IDisposable
         if (c.Id != id) throw new InvalidOperationException("Unexpected customer ID.");
         var pets = await GetAsync<ApiPet[]>($"api/customers/{id}/pets");
         if (pets.Any(p => p.CustomersId != id)) throw new InvalidOperationException("Unexpected pet owner.");
-        return new CustomerDetailItem { Id = checked((int)c.Id), Name=c.FullName, Phone=c.Phone, Email=c.Email ?? "", Gender=DisplayGender(c.Gender), Note=c.Note ?? "", Pets=pets.Select(p=>new PetDetailItem { Id=checked((int)p.Id), Name=p.Name, Breed="—", Type=p.Species, Gender=DisplayGender(p.Gender), Weight=p.Weight?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "", Height=p.Height?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "", DateOfBirth=p.DateOfBirth ?? "", SpecialNote=p.SpecialNote ?? "", IsInactive=p.Status=="INACTIVE", AnimalIcon="/Animal-Spa;component/Asset/animal/"+(p.Species=="CAT"?"CAT.png":p.Species=="DOG"?"DOG.png":"BEAR.png") }).ToList() };
+        return new CustomerDetailItem { Id = checked((int)c.Id), Name=c.FullName, Phone=c.Phone, Email=c.Email ?? "", Gender=DisplayGender(c.Gender), Note=c.Note ?? "", Address=c.Address ?? "", Pets=pets.Select(p=>new PetDetailItem { Id=checked((int)p.Id), Name=p.Name, Breed="—", Type=p.Species, Gender=DisplayGender(p.Gender), Weight=p.Weight?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "", Height=p.Height?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "", DateOfBirth=p.DateOfBirth ?? "", SpecialNote=p.SpecialNote ?? "", IsInactive=p.Status=="INACTIVE", AnimalIcon="/Animal-Spa;component/Asset/animal/"+(p.Species=="CAT"?"CAT.png":p.Species=="DOG"?"DOG.png":"BEAR.png") }).ToList() };
     }
     public async Task<ApiCustomer[]> GetCustomersAsync()
     {
@@ -91,9 +91,9 @@ public sealed partial class PetSpaApi : IDisposable
         var gender = Optional(c.Gender)?.ToUpperInvariant();
         if(c.Id == 0) {
             if (!string.IsNullOrWhiteSpace(c.Note)) throw new InvalidOperationException("Create customer does not accept Note. Save the profile first, then edit Note.");
-            return WriteAsync<ApiCustomer>(HttpMethod.Post,"api/customers",new { fullName=c.Name, phone=c.Phone, gender, email=Optional(c.Email) });
+            return WriteAsync<ApiCustomer>(HttpMethod.Post,"api/customers",new { fullName=c.Name, phone=c.Phone, gender, email=Optional(c.Email), address=Optional(c.Address) });
         }
-        return WriteAsync<ApiCustomer>(HttpMethod.Put,$"api/customers/{c.Id}",new { fullName=c.Name, phone=c.Phone, gender, email=Optional(c.Email), note=Optional(c.Note) });
+        return WriteAsync<ApiCustomer>(HttpMethod.Put,$"api/customers/{c.Id}",new { fullName=c.Name, phone=c.Phone, gender, email=Optional(c.Email), note=Optional(c.Note), address=Optional(c.Address) });
     }
     public Task<ApiCustomer> DeactivateCustomerAsync(int id) => WriteAsync<ApiCustomer>(HttpMethod.Put,$"api/customers/{id}",new { status="INACTIVE" });
     private static decimal? Measurement(string s) {

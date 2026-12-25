@@ -10,6 +10,51 @@ namespace Animal_Spa.Components
         public event System.Action<string, string, string>? ServiceSelected;
         // Các Brush quy định màu nền, viền và chấm tròn của thẻ dịch vụ theo trạng thái chọn.
         public event System.Action? BackRequested;
+        private bool _directBrowse;
+        private Button[]? _legacyCards;
+        public void SetDirectBrowse(bool enabled)
+        {
+            _directBrowse = enabled;
+            ServiceSearch.Visibility = enabled ? Visibility.Visible : Visibility.Collapsed;
+            AddServiceButton.Visibility = enabled ? Visibility.Visible : Visibility.Collapsed;
+            ListSubtitle.Text = enabled ? "Find and manage services" : "Find services for the selected pet";
+            ServiceBackButton.Visibility = NextButton.Visibility = enabled ? Visibility.Collapsed : Visibility.Visible;
+            ServiceSearch.Text = "";
+        }
+        private void ServiceSearch_Changed(object sender, TextChangedEventArgs e)
+        {
+            if (CatalogCards == null) return;
+            var query = ServiceSearch.Text.Trim();
+            foreach (var child in CatalogCards.Children)
+                if (child is Button card && card.Tag is string name)
+                    card.Visibility = name.IndexOf(query, System.StringComparison.OrdinalIgnoreCase) >= 0 ? Visibility.Visible : Visibility.Collapsed;
+            UpdateSearchEmpty();
+        }
+        private TextBlock? _searchEmpty;
+        private void UpdateSearchEmpty()
+        {
+            if (_searchEmpty != null) CatalogCards.Children.Remove(_searchEmpty);
+            _searchEmpty = null;
+            if (_directBrowse && !System.Linq.Enumerable.Any(System.Linq.Enumerable.OfType<Button>(CatalogCards.Children), b => b.Visibility == Visibility.Visible))
+            { _searchEmpty = CatalogVisuals.Label("No services found"); CatalogCards.Children.Add(_searchEmpty); }
+        }
+        public void LoadAllDemoServices()
+        {
+            SetDirectBrowse(true); CategoryNameText.Text = ""; CatalogCards.Children.Clear();
+            foreach (var category in new[] { "Bath & Dry", "Hair Trimming", "Ear Cleaning", "Nail Care" })
+            {
+                LoadCategory(category);
+                AddDemoCard(Service1Name.Text, Service1Description.Text, Service1Duration.Text, "DOG");
+                AddDemoCard(Service2Name.Text, Service2Description.Text, Service2Duration.Text, "CAT");
+                AddDemoCard(Service3Name.Text, Service3Description.Text, Service3Duration.Text, "BEAR");
+            }
+            CategoryNameText.Text = ""; UpdateSearchEmpty();
+        }
+        private void AddDemoCard(string name, string description, string duration, string species)
+        {
+            var card = CatalogVisuals.Card((Style)Resources["Card"], name, duration, species);
+            card.Tag = name; card.Click += (_,_) => ServiceSelected?.Invoke(name, description, duration); CatalogCards.Children.Add(card);
+        }
         private int _selectedIndex = -1;
         public bool OpenOnCardClick { get; set; }
         public void SetCustomerMode() => AddServiceButton.Visibility = Visibility.Collapsed;
@@ -39,12 +84,14 @@ namespace Animal_Spa.Components
         public SERVICE_LIST()
         {
             InitializeComponent();
+            _legacyCards = new[] { ServiceCard1, ServiceCard2, ServiceCard3 };
             ResetServiceCards();
         }
 
         // Hiển thị tên danh mục, tải ba dịch vụ tương ứng và xóa trạng thái chọn trước đó.
         public void LoadCategory(string category)
         {
+            if (!_directBrowse && _legacyCards != null) { CatalogCards.Children.Clear(); foreach(var card in _legacyCards) CatalogCards.Children.Add(card); }
             CategoryNameText.Text = category;
 
             switch (category)
