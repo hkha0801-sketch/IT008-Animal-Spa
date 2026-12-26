@@ -44,8 +44,19 @@ assert 'result.LoadBooking(created)' in (ROOT/'Views/Receptionist/ReceptionistDa
 assert 'Booking.SaveRequested += CreateBookingFromCart;' in (ROOT/'Views/Receptionist/ReceptionistDashboard.xaml.cs').read_text(encoding='utf-8')
 assert 'RoomStaff.Confirmed += FinishSession;' in (ROOT/'Views/Receptionist/ReceptionistDashboard.xaml.cs').read_text(encoding='utf-8')
 
+admin=ET.parse(ROOT/'Views/Admin/AdminDashboard.xaml')
+admin_code=(ROOT/'Views/Admin/AdminDashboard.xaml.cs').read_text()
+login=(ROOT/'Views/LoginViews.xaml.cs').read_text()
+main=(ROOT/'MainWindow.xaml.cs').read_text()
+assert [e.get('Tag') for e in admin.iter() if e.get('Tag')] == ['OVERVIEW','ACCOUNTS','CUSTOMERS','ROLES']
+assert 'main.SignOut()' in admin_code and 'PetSpaApi' not in admin_code
+assert 'if (_api != null) await _api.LogoutAsync()' in main
+demo=login.split('if (username.Equals("admin", StringComparison.OrdinalIgnoreCase))')[1].split('api = new PetSpaApi();')[0]
+assert '_selectedRole != "Receptionist" || password != "123456"' in demo
+assert demo.index('return;') < demo.index('new Views.Admin.AdminDashboard()') < demo.index('demo.Show();') < demo.rindex('return;')
+assert 'api.LoginAsync' not in demo
 files=list(ROOT.rglob('*.xaml'))
 for path in files:
     ET.parse(path)
-print(f'PASS: 3 dashboards, role boundaries, existing booking flow, {len(files)} XAML files well-formed.')
+print(f'PASS: 4 dashboards, role boundaries, existing booking flow, {len(files)} XAML files well-formed.')
 print('NOTE: compile and runtime UI must be tested on Windows with .NET 8.')

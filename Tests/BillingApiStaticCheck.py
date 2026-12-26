@@ -3,7 +3,7 @@ import re
 import xml.etree.ElementTree as ET
 r=Path(__file__).resolve().parents[1]
 read=lambda path:(r/path).read_text()
-for name in ('INVOICE_LIST','INVOICE_DETAIL','PAYMENT_DIALOG','APPLY_DISCOUNT_DIALOG'):
+for name in ('INVOICE_LIST','INVOICE_QR_DIALOG','INVOICE_DETAIL','PAYMENT_DIALOG','APPLY_DISCOUNT_DIALOG'):
     x=read(f'Components/{name}.xaml'); c=read(f'Components/{name}.cs')
     assert ET.fromstring(x).get('{http://schemas.microsoft.com/winfx/2006/xaml}Class')=='Animal_Spa.Components.'+name
     assert f'partial class {name}' in c
@@ -23,3 +23,11 @@ assert 'BillingRules.TryAmount' in read('Components/PAYMENT_DIALOG.cs') and 'amo
 assert 'amount<=_subtotal' in read('Components/APPLY_DISCOUNT_DIALOG.cs')
 assert 'PrintDocument' in read('Components/INVOICE_DETAIL.cs')
 print('PASS: Billing XAML, API routes, validation, exact amount, role gate, durable idempotency journal, no client PAID patch, print (static only).')
+
+rows=read('Components/INVOICE_LIST.cs')
+assert 'Manager && Invoice.Status == "UNPAID" && !Pending' in rows
+assert 'row.CanViewQr' in rows and 'row.CanDiscount' in rows
+qr=flow.split('private async Task OpenInvoiceQr')[1].split('private void ShowInvoice')[0]
+for check in ('GetInvoiceAsync(summary.Id)', 'invoice.BookingId != summary.BookingId', 'invoice.TotalAmount != summary.TotalAmount', 'FindPaymentAttempt(invoice.Id)', 'ValidateBookingState(invoice)', 'PaymentQr.TryRead'):
+    assert qr.index(check) < qr.index('dialog.LoadInvoice')
+assert 'ReceivePaymentAsync' not in qr

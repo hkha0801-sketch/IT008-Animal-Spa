@@ -30,9 +30,9 @@ namespace Animal_Spa.Components
     var assignment=Card(Body,"STAFF ASSIGNMENT");Field(assignment,assigned?staff??"Unknown staff":"No active assignment",assigned?"Assigned staff":"Assign an available staff member");if(status=="WAITING"){var buttons=new WrapPanel();assignment.Children.Add(buttons);Button(buttons,"Add Staff",false);if(assigned){Button(buttons,"Change Staff",false);Button(buttons,"Remove Staff",true,()=>{var d=new REMOVE_ASSIGNMENT_DIALOG();d.LoadContext(staff??"Unknown staff",$"Session #S{s.Id:0000} — {Service(b)}");OpenDialog(d,back=>d.CancelRequested+=back);},red:true);}}
    }else{var notes=Card(Body,"SPECIAL NOTE",true);notes.Children.Add(Text(note));}
    var stateCard=Card(Body,"SESSION STATUS");stateCard.Children.Add(Text(status switch {"WAITING"=>"Scheduled: "+Time(s),"IN_PROGRESS"=>"Actual start: "+Actual(s.ActualStart),"COMPLETED"=>"Actual start: "+Actual(s.ActualStart)+" • Actual end: "+Actual(s.ActualEnd),"CANCELLED"=>"Session cancelled; historical record retained.",_=>"Unknown status"}));
-   if(staffMode){
-    bool canConfirm=store.GetStaffMembers().Any(x=>x.Id==staffId.Value&&x.IsActive)&&b.Status==BookingStatuses.Confirmed;
-    void Advance(){try{store.AdvanceStaffSession(id,staffId.Value,status);StaffSessionChanged?.Invoke(id);}catch(Exception ex){MessageBox.Show(ex.Message,"Session",MessageBoxButton.OK,MessageBoxImage.Warning);}}
+   if(staffId is long currentStaffId){
+    bool canConfirm=store.GetStaffMembers().Any(x=>x.Id==currentStaffId&&x.IsActive)&&b.Status==BookingStatuses.Confirmed;
+    void Advance(){try{store.AdvanceStaffSession(id,currentStaffId,status);StaffSessionChanged?.Invoke(id);}catch(Exception ex){MessageBox.Show(ex.Message,"Session",MessageBoxButton.OK,MessageBoxImage.Warning);}}
     if(status=="WAITING")Button(Actions,"Start Session",true,()=>{var d=new START_SESSION_DIALOG();d.LoadContext($"Session #S{s.Id:0000} — {Service(b)}",$"{b.PetName} / {room ?? "Unknown room"}",canConfirm);d.ConfirmRequested+=Advance;OpenDialog(d,back=>d.CancelRequested+=back);});
     if(status=="IN_PROGRESS")Button(Actions,"Complete Session",true,()=>{var d=new COMPLETE_SESSION_DIALOG();d.LoadContext($"Session #S{s.Id:0000} — {Service(b)}",$"{b.PetName} / {room ?? "Unknown room"}",canConfirm);d.ConfirmRequested+=Advance;OpenDialog(d,back=>d.CancelRequested+=back);},green:true);
     Hint.Text=status is "WAITING" or "IN_PROGRESS"?"Offline session actions record local time; server validation is pending.":"Read-only record.";

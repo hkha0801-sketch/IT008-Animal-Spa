@@ -17,4 +17,14 @@ Reject(()=>BillingRules.ValidateInvoice(unpaid with { Payments=new[]{payment} })
 Reject(()=>BillingRules.ValidateInvoice(unpaid with { Status="PAID", Payments=new[]{payment with { Amount=1 }} }),"Reject wrong paid amount");
 var attempt=new PaymentAttempt(230000,"CASH",null,"key-1");
 Check(JsonSerializer.Deserialize<PaymentAttempt>(JsonSerializer.Serialize(attempt))==attempt,"Payment attempt round trip");
+var summary = new ApiInvoiceSummary(3,3,230000,"UNPAID",null);
+Check(!summary.CanViewPaymentQr(false),"Missing QR");
+Check(!(summary with { PaymentQrBase64="invalid" }).CanViewPaymentQr(false),"Invalid QR");
+const string png="iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=";
+var available=summary with { PaymentQrBase64=png };
+Check(available.CanViewPaymentQr(false),"PNG available");
+Check((available with {PaymentQrBase64="data:image/png;base64,"+png}).CanViewPaymentQr(false),"PNG data URI");
+Check(!available.CanViewPaymentQr(true),"Unresolved payment");
+Check(!(available with {Status="PAID"}).CanViewPaymentQr(false),"Already paid");
+Check(!(available with {TotalAmount=0}).CanViewPaymentQr(false),"Nothing due");
 Console.WriteLine("PASS BillingRulesSmoke");

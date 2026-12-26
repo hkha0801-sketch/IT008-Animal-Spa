@@ -25,6 +25,8 @@ namespace Animal_Spa
         private void SelectRole(string role)
         {
             _selectedRole = role;
+            UsernameLabel.Text = role == "Receptionist" ? "Phone / Username" : "Phone Number";
+            LoginHint.Text = role == "Receptionist" ? "Staff phone or demo admin username" : "Sign in with your registered phone number";
             LoginTitle.Text = role == "Receptionist" ? "RECEP LOGIN" : role.ToUpperInvariant() + " LOGIN";
             CustomerButton.Background = role == "Customer" ? ActiveColor : TransparentColor;
             StaffButton.Background = role == "Staff" ? ActiveColor : TransparentColor;
@@ -84,7 +86,7 @@ namespace Animal_Spa
 
             if (string.IsNullOrWhiteSpace(username))
             {
-                ErrorText.Text = "Please enter your phone number.";
+                ErrorText.Text = _selectedRole == "Receptionist" ? "Enter phone or username." : "Please enter your phone number.";
 
                 UsernameTextBox.Focus();
 
@@ -113,6 +115,21 @@ namespace Animal_Spa
             PetSpaApi? api = null;
             try
             {
+                // The demo account never authenticates with the server or receives a token.
+                if (username.Equals("admin", StringComparison.OrdinalIgnoreCase))
+                {
+                    if (_selectedRole != "Receptionist" || password != "123456")
+                    {
+                        ErrorText.Text = _selectedRole == "Receptionist" ? "Incorrect demo password." : "Select RECEP for admin.";
+                        return;
+                    }
+                    var demo = new MainWindow(new Views.Admin.AdminDashboard());
+                    PasswordInput.Clear();
+                    PasswordVisibleInput.Clear();
+                    demo.Show();
+                    Close();
+                    return;
+                }
                 api = new PetSpaApi();
                 var session = await api.LoginAsync(username, password, _selectedRole.ToLowerInvariant());
                 var profile = session.Role == "customer" ? await api.GetCustomerAsync(session.User.Id) : null;

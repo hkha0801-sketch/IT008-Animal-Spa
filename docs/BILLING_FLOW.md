@@ -67,3 +67,9 @@ dotnet run --project .\Tests\BillingRulesSmoke\BillingRulesSmoke.csproj
 ## Verification performed here
 
 39 Python static checks executed successfully (including 2 new Billing checks). Two older checks updated to reflect the newly enabled Billing and new component dimensions; other assertions retained. .NET SDK not installed in the review environment; C# smoke test, WPF build/render, actual API compatibility, and end-to-end server tests have not been executed. See `BILLING_STATIC_TEST_RESULTS.txt`.
+
+## Invoice List và QR thanh toán
+
+WPF hỗ trợ trường tùy chọn `paymentQrBase64` trong từng dòng của `GET /api/invoices` và trong `GET /api/invoices/{id}`. Đây là quy ước tích hợp đề xuất, chưa được xác nhận trên BE. Giá trị là ảnh PNG Base64 hoặc data URI PNG, tối đa 2 triệu ký tự, mỗi chiều tối đa 2048 px. BE chịu trách nhiệm tạo mã cho đúng hóa đơn và số tiền sau giảm giá.
+
+View QR chỉ bật khi hóa đơn UNPAID có số tiền dương, có ảnh và không có giao dịch chờ đối soát. Khi mở, WPF tải lại chi tiết, kiểm tra booking, số tiền và dùng ảnh mới nhất. Xem QR không ghi nhận thanh toán. Apply Discount chỉ dành cho manager.

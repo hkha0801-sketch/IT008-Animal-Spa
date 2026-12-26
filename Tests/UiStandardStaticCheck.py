@@ -15,6 +15,7 @@ for name in ['DEACTIVATE_CUSTOMER','DEACTIVATE_PET']:
 for p in r.glob('Views/*/*Dashboard.xaml'):
  t=E.parse(p).getroot(); assert any('ActualHeight, ElementName=Workspace' in e.get('Height','') for e in t.iter()),p
 components = {p.stem for p in (r/'Components').glob('*.xaml')}
-assert set(full.split()) <= components
+assert set(full) <= components
+assert len(components) == 46, sorted(components)
 assert {'INVOICE_QR_DIALOG','DISCARD_BOOKING_DIALOG','SAVE_CUSTOMER','SAVE_PET'} <= components
 print('PASS: full-page design sizes, both form modes, dialog sizes and finite workspace height')
