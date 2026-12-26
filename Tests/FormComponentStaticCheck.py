@@ -14,7 +14,7 @@ for name in ('FORM_PET','FORM_CUSTOMER'):
     cs=(b/(name+'.cs')).read_text()
     assert 'SaveButton.Visibility = view ? Visibility.Collapsed' in cs
     assert 'UploadPhotoArea.IsHitTestVisible = !view' in cs
-    assert 'if (Mode == "VIEW") return;' in cs
+    assert re.search(r'public bool RequestSave\(\)\s*\{\s*if \(Mode == "VIEW"\) return false;', cs)
 c=(r/'Views/Customer/CustomerDashboard.xaml.cs').read_text()
 assert 'AddPet.LoadPet(customer.Id, selectedPet, true)' in c and 'AddPetRequested +=' not in c
-print('PASS: 11 component names/classes, event handlers, read-only guards and customer routing')
+print('PASS: component names/classes, event handlers, read-only guards and customer routing')

@@ -4,5 +4,28 @@
              StartupUri="Views/LoginViews.xaml">
     <Application.Resources>
         <FontFamily x:Key="Baloo2">./Asset/font/#Baloo 2</FontFamily>
+        <Style x:Key="ReminderBell" TargetType="Button">
+            <Setter Property="Width" Value="32"/>
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="Margin" Value="4"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="ToolTipService.ShowOnDisabled" Value="True"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Surface" Background="#EFF5FF" BorderBrush="#C9DEFF" BorderThickness="0.8" CornerRadius="7">
+                            <Path Width="19" Height="19" Stretch="Uniform" Stroke="#2864FF" StrokeThickness="1.1"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                  Data="M3,18 H21 C19,16 18,14 18,9 A6,6 0 0 0 6,9 C6,14 5,16 3,18 Z M10,21 Q12,24 14,21 M1,9 Q1,5 4,2 M20,2 Q23,5 23,9"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Surface" Property="Background" Value="#DCEAFF"/></Trigger>
+                            <Trigger Property="IsPressed" Value="True"><Setter TargetName="Surface" Property="Background" Value="#BBD6FF"/></Trigger>
+                            <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.45"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </Application.Resources>
 </Application>

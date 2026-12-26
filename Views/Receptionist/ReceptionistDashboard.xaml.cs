@@ -40,10 +40,11 @@ namespace Animal_Spa.Views.Receptionist
             if (DesignerProperties.GetIsInDesignMode(this)) return;
 
             _api = api;
+            SetBookingCustomer(null);
             if (api != null)
             {
                 CustomerList.LoadApiCustomers(api.Session.User.FullName, (customers ?? Array.Empty<ApiCustomer>()).Where(c=>c.Status=="ACTIVE").Select(c=>new CustomerListItem{Id=checked((int)c.Id),Name=c.FullName,Phone=c.Phone,PetCount=c.Pets?.Length ?? 0}));
-                CustomerList.ViewDetailRequested += id => LeaveCustomerEdit(() => ShowRemoteCustomer(id));
+                CustomerList.ViewDetailRequested += id => LeaveCustomerEdit(() => OpenCustomerFromList(id));
                 CustomerDirectory.CustomerSelected += c => LeaveCustomerEdit(() => ShowRemoteCustomer(c.Id));
                 CustomerDirectory.CancelRequested += () => Navigate("home");
                 AddCustomer.UseApiMode(); AddPet.UseApiMode();
@@ -51,7 +52,7 @@ namespace Animal_Spa.Views.Receptionist
                 CustomerDetail.EditCustomerRequested += c => LeaveCustomerEdit(() => ShowRemoteCustomerForm(c));
                 CustomerDetail.PetRequested += p => LeaveCustomerEdit(() => { if(CustomerDetail.CurrentCustomerId is int id) { AddPet.LoadPet(id,p,p.IsInactive); AddPet.EnableDeactivation(!p.IsInactive); AddCustomer.Visibility=Visibility.Collapsed; AddPet.Visibility=Visibility.Visible; } });
                 AddCustomer.UseCompactLayout(); AddPet.UseCompactLayout();
-                CustomerList.AddCustomerRequested += () => LeaveCustomerEdit(() => { AddCustomer.PrepareForAdd(); CustomerDirectory.Visibility=CustomerDetail.Visibility=AddPet.Visibility=Visibility.Collapsed; AddCustomer.Visibility=Visibility.Visible; Navigate("customers"); });
+                CustomerList.AddCustomerRequested += () => LeaveCustomerEdit(() => StartAddingCustomer(() => { AddCustomer.PrepareForAdd(); CustomerDirectory.Visibility=CustomerDetail.Visibility=AddPet.Visibility=Visibility.Collapsed; AddCustomer.Visibility=Visibility.Visible; Navigate("customers"); }));
                 CustomerDetail.AddPetRequested += id => LeaveCustomerEdit(() => { AddPet.PrepareForCustomer(id); AddCustomer.Visibility=Visibility.Collapsed; AddPet.Visibility=Visibility.Visible; });
                 AddCustomer.SaveRequested += c => ConfirmCustomerSave(c);
                 AddPet.SaveRequested += ConfirmPetSave;
@@ -60,12 +61,12 @@ namespace Animal_Spa.Views.Receptionist
 
                 AddCustomer.CancelRequested += () => AddCustomer.Visibility=Visibility.Collapsed;
                 AddPet.CancelRequested += () => AddPet.Visibility=Visibility.Collapsed;
-                Category.SetCustomerMode(); Service.SetCustomerMode(); ServiceDetail.SetCustomerBrowseMode();
+                Category.SetCustomerMode(); Service.SetCustomerMode();
                 _catalog=new CatalogFlow(api,Category,Service,ServiceDetail,
                     ()=>{Category.Visibility=Visibility.Visible; ServiceResults.Visibility=ServiceDetails.Visibility=SelectOption.Visibility=Visibility.Collapsed; Navigate("services");},
                     ()=>{Category.Visibility=ServiceDetails.Visibility=SelectOption.Visibility=Visibility.Collapsed; ServiceResults.Visibility=Visibility.Visible; Navigate("services");},
                     ()=>{Category.Visibility=ServiceResults.Visibility=SelectOption.Visibility=Visibility.Collapsed; ServiceDetails.Visibility=Visibility.Visible; Navigate("services");});
-                Category.BackRequested+=()=>{if(_editing!=null){_editLine=null;ShowEditForm();return;}if(_bookingMode && Booking.BookingItems.Count>0)OpenBookingDraft();else if(_bookingMode)OpenCustomerPicker();else Navigate("home");};
+                Category.BackRequested+=()=>{if(_editing!=null){_editLine=null;ShowEditForm();return;}if(_bookingMode && Booking.BookingItems.Count>0)OpenBookingDraft();else if(_bookingMode)OpenBookingPicker();else Navigate("home");};
                 WireRemoteBooking();
                 WireRemoteSessions(api);
                 Availability.UseApi(api);
@@ -76,8 +77,8 @@ namespace Animal_Spa.Views.Receptionist
                 Navigate("home"); return;
             }
             BillingNavButton.IsEnabled=false; BillingNavButton.ToolTip="Sign in to use live Billing.";
-            CustomerList.ViewDetailRequested += id => LeaveCustomerEdit(() => ShowCustomerDetail(id));
-            CustomerList.AddCustomerRequested += () => LeaveCustomerEdit(ShowAddCustomer);
+            CustomerList.ViewDetailRequested += id => LeaveCustomerEdit(() => OpenCustomerFromList(id));
+            CustomerList.AddCustomerRequested += () => LeaveCustomerEdit(() => StartAddingCustomer(ShowAddCustomer));
             CustomerDirectory.CustomerSelected += item => LeaveCustomerEdit(() => ShowCustomerDetail(item.Id));
             CustomerDirectory.CancelRequested += () => Navigate("home");
             AddCustomer.CancelRequested += HideAddCustomer;
@@ -96,24 +97,26 @@ namespace Animal_Spa.Views.Receptionist
             Category.BackRequested += BackFromCategory;
             Service.BackRequested += () => BackToCategories_Click(this, new RoutedEventArgs());
             Service.ServiceSelected += ShowServiceDetail;
-            ServiceDetail.ServiceChosen += AddServiceToBooking;
             ServiceDetail.CloseRequested += HideServiceDetail;
 
             Booking.SaveRequested += CreateBookingFromCart;
             Booking.AddServiceRequested += SelectPetBeforeServices;
-            SelectCustomer.CustomerSelected += OnCustomerSelected;
-            SelectCustomer.CancelRequested += CancelPicker;
-            SelectPet.CancelRequested += OpenCustomerPicker;
+            SelectPet.CancelRequested += BackFromBookingServices;
             Booking.CancelRequested += CancelDraft;
             BookingResult.CloseRequested += () => { _bookingMode = false; Navigate("home"); };
             BookingResult.ViewRequested += ShowBookingDetail;
             SelectPet.ConfirmRequested += OnPetSelected;
+            SelectPet.SelectionChanged += () => BookingServices.IsEnabled=false;
+            BookingServices.ServiceSelected += AddDemoBookingService;
+            BookingServices.BackRequested += BackFromBookingServices;
+            BookingResult.CheckInRequested += id => HandleBookingAction(id,"checkin");
             SelectOption.BackRequested += HideServiceDetail;
             SelectOption.ServiceChosen += AddServiceToBooking;
             Booking.AssignSessionRequested += ShowRoomStaff;
             RoomStaff.CancelRequested += ReturnToBooking;
             RoomStaff.Confirmed += FinishSession;
             BookingList.ViewRequested += ShowBookingDetail;
+            BookingList.ActionRequested += HandleBookingAction;
             BookingDetail.BackRequested += () => OpenBookingManagement_Click(this,new RoutedEventArgs());
             BookingDetail.ActionRequested += HandleBookingAction;
             Availability.DetailRequested += ShowResourceDetail;
@@ -146,6 +149,7 @@ namespace Animal_Spa.Views.Receptionist
                 Navigate("home");
                 var customers=await _api.GetCustomersAsync();
                 CustomerList.LoadApiCustomers(_api.Session.User.FullName,customers.Where(c=>c.Status=="ACTIVE").Select(c=>new CustomerListItem{Id=checked((int)c.Id),Name=c.FullName,Phone=c.Phone,PetCount=c.Pets?.Length ?? 0}));
+                SetBookingCustomer(id > 0 ? checked((int)id) : null);
                 if(id>0) { var profile=await _api.GetCustomerAsync(id); CustomerDetail.LoadApiCustomer(profile); CustomerDetail.Visibility=Visibility.Visible; Navigate("customers");
                     if (expectedAddress != null && profile.Address != expectedAddress) { MessageBox.Show("Customer saved, but the server did not return the requested Address. Check backend support.","Customer API"); return; } }
                 after?.Invoke();
@@ -162,6 +166,7 @@ namespace Animal_Spa.Views.Receptionist
             try {
                 var profile=await _api.GetCustomerAsync(id);
                 CustomerDetail.LoadApiCustomer(profile);
+                SetBookingCustomer(id);
                 CustomerDirectory.Visibility=AddCustomer.Visibility=AddPet.Visibility=Visibility.Collapsed;
                 CustomerDetail.Visibility=Visibility.Visible; Navigate("customers");
             } catch(Exception ex) { MessageBox.Show(ex.Message,"Customer API"); }
@@ -170,6 +175,8 @@ namespace Animal_Spa.Views.Receptionist
         private void Navigate_Click(object sender, RoutedEventArgs e)
         {
             if (sender is not Button { Tag: string page }) return;
+            if (page != "bookings" && Booking.BookingItems.Count > 0 &&
+                !LeaveBookingDraft("Discard the draft and leave Booking?")) return;
             LeaveCustomerEdit(() => NavigateFromMenu(sender,e,page));
         }
         private void NavigateFromMenu(object sender, RoutedEventArgs e, string page)
@@ -179,7 +186,7 @@ namespace Animal_Spa.Views.Receptionist
                 if(_editing!=null){EndEdit();remoteEditPet=null;_bookingMode=false;}
                 if (page == "customers") { CustomerDirectory.LoadCustomers(CustomerList.Customers, showInactive:true); CustomerDirectory.Visibility=Visibility.Visible; CustomerDetail.Visibility=AddCustomer.Visibility=AddPet.Visibility=Visibility.Collapsed; Navigate("customers"); }
                 else if(page=="services") { _bookingMode=false; _catalog?.OpenAll(); }
-                else if(page=="bookings") { _bookingMode=true; if(Booking.BookingItems.Count>0 && _selectedPet!=null)OpenBookingDraft();else OpenCustomerPicker(); }
+                else if(page=="bookings") OpenBookingPicker();
                 else if(page=="bookinglist") { _bookingMode=false; RemoteBookingList(); }
                 else if(page=="resources") { OpenAvailability(); }
                 else if(page=="sessiongroups") { OpenRemoteGroups(); }
@@ -196,10 +203,7 @@ namespace Animal_Spa.Views.Receptionist
                 case "sessiongroups": ShowSessionGroupList(); break;
                 case "bookinglist": OpenBookingManagement_Click(sender,e); break;
                 case "resources": OpenAvailability(); break;
-                case "bookings":
-                    if (Booking.BookingItems.Count > 0 && HasValidPet()) OpenBookingDraft();
-                    else SelectPetBeforeServices();
-                    break;
+                case "bookings": OpenBookingPicker(); break;
                 case "home": _bookingMode = false; Navigate("home"); break;
                 default: Navigate(page); break;
             }
@@ -248,10 +252,10 @@ namespace Animal_Spa.Views.Receptionist
 
         private void OpenCustomers_Click(object sender, RoutedEventArgs e)
         {
-            var id = CustomerDetail.CurrentCustomerId;
-            if (!id.HasValue || Animal_Spa.Common.ProfileStatusDemo.IsCustomerInactive(id.Value)) id = CustomerList.Customers.FirstOrDefault(c => !Animal_Spa.Common.ProfileStatusDemo.IsCustomerInactive(c.Id))?.Id;
-            if (id.HasValue && !Animal_Spa.Common.ProfileStatusDemo.IsCustomerInactive(id.Value)) ShowCustomerDetail(id.Value);
-            else { CustomerDirectory.LoadCustomers(CustomerList.Customers, showInactive: true); CustomerDirectory.Visibility = Visibility.Visible; CustomerDetail.Visibility = AddCustomer.Visibility = AddPet.Visibility = Visibility.Collapsed; Navigate("customers"); }
+            CustomerDirectory.LoadCustomers(CustomerList.Customers, showInactive: true);
+            CustomerDirectory.Visibility = Visibility.Visible;
+            CustomerDetail.Visibility = AddCustomer.Visibility = AddPet.Visibility = Visibility.Collapsed;
+            Navigate("customers");
         }
         private Window CreateDeactivateWindow(UserControl content)
         {
@@ -365,7 +369,7 @@ namespace Animal_Spa.Views.Receptionist
             var rows = CustomerList.Customers; var old = rows.FirstOrDefault(x => x.Id == c.Id);
             var row = new CustomerListItem { Id = c.Id, Name = c.Name, Phone = c.Phone, PetCount = c.Pets.Count(p => !Animal_Spa.Common.ProfileStatusDemo.IsPetInactive(p.Id)) };
             if (old == null) rows.Add(row); else rows[rows.IndexOf(old)] = row;
-            CustomerList.CustomersView.Refresh();
+            SetBookingCustomer(CustomerList.SelectedCustomerId);
         }
         private void SaveCustomer(CustomerDetailItem c)
         {
@@ -386,6 +390,7 @@ namespace Animal_Spa.Views.Receptionist
         {
             CloseDeactivate(); CustomerDirectory.Visibility = Visibility.Collapsed;
             CustomerDetail.LoadCustomer(customerId);
+            SetBookingCustomer(customerId);
             if (Booking.BookingItems.Count == 0 && !HasValidPet() && Booking.SelectedCustomerId != customerId) { _selectedPet = null; Booking.ClearSchedule(); }
             if (Booking.BookingItems.Count == 0 && !HasValidPet()) Booking.SetCustomer(customerId, CustomerDetail.CurrentCustomerName);
             AddCustomer.Visibility = AddPet.Visibility = Visibility.Collapsed; CustomerDetail.Visibility = Visibility.Visible;
@@ -408,11 +413,11 @@ namespace Animal_Spa.Views.Receptionist
             _bookingMode = true;
             if (Booking.BookingItems.Count > 0 || HasValidPet())
             {
-                if (HasValidPet()) BackToCategories_Click(this, new RoutedEventArgs());
+                if (HasValidPet()) { SelectPet.RestoreSelection(_selectedPet!.Id); ShowBookingServices(); }
                 else MessageBox.Show("The selected profile is inactive. Cancel the draft before continuing.");
                 return;
             }
-            OpenCustomerPicker();
+            OpenBookingPicker();
         }
 
         private void BackFromCategory()
@@ -420,15 +425,56 @@ namespace Animal_Spa.Views.Receptionist
             if (_editing != null) { ShowEditForm(); return; }
             if (!_bookingMode) { Navigate("home"); return; }
             if (Booking.BookingItems.Count > 0 && HasValidPet()) OpenBookingDraft();
-            else { _selectedPet = null; OpenCustomerPicker(); }
+            else { _selectedPet = null; OpenBookingPicker(); }
         }
-        private void CancelPicker() { _pickerCustomer = null; _bookingMode = false; Navigate("home"); }
-        private void CancelDraft() { Booking.ClearBooking(); Booking.ClearSchedule(); _selectedPet = null; _pickerCustomer = null; _bookingMode = false; Navigate("home"); }
+        private bool ConfirmDiscardDraft(string question)
+        {
+            if (Booking.BookingItems.Count == 0) return true;
+            var dialog = new Animal_Spa.Components.DISCARD_BOOKING_DIALOG();
+            dialog.LoadDraft(question, Booking.SelectedCustomerName, _selectedPet?.Name ?? "—",
+                Booking.BookingItems.Count);
+            var window = CreateDeactivateWindow(dialog);
+            dialog.CancelRequested += () => window.DialogResult = false;
+            dialog.ConfirmRequested += () => window.DialogResult = true;
+            return window.ShowDialog() == true;
+        }
+
+        private bool LeaveBookingDraft(string question)
+        {
+            if (!ConfirmDiscardDraft(question)) return false;
+            Booking.ClearBooking();
+            Booking.ClearSchedule();
+            _selectedPet = null;
+            _pickerCustomer = null;
+            _bookingMode = false;
+            return true;
+        }
+
+        private void CancelDraft()
+        {
+            if (LeaveBookingDraft("Discard this booking draft?")) Navigate("home");
+        }
+
+        private void OpenCustomerFromList(int id)
+        {
+            var question = Booking.SelectedCustomerId == id
+                ? "Discard the draft and view this customer?"
+                : "Discard the draft and change customer?";
+            if (Booking.BookingItems.Count > 0 && !LeaveBookingDraft(question)) return;
+            if (_api != null) ShowRemoteCustomer(id);
+            else ShowCustomerDetail(id);
+        }
+
+        private void StartAddingCustomer(Action open)
+        {
+            if (Booking.BookingItems.Count == 0 ||
+                LeaveBookingDraft("Discard the draft and add a customer?")) open();
+        }
 
         private void HideBookingChildren()
         {
             BookingEditHost.Visibility = BookingDialogHost.Visibility = Visibility.Collapsed; BookingDialogHost.Content=null;
-            Booking.Visibility = BookingList.Visibility = BookingDetail.Visibility = RoomStaff.Visibility = SelectCustomer.Visibility = SelectPet.Visibility = BookingResult.Visibility = PickerLayout.Visibility = Visibility.Collapsed;
+            Booking.Visibility = BookingList.Visibility = BookingDetail.Visibility = RoomStaff.Visibility = SelectPet.Visibility = BookingResult.Visibility = BookingServices.Visibility = PickerLayout.Visibility = Visibility.Collapsed;
         }
 
         private void OpenBookingDraft()
@@ -440,24 +486,53 @@ namespace Animal_Spa.Views.Receptionist
             Navigate("bookings");
         }
 
-        private void OpenCustomerPicker()
+        private void SetBookingCustomer(int? id)
         {
-            _bookingMode = true;
-            _pickerCustomer = null;
-            if(_api!=null) SelectCustomer.LoadCustomers(CustomerList.Customers,showInactive:true);
-            else SelectCustomer.LoadCustomers(CustomerList.Customers);
-            HideBookingChildren();
-            PickerLayout.Visibility = SelectCustomer.Visibility = SelectPet.Visibility = Visibility.Visible;
-            SelectPet.ClearCustomer();
-            Navigate("bookings");
+            CustomerList.SelectCustomer(id);
+            BookingsNavButton.IsEnabled = CustomerList.SelectedCustomerId.HasValue;
+            BookingsNavButton.Opacity = BookingsNavButton.IsEnabled ? 1 : 0.5;
+            BookingsNavButton.ToolTip = BookingsNavButton.IsEnabled ? null : "Select a customer first";
         }
 
-        private void OnCustomerSelected(CustomerListItem selectedCustomer)
+        private async void OpenBookingPicker()
         {
-            _pickerCustomer = Animal_Spa.Components.CUSTOMER_DETAIL.BuildMockCustomer(selectedCustomer.Id);
-            SelectPet.LoadCustomer(_pickerCustomer);
+            if (CustomerList.SelectedCustomerId is not int id) return;
+            if (Booking.BookingItems.Count > 0 && Booking.SelectedCustomerId != id &&
+                !ConfirmDiscardDraft("Discard the draft and change customer?")) return;
+
+            if (_api == null)
+                ShowPetPicker(Animal_Spa.Components.CUSTOMER_DETAIL.BuildMockCustomer(id));
+            else
+                await RemoteBookingRun(async () => ShowPetPicker(await _api.GetCustomerAsync(id)));
+        }
+
+        private void ShowPetPicker(CustomerDetailItem customer)
+        {
+            if (customer.Id != CustomerList.SelectedCustomerId) return;
+            var previous = customer.Pets.FirstOrDefault(p => p.Id == _selectedPet?.Id && !p.IsInactive);
+            if (Booking.SelectedCustomerId != customer.Id || previous == null ||
+                previous.Type != _selectedPet?.Type || previous.Weight != _selectedPet?.Weight)
+            {
+                if (Booking.BookingItems.Count > 0 && Booking.SelectedCustomerId == customer.Id &&
+                    !ConfirmDiscardDraft("Pet details changed. Discard the draft?")) return;
+                Booking.ClearBooking();
+                Booking.ClearSchedule();
+                _selectedPet = null;
+            }
+            _bookingMode = true;
+            _pickerCustomer = customer;
             HideBookingChildren();
-            PickerLayout.Visibility = SelectCustomer.Visibility = SelectPet.Visibility = Visibility.Visible;
+            SelectPet.LoadCustomer(customer);
+            if (_selectedPet != null && previous != null)
+            {
+                _selectedPet = previous;
+                Booking.SetCustomer(customer.Id, customer.Name);
+                Booking.SetPet(previous);
+                SelectPet.RestoreSelection(previous.Id);
+            }
+            BookingServices.ClearBookingServices();
+            BookingServices.IsEnabled = false;
+            PickerLayout.Visibility = SelectPet.Visibility = BookingServices.Visibility = Visibility.Visible;
             Navigate("bookings");
         }
 
@@ -465,14 +540,17 @@ namespace Animal_Spa.Views.Receptionist
         {
             var customer = _pickerCustomer;
             if (customer == null || Animal_Spa.Common.ProfileStatusDemo.IsCustomerInactive(customer.Id) || Animal_Spa.Common.ProfileStatusDemo.IsPetInactive(chosen.Id)) return;
+            if (Booking.BookingItems.Count>0 && _selectedPet?.Id!=chosen.Id && !ConfirmDiscardDraft("Discard the draft and change pet?")) { SelectPet.RestoreSelection(_selectedPet!.Id); BookingServices.IsEnabled=true; return; }
             if (Booking.SelectedCustomerId != customer.Id || _selectedPet?.Id != chosen.Id) { Booking.ClearBooking(); Booking.ClearSchedule(); Booking.InitializeSchedule(customer.Phone); }
             Booking.SetCustomer(customer.Id, customer.Name);
             _selectedPet = chosen;
             _selectedPetCustomerId = customer.Id;
             Booking.SetPet(chosen);
-            BackToCategories_Click(this, new RoutedEventArgs());
+            ShowBookingServices();
         }
 
+        private void BackFromBookingServices() { if(Booking.BookingItems.Count>0) OpenBookingDraft(); else CancelDraft(); }
+        private void ShowBookingServices() { HideBookingChildren(); PickerLayout.Visibility=SelectPet.Visibility=BookingServices.Visibility=Visibility.Visible; BookingServices.IsEnabled=true; if(_api==null){BookingServices.LoadAllDemoServices(); BookingServices.SetBookingMode();} Navigate("bookings"); }
         private void BackToCategories_Click(object sender, RoutedEventArgs e)
         {
             Service.SetDirectBrowse(false);
@@ -500,15 +578,6 @@ namespace Animal_Spa.Views.Receptionist
         private void ShowServiceDetail(string name, string description, string duration)
         {
             if (_editing != null) { var pet=EditPet(); if(pet==null){MessageBox.Show("Active registered pet required.");ShowEditForm();return;} SelectOption.LoadService(name,description,duration,pet,ServiceDetail.GetPricing(name)); Category.Visibility=ServiceResults.Visibility=ServiceDetails.Visibility=Visibility.Collapsed;SelectOption.Visibility=Visibility.Visible;Navigate("services");return; }
-            if (_bookingMode) {
-                if (!HasValidPet()) { SelectPetBeforeServices(); return; }
-                SelectOption.LoadService(name, description, duration, _selectedPet!, ServiceDetail.GetPricing(name));
-                Category.Visibility = ServiceResults.Visibility = ServiceDetails.Visibility = Visibility.Collapsed;
-                SelectOption.Visibility = Visibility.Visible;
-                Navigate("services");
-                return;
-            }
-            ServiceDetail.SetCustomerBrowseMode();
             ServiceDetail.LoadService(name, description, duration);
             Category.Visibility = Visibility.Collapsed;
             ServiceResults.Visibility = Visibility.Collapsed;
@@ -518,12 +587,35 @@ namespace Animal_Spa.Views.Receptionist
 
         private void HideServiceDetail()
         {
+            if(_bookingMode && _editing==null && _selectedPet!=null){ShowBookingServices();return;}
             if (_editing != null && _editLine != null) { _editLine=null; ShowEditForm(); return; }
             SelectOption.Visibility = Visibility.Collapsed;
             Category.Visibility = Visibility.Collapsed;
             ServiceResults.Visibility = Visibility.Visible;
             ServiceDetails.Visibility = Visibility.Collapsed;
             Navigate("services");
+        }
+
+        private void AddDemoBookingService(string name, string description, string duration)
+        {
+            if (!HasValidPet()) return;
+            var pet = _selectedPet!;
+            if (!BookingPricing.TryWeight(pet.Weight, out var kg))
+            {
+                MessageBox.Show("Update the pet's weight before booking.");
+                return;
+            }
+            string range = kg < 10 ? "Under 10kg" : "Over 10kg";
+            if (!ServiceDetail.GetPricing(name).TryGetValue($"{pet.Type}|{range}", out var price))
+            {
+                MessageBox.Show("No matching price for this pet.");
+                return;
+            }
+            AddServiceToBooking(new BookingServiceItem {
+                ServiceName = name, Description = description, Duration = duration,
+                AnimalType = pet.Type, Weight = range, PriceText = price,
+                PriceValue = decimal.Parse(price.TrimEnd('đ'), System.Globalization.CultureInfo.GetCultureInfo("vi-VN"))
+            });
         }
 
         private void AddServiceToBooking(BookingServiceItem item)
@@ -535,6 +627,7 @@ namespace Animal_Spa.Views.Receptionist
                 MessageBox.Show("Choose a pricing option matching the selected pet species.");
                 return;
             }
+            if(Booking.BookingItems.Any(x=>x.ServiceName==item.ServiceName && x.Weight==item.Weight && x.AnimalType==item.AnimalType)){MessageBox.Show("This option is already in the booking.");return;}
             HideBookingChildren();
             Booking.AddService(item);
             Booking.ShowCreateTab();
@@ -680,6 +773,7 @@ namespace Animal_Spa.Views.Receptionist
 
         private void ShowSessionDialog(UserControl dialog, Action<Action> onBack)
         {
+            bool fromList = SessionGroups.Visibility == Visibility.Visible;
             bool fromDetail = SessionDetail.Visibility == Visibility.Visible;
             SessionGroups.Visibility = SessionGroupDetail.Visibility = SessionDetail.Visibility = Visibility.Collapsed;
             SessionDialogHost.Content = dialog;
@@ -687,7 +781,8 @@ namespace Animal_Spa.Views.Receptionist
             onBack(() => {
                 if (!ReferenceEquals(SessionDialogHost.Content, dialog)) return;
                 SessionDialogHost.Content = null; SessionDialogHost.Visibility = Visibility.Collapsed;
-                if (fromDetail) SessionDetail.Visibility = Visibility.Visible;
+                if (fromList) SessionGroups.Visibility = Visibility.Visible;
+                else if (fromDetail) SessionDetail.Visibility = Visibility.Visible;
                 else SessionGroupDetail.Visibility = Visibility.Visible;
                 ScrollTop();
             });

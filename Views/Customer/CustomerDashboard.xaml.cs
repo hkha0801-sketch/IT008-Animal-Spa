@@ -46,7 +46,6 @@ namespace Animal_Spa.Views.Customer
             Category.BackRequested += () => Navigate("home");
             if (api == null) Service.BackRequested += () => BackToCategories_Click(this, new RoutedEventArgs());
             Service.ServiceSelected += ShowServiceDetail;
-            ServiceDetail.SetCustomerBrowseMode();
             if (api == null) ServiceDetail.CloseRequested += HideServiceDetail;
             Navigate("home");
         }

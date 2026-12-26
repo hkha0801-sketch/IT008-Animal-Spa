@@ -25,151 +25,66 @@
         </Setter.Value>
       </Setter>
     </Style>
-    <Style x:Key="Card" TargetType="Button">
-      <Setter Property="Background" Value="#ABC8E5"/>
-      <Setter Property="BorderBrush" Value="Transparent"/>
-      <Setter Property="BorderThickness" Value="2"/>
-      <Setter Property="Margin" Value="8"/>
-      <Setter Property="Padding" Value="8"/>
-      <Setter Property="Template">
-        <Setter.Value>
-          <ControlTemplate TargetType="Button">
-            <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="10" Padding="{TemplateBinding Padding}">
-              <ContentPresenter HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
-            </Border>
-          </ControlTemplate>
-        </Setter.Value>
-      </Setter>
-    </Style>
   </UserControl.Resources>
   <Viewbox Stretch="Uniform">
-    <Grid Width="704" Height="800" Background="#ABC8E5">
-      <Grid.RowDefinitions>
-        <RowDefinition Height="70"/>
-        <RowDefinition Height="*"/>
-        <RowDefinition Height="50"/>
-      </Grid.RowDefinitions>
-      <Border Grid.Row="0" Background="#ABC8E5" CornerRadius="10,10,0,0" Padding="18,10">
-        <DockPanel>
-          <Image Source="/Animal-Spa;component/Asset/animal/DOG.png" DockPanel.Dock="Right" Width="52" Height="52"/>
-          <StackPanel>
-            <TextBlock Text="SERVICE DETAIL" FontSize="23" FontWeight="ExtraBold"/>
-            <TextBlock Text="Choose a service and view details of the service" FontSize="13"/>
+    <Border Width="704" Height="800" Background="#ADC9EA" CornerRadius="16" Padding="12,0,15,12">
+      <Grid TextElement.Foreground="#101820">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="53"/>
+          <RowDefinition/>
+          <RowDefinition Height="38"/>
+        </Grid.RowDefinitions>
+        <StackPanel Orientation="Horizontal">
+          <Path Width="48" Height="45" Stretch="Uniform" Margin="0,0,8,0" Fill="#051C2B"
+                Data="M11,31 C10,25 16,23 20,18 C24,13 29,17 32,21 C36,25 42,26 40,32 C38,38 32,36 26,39 C20,44 12,40 11,31 Z M2,24 a5,7 -40 1 0 9,-6 a5,7 -40 1 0 -9,6 M6,10 a6,8 -30 1 0 11,-4 a6,8 -30 1 0 -11,4 M20,6 a6,8 0 1 0 12,0 a6,8 0 1 0 -12,0 M34,9 a6,8 20 1 0 11,4 a6,8 20 1 0 -11,-4"/>
+          <StackPanel VerticalAlignment="Center">
+            <TextBlock Text="SERVICE DETAIL" FontSize="18" FontWeight="ExtraBold" LineHeight="21" LineStackingStrategy="BlockLineHeight"/>
+            <TextBlock Text="Choose a service and view details of the service" FontSize="12"/>
           </StackPanel>
-        </DockPanel>
-      </Border>
-      <Grid Grid.Row="1" Margin="12,0,12,12">
-        <Grid.ColumnDefinitions>
-          <ColumnDefinition Width="2*"/>
-          <ColumnDefinition Width="12"/>
-          <ColumnDefinition Width="*"/>
-        </Grid.ColumnDefinitions>
-        <Border Background="White" CornerRadius="15" Padding="14">
+        </StackPanel>
+        <Border Grid.Row="1" Background="White" CornerRadius="16" Padding="16,10,16,12">
           <Grid>
-            <Grid.RowDefinitions>
-              <RowDefinition Height="160"/>
-              <RowDefinition Height="*"/>
-            </Grid.RowDefinitions>
-            <Grid>
-              <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="140"/>
-                <ColumnDefinition Width="*"/>
-              </Grid.ColumnDefinitions>
-              <Border Background="#ABC8E5" CornerRadius="12" Margin="0,0,10,10">
-                <Image Source="/Animal-Spa;component/Asset/ICON-BATH.jpg" Stretch="Uniform" Margin="6"/>
+            <Grid.RowDefinitions><RowDefinition Height="136"/><RowDefinition/></Grid.RowDefinitions>
+            <DockPanel>
+              <Border Width="148" Height="124" VerticalAlignment="Top" Background="#ADC9EA" CornerRadius="16" Margin="0,0,23,0">
+                <Ellipse Width="108" Height="104">
+                  <Ellipse.Fill><ImageBrush ImageSource="/Animal-Spa;component/Asset/ICON-BATH.jpg"/></Ellipse.Fill>
+                </Ellipse>
               </Border>
-              <StackPanel Grid.Column="1">
-                <TextBlock x:Name="ServiceNameText" Text="Basic Bath" FontSize="22" FontWeight="Bold" TextWrapping="Wrap" TextAlignment="Center"/>
-                <Border Background="#ABC8E5" CornerRadius="12" Padding="5" Margin="0,5">
-                  <StackPanel Orientation="Horizontal">
-                    <Image x:Name="SelectedAnimalIcon" Width="24" Height="24"/>
-                    <TextBlock x:Name="AnimalTypeText" Text="Animal type" FontSize="12" Margin="4,0"/>
-                    <TextBlock x:Name="WeightText" Text="Choose" FontSize="11"/>
-                  </StackPanel>
-                </Border>
-                <Border Background="#ABC8E5" CornerRadius="12" Padding="7" Margin="0,3">
-                  <DockPanel>
-                    <TextBlock Text="Price"/>
-                    <TextBlock x:Name="PriceText" HorizontalAlignment="Right"/>
+              <StackPanel>
+                <TextBlock x:Name="ServiceNameText" FontSize="18" FontWeight="Bold" Height="26" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, ElementName=ServiceNameText}"/>
+                <Border Background="#ADC9EA" CornerRadius="17" Height="34" Width="330" HorizontalAlignment="Left" Margin="0,0,0,11">
+                  <DockPanel Margin="10,0,8,0">
+                    <Path Data="M1,12 L12,1 H21 V10 L10,21 Z M15,6 A1,1 0 1 0 17,6 A1,1 0 1 0 15,6 M7,10 L12,15 M10,8 L15,13" Width="24" Height="24" Stretch="Uniform" Stroke="#071825" StrokeThickness="2" StrokeLineJoin="Round"/>
+                    <TextBlock Text="Price" Width="121" Margin="7,0,0,0" FontSize="20" VerticalAlignment="Center"/>
+                    <Viewbox StretchDirection="DownOnly">
+                      <TextBlock x:Name="SummaryPrice" Foreground="White" FontSize="20"/>
+                    </Viewbox>
                   </DockPanel>
                 </Border>
-                <Border Background="#ABC8E5" CornerRadius="12" Padding="7" Margin="0,3">
-                  <DockPanel>
-                    <TextBlock Text="Duration"/>
-                    <TextBlock x:Name="DurationText" HorizontalAlignment="Right"/>
+                <Border Background="#ADC9EA" CornerRadius="17" Height="34" Width="330" HorizontalAlignment="Left" Margin="0,0,0,11">
+                  <DockPanel Margin="10,0,8,0">
+                    <Path Data="M21,12 A10,10 0 1 1 19,5 M19,0 V6 H13 M11,4 V11 L16,14" Width="24" Height="24" Stretch="Uniform" Stroke="#071825" StrokeThickness="2" StrokeLineJoin="Round"/>
+                    <TextBlock Text="Duration" Width="121" Margin="7,0,0,0" FontSize="20" VerticalAlignment="Center"/>
+                    <Viewbox StretchDirection="DownOnly">
+                      <TextBlock x:Name="SummaryDuration" Foreground="White" FontSize="20"/>
+                    </Viewbox>
                   </DockPanel>
                 </Border>
               </StackPanel>
-            </Grid>
-            <Border Grid.Row="1" Background="#ABC8E5" CornerRadius="14" Padding="12">
-              <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel>
-                <TextBlock Text="Service description" FontSize="19"/>
-                <TextBlock x:Name="DescriptionText" TextWrapping="Wrap" FontSize="15" Margin="0,8,0,0"/>
-              </StackPanel></ScrollViewer>
+            </DockPanel>
+            <Border Grid.Row="1" Background="#ADC9EA" CornerRadius="16" Padding="11,3,11,11">
+              <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Text="Service description" FontSize="18" Margin="0,0,0,7"/>
+                <ScrollViewer x:Name="DescriptionScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                  <TextBlock x:Name="DescriptionText" FontSize="17" TextWrapping="Wrap"/>
+                </ScrollViewer>
+              </DockPanel>
             </Border>
           </Grid>
         </Border>
-        <Border Grid.Column="2" Background="White" CornerRadius="15" Padding="9" VerticalAlignment="Top" MinHeight="0">
-          <StackPanel>
-            <TextBlock Text="PRICING MATRIX" FontSize="20" FontWeight="ExtraBold"/>
-            <TextBlock Text="Price varies by animal type and weight" FontSize="12" TextWrapping="Wrap"/>
-            <Grid x:Name="LegacyPrices" Margin="0,12,0,0">
-              <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="48"/>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="*"/>
-              </Grid.ColumnDefinitions>
-              <Grid.RowDefinitions>
-                <RowDefinition Height="44"/>
-                <RowDefinition Height="58"/>
-                <RowDefinition Height="58"/>
-                <RowDefinition Height="58"/>
-              </Grid.RowDefinitions>
-              <Border Grid.Column="0" Background="#ABC8E5" Margin="2" Padding="3">
-                <TextBlock Text="Animal type" TextAlignment="Center" TextWrapping="Wrap" FontSize="11" VerticalAlignment="Center"/>
-              </Border>
-              <Border Grid.Column="1" Background="#ABC8E5" Margin="2" Padding="3">
-                <TextBlock Text="Under 10kg" TextAlignment="Center" TextWrapping="Wrap" FontSize="11" VerticalAlignment="Center"/>
-              </Border>
-              <Border Grid.Column="2" Background="#ABC8E5" Margin="2" Padding="3">
-                <TextBlock Text="Over 10kg" TextAlignment="Center" TextWrapping="Wrap" FontSize="11" VerticalAlignment="Center"/>
-              </Border>
-              <Border Grid.Row="1" Background="#ABC8E5" Margin="2">
-                <Image Source="/Animal-Spa;component/Asset/animal/DOG.png" Margin="4"/>
-              </Border>
-              <Button Grid.Row="1" Grid.Column="1" x:Name="DogUnderButton" Tag="Dog|Under 10kg" Click="PriceCell_Click" Background="#ABC8E5" BorderThickness="2" Margin="2" Padding="0">
-                <TextBlock x:Name="DogUnderPrice" Text="120.000đ" FontSize="13"/>
-              </Button>
-              <Button Grid.Row="1" Grid.Column="2" x:Name="DogOverButton" Tag="Dog|Over 10kg" Click="PriceCell_Click" Background="#ABC8E5" BorderThickness="2" Margin="2" Padding="0">
-                <TextBlock x:Name="DogOverPrice" Text="180.000đ" FontSize="13"/>
-              </Button>
-              <Border Grid.Row="2" Background="#ABC8E5" Margin="2">
-                <Image Source="/Animal-Spa;component/Asset/animal/CAT.png" Margin="4"/>
-              </Border>
-              <Button Grid.Row="2" Grid.Column="1" x:Name="CatUnderButton" Tag="Cat|Under 10kg" Click="PriceCell_Click" Background="#ABC8E5" BorderThickness="2" Margin="2" Padding="0">
-                <TextBlock x:Name="CatUnderPrice" Text="100.000đ" FontSize="13"/>
-              </Button>
-              <Button Grid.Row="2" Grid.Column="2" x:Name="CatOverButton" Tag="Cat|Over 10kg" Click="PriceCell_Click" Background="#ABC8E5" BorderThickness="2" Margin="2" Padding="0">
-                <TextBlock x:Name="CatOverPrice" Text="150.000đ" FontSize="13"/>
-              </Button>
-              <Border Grid.Row="3" Background="#ABC8E5" Margin="2">
-                <Image Source="/Animal-Spa;component/Asset/animal/HAMSTER.png" Margin="4"/>
-              </Border>
-              <Button Grid.Row="3" Grid.Column="1" x:Name="HamsterUnderButton" Tag="Hamster|Under 10kg" Click="PriceCell_Click" Background="#ABC8E5" BorderThickness="2" Margin="2" Padding="0">
-                <TextBlock x:Name="HamsterUnderPrice" Text="70.000đ" FontSize="13"/>
-              </Button>
-              <Button Grid.Row="3" Grid.Column="2" x:Name="HamsterOverButton" Tag="Hamster|Over 10kg" Click="PriceCell_Click" Background="#ABC8E5" BorderThickness="2" Margin="2" Padding="0">
-                <TextBlock x:Name="HamsterOverPrice" Text="120.000đ" FontSize="13"/>
-              </Button>
-            </Grid>
-            <ScrollViewer MaxHeight="545" VerticalScrollBarVisibility="Auto"><StackPanel x:Name="RemotePrices" Visibility="Collapsed"/></ScrollViewer>
-          </StackPanel>
-        </Border>
+        <Button Grid.Row="2" Content="Back" Click="Cancel_Click" Style="{StaticResource Action}" Background="#D9D9D9" Foreground="#141414" HorizontalAlignment="Right" VerticalAlignment="Bottom" Width="80" Height="26" Padding="0" FontSize="12"/>
       </Grid>
-      <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="12,6">
-        <Button Content="Back" Click="Cancel_Click" Style="{StaticResource Action}" Background="#D9D9D9" Foreground="#142735" Margin="0,0,8,0"/>
-        <Button Content="Choose" Click="Choose_Click" Style="{StaticResource Action}" x:Name="ChooseButton"/>
-      </StackPanel>
-    </Grid>
+    </Border>
   </Viewbox>
 </UserControl>

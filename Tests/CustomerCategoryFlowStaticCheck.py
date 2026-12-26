@@ -13,7 +13,12 @@ assert 'Service.LoadCategory(category);' in s and 'ServiceDetail.LoadService(nam
 assert 'Category.BackRequested += () => Navigate("home");' in s
 assert 'Service.BackRequested += () => BackToCategories_Click' in s
 assert 'ServiceDetail.CloseRequested += HideServiceDetail;' in s
-assert 'ServiceDetail.SetCustomerBrowseMode();' in s and 'ChooseButton.Visibility = Visibility.Collapsed;' in d
+detail = ET.parse(r/'Components/SERVICE_DETAIL.xaml')
+buttons = detail.findall('.//{*}Button')
+assert [b.get('Content') for b in buttons] == ['Back']
+assert buttons[0].get('Click') == 'Cancel_Click' and 'CloseRequested?.Invoke()' in d
+names = {e.get('{http://schemas.microsoft.com/winfx/2006/xaml}Name') for e in detail.iter()}
+assert {'ServiceNameText', 'SummaryPrice', 'SummaryDuration', 'DescriptionText'} <= names
 assert 'AddCategoryButton.Visibility = Visibility.Collapsed;' in c and 'AddServiceButton.Visibility = Visibility.Collapsed;' in l
 assert 'Category.OpenOnCardClick = true;' in (r/'Views/Receptionist/ReceptionistDashboard.xaml.cs').read_text()
 assert 'Service.OpenOnCardClick = true;' in (r/'Views/Receptionist/ReceptionistDashboard.xaml.cs').read_text()

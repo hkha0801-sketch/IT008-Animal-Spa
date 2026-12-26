@@ -18,5 +18,5 @@ for b,asset in zip(buttons,['EDITIPROFILE','CATEGORY','CLEAR']):
 for name in ['FormCustomer','AddPet','Category','Service','ServiceDetail']:
     assert a[name] in list(a['Workspace'].iter())
 assert 'CustomerDetail.SetCustomerMode()' in s and 'AddPet.LoadPet(customer.Id, selectedPet, true)' in s
-assert 'AddPetRequested +=' not in s and 'ServiceDetail.SetCustomerBrowseMode()' in s
+assert 'AddPetRequested +=' not in s and 'ServiceDetail.LoadService(' in s
 print('PASS: Customer equal columns, fixed profile, three asset buttons, empty workspace and read-only pet routing')

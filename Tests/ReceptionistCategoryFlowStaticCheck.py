@@ -11,9 +11,9 @@ assert 'Service.OpenOnCardClick = true;' in s
 assert 'Category.CategorySelected += ShowServiceCategory;' in s
 assert 'Service.ServiceSelected += ShowServiceDetail;' in s
 assert 'Service.LoadCategory(category);' in s
-assert 'ServiceDetail.SetCustomerBrowseMode();' in s
+assert 'ServiceDetail.ServiceChosen' not in s and 'SelectOption.ServiceChosen' in s
 assert 'ServiceDetail.LoadService(name, description, duration);' in s
-assert 'SelectOption.LoadService(name, description, duration, _selectedPet!' in s
+assert 'SelectOption.LoadService(name,description,duration,pet,ServiceDetail.GetPricing(name)' in s
 assert 'Category.BackRequested += BackFromCategory;' in s
 assert 'ServiceDetail.CloseRequested += HideServiceDetail;' in s
 assert 'Service.BackRequested += () => BackToCategories_Click' in s

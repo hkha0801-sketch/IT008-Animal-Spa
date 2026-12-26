@@ -1,7 +1,15 @@
 using System.Net.Http;
 namespace Animal_Spa.Services;
-public sealed record ApiServiceSession(long Id,long BookingDetailId,long RoomId,string RoomName,string Status,DateTimeOffset? ExpectedStartAt,DateTimeOffset? ExpectedFinishAt,DateTimeOffset? StartedAt,DateTimeOffset? FinishedAt,DateTimeOffset CreatedAt,DateTimeOffset UpdatedAt,long[] AssignedStaffIds);
-public sealed record ApiSessionGroup(long BookingId,string BookingStatus,DateTimeOffset? SessionsCreatedAt,int Waiting,int InProgress,int Completed,int Cancelled,bool CanCompleteBooking,bool CanCancelBooking,bool CanCreateInvoice,ApiServiceSession[] Sessions);
+public sealed record ApiServiceSession(long Id,long BookingDetailId,long RoomId,string RoomName,string Status,DateTimeOffset? ExpectedStartAt,DateTimeOffset? ExpectedFinishAt,DateTimeOffset? StartedAt,DateTimeOffset? FinishedAt,DateTimeOffset CreatedAt,DateTimeOffset UpdatedAt,long[] AssignedStaffIds)
+{
+    internal bool CanCancelSession => Status == "WAITING" && StartedAt == null && FinishedAt == null;
+}
+public sealed record ApiSessionGroup(long BookingId,string BookingStatus,DateTimeOffset? SessionsCreatedAt,int Waiting,int InProgress,int Completed,int Cancelled,bool CanCompleteBooking,bool CanCancelBooking,bool CanCreateInvoice,ApiServiceSession[] Sessions)
+{
+    internal bool CanCancelBookingNow => CanCancelBooking && BookingStatus == "CONFIRMED"
+        && InProgress == 0 && Waiting == 0 && Completed == 0 && Cancelled > 0
+        && Cancelled == Sessions.Length && Sessions.All(s => s.Status == "CANCELLED");
+}
 public sealed record ApiSessionPage(ApiSessionGroup[] Items,long? NextAfterBookingId);
 public sealed record ApiSessionPlan(long BookingDetailId,long RoomId,DateTime ExpectedStartAt,DateTime ExpectedFinishAt);
 public sealed record ApiCreatedSessionGroup(long BookingId,DateTimeOffset SessionsCreatedAt,ApiServiceSession[] Sessions);

@@ -12,3 +12,14 @@ assert 'No bookings yet.' in (r/'Components/BOOKING_LIST.cs').read_text()
 assert 'existing.PriceText' in (r/'Components/SELECT_SERVICE_OPTION.cs').read_text()
 for p in r.rglob('*.xaml'): ET.parse(p)
 print('PASS: empty store, edit form, option replacement, inline confirmation and assignment wiring (static only)')
+
+buttons={b.get('Tag'): b for b in ET.parse(r/'Components/BOOKING_LIST.xaml').findall('.//{*}Button') if b.get('Tag')}
+assert set(buttons)=={'assign','invoice','detail','cancel'}
+for action, rule in [('assign','CanAssign'),('invoice','CanBill'),('cancel','CanCancel')]:
+    assert buttons[action].get('IsEnabled')=='{Binding '+rule+'}'
+assert buttons['detail'].get('IsEnabled') is None
+assert all(b.get('Click')=='Action_Click' for b in buttons.values())
+remote=(r/'Views/Receptionist/ReceptionistDashboard.BookingApi.cs').read_text()
+assert 'BookingList.ActionRequested += RemoteBookingAction' in remote
+assert 'b.SessionsCreatedAt.HasValue' in remote and 'BookingList.LoadRemote(rows, handedOver)' in remote
+assert 'BookingList.ActionRequested += HandleBookingAction' in s

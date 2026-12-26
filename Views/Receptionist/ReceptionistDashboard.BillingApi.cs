@@ -19,11 +19,18 @@ public partial class ReceptionistDashboard
         InvoiceList.ViewRequested += id => RunBilling(async () => { var invoice = await _api!.GetInvoiceAsync(id); _invoiceBack=()=>LoadInvoices(_invoiceFilter); await ShowCheckedInvoice(invoice); });
         InvoiceDetail.BackRequested += () => RunBilling(_invoiceBack ?? (()=>LoadInvoices(_invoiceFilter)));
         InvoiceDetail.PaymentRequested += () => RunBilling(OpenPaymentDialog);
+        InvoiceList.QrRequested += summary => RunBilling(() => OpenInvoiceQr(summary));
+        InvoiceList.DiscountRequested += id => RunBilling(async () =>
+        {
+            if (!IsBillingManager) return;
+            _invoiceBack = () => LoadInvoices(_invoiceFilter);
+            await OpenDiscountForInvoice(id);
+        });
         InvoiceDetail.DiscountRequested += () => RunBilling(OpenDiscountDialog);
     }
     private async void RunBilling(Func<Task> action) => await RemoteBookingRun(action);
     private void OpenRemoteBilling() { InvoiceList.ResetFilters(); RunBilling(()=>LoadInvoices(new BillingFilter(null,null,null))); }
-    private void ClearBillingDialog() { BillingDialogHost.Content=null; BillingDialogHost.Visibility=Visibility.Collapsed; InvoiceDetail.IsEnabled=true; }
+    private void ClearBillingDialog() { BillingDialogHost.Content=null; BillingDialogHost.Visibility=Visibility.Collapsed; InvoiceDetail.IsEnabled=true; InvoiceList.IsEnabled=true; }
     private async Task LoadInvoices(BillingFilter filter,bool append=false)
     {
         ClearBillingDialog(); _activeInvoice=null; _invoiceBack=null;
@@ -33,16 +40,44 @@ public partial class ReceptionistDashboard
         try {
             var page=await _api!.GetInvoicesAsync(filter,append?_invoiceCursor:null);
             if(!string.IsNullOrEmpty(page.NextCursor)&&!_invoiceCursors.Add(page.NextCursor))throw new InvalidOperationException("Repeated invoice cursor.");
-            _invoiceCursor=page.NextCursor; InvoiceList.SetPage(page,append);
+            _invoiceCursor=page.NextCursor; InvoiceList.SetPage(page,append,IsBillingManager,id => _api!.FindPaymentAttempt(id) != null);
         } catch(Exception ex){InvoiceList.ShowError(ex.Message,append && _invoiceCursor!=null);}
     }
-    private async Task ShowCheckedInvoice(ApiInvoice invoice)
+    private async Task ValidateBookingState(ApiInvoice invoice)
     {
         var booking=await _api!.GetBookingAsync(invoice.BookingId);
         if(booking.Id!=invoice.BookingId || booking.Status!=(invoice.Status=="PAID"?"PAID":"COMPLETED"))
             throw new InvalidOperationException("Invoice and booking states do not match. Reconcile with server.");
+    }
+
+    private async Task ShowCheckedInvoice(ApiInvoice invoice)
+    {
+        await ValidateBookingState(invoice);
         ShowInvoice(invoice);
     }
+
+    private async Task OpenInvoiceQr(ApiInvoiceSummary summary)
+    {
+        var invoice = await _api!.GetInvoiceAsync(summary.Id);
+        if (invoice.BookingId != summary.BookingId || invoice.Status != "UNPAID" ||
+            invoice.TotalAmount != summary.TotalAmount || invoice.TotalAmount <= 0 ||
+            _api.FindPaymentAttempt(invoice.Id) != null ||
+            !PaymentQr.TryRead(invoice.PaymentQrBase64, out var png))
+        {
+            await LoadInvoices(_invoiceFilter);
+            InvoiceList.ShowError("Payment QR unavailable or invoice changed. Check invoice details.", _invoiceCursor != null);
+            return;
+        }
+        await ValidateBookingState(invoice);
+        var dialog = new INVOICE_QR_DIALOG();
+        dialog.LoadInvoice(invoice, png);
+        dialog.BackRequested += ClearBillingDialog;
+        InvoiceList.IsEnabled = false;
+        BillingDialogHost.Content = dialog;
+        BillingDialogHost.Height = 460;
+        BillingDialogHost.Visibility = Visibility.Visible;
+    }
+
     private void ShowInvoice(ApiInvoice invoice)
     {
         ClearBillingDialog(); _activeInvoice=invoice;
@@ -62,7 +97,8 @@ public partial class ReceptionistDashboard
             invoice=await _api.GetInvoiceAsync(page.Items[0].Id);
             if(invoice.BookingId!=bookingId || invoice.Status!="PAID")throw new InvalidOperationException("Booking and invoice states do not match.");
         }
-        _invoiceBack=()=>LoadRemoteBookingDetail(bookingId); await ShowCheckedInvoice(invoice);
+        _invoiceBack = BookingList.IsVisible ? LoadRemoteBookingList : () => LoadRemoteBookingDetail(bookingId);
+        await ShowCheckedInvoice(invoice);
     }
     private async Task OpenPaymentDialog()
     {
@@ -112,8 +148,12 @@ public partial class ReceptionistDashboard
     }
     private async Task OpenDiscountDialog()
     {
-        if(!IsBillingManager || _activeInvoice is not { } selected)return;
-        var invoice=await _api!.GetInvoiceAsync(selected.Id); await ShowCheckedInvoice(invoice);
+        if (_activeInvoice is { } selected) await OpenDiscountForInvoice(selected.Id);
+    }
+    private async Task OpenDiscountForInvoice(long id)
+    {
+        if (!IsBillingManager) return;
+        var invoice=await _api!.GetInvoiceAsync(id); await ShowCheckedInvoice(invoice);
         if(invoice.Status!="UNPAID"||_api.FindPaymentAttempt(invoice.Id)!=null)return;
         var dialog=new APPLY_DISCOUNT_DIALOG(); dialog.LoadInvoice(invoice); dialog.CancelRequested+=ClearBillingDialog;
         dialog.ConfirmRequested+=amount=>RunBilling(async()=>{ if(_api.FindPaymentAttempt(invoice.Id)!=null)throw new InvalidOperationException("Resolve payment before changing discount."); var updated=await _api.ApplyDiscountAsync(invoice.Id,amount); await ShowCheckedInvoice(updated); });

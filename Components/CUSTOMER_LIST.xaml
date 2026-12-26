@@ -173,7 +173,20 @@
                                 </ItemsPanelTemplate>
                             </ItemsControl.ItemsPanel>
 
-                            <ItemsControl.ItemTemplate><DataTemplate><local:CARD_CUSTOMER Width="275" Height="470"><local:CARD_CUSTOMER.LayoutTransform><ScaleTransform ScaleX="1" ScaleY="1"/></local:CARD_CUSTOMER.LayoutTransform></local:CARD_CUSTOMER></DataTemplate></ItemsControl.ItemTemplate>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Width="275" Height="470">
+                                        <local:CARD_CUSTOMER/>
+                                        <Border x:Name="SelectedOutline" BorderBrush="#216BAD" BorderThickness="4"
+                                                CornerRadius="24" Visibility="Collapsed" IsHitTestVisible="False"/>
+                                    </Grid>
+                                    <DataTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                            <Setter TargetName="SelectedOutline" Property="Visibility" Value="Visible"/>
+                                        </DataTrigger>
+                                    </DataTemplate.Triggers>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
                         </ItemsControl>
                     </Grid>
                 </ScrollViewer>

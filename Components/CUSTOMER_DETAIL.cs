@@ -144,6 +144,7 @@ namespace Animal_Spa.Components
                 Id = id,
                 Name = name,
                 Type = type,
+                Weight = type == "Cat" ? "4" : "12",
                 Breed = breed,
                 DateOfBirth = dateOfBirth,
                 AnimalIcon = $"/Animal-Spa;component/Asset/animal/{iconFile}"

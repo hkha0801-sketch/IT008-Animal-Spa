@@ -43,7 +43,7 @@
     </Style>
   </UserControl.Resources>
   <Viewbox Stretch="Uniform">
-    <Grid Width="704" Height="800" Background="#F0F6FB">
+    <Grid x:Name="ListLayout" Width="704" Height="800" Background="#F0F6FB">
       <Grid.RowDefinitions>
         <RowDefinition Height="75"/>
         <RowDefinition Height="52"/>

@@ -10,7 +10,7 @@ assert 'Use Create / View Invoice on Booking Detail to retry safely' in s
 assert 'group.CanCreateInvoice' in read('Components/SESSION_GROUP_DETAIL.cs')
 assert 'booking.Status=="COMPLETED"' in f and 'CreateInvoiceAsync(bookingId)' in f
 assert 'new BillingFilter(bookingId,"PAID",null)' in f
-assert 'ShowCheckedInvoice' in f and '_invoiceBack=()=>LoadRemoteBookingDetail(bookingId)' in f
+assert 'ShowCheckedInvoice' in f and '_invoiceBack = BookingList.IsVisible ? LoadRemoteBookingList : () => LoadRemoteBookingDetail(bookingId)' in f
 assert '"receptionist" or "manager"' in read('MainWindow.xaml.cs')
 assert 'manager && !paid && !pendingPayment' in read('Components/INVOICE_DETAIL.cs')
 assert 'BookingWorkflowStore' not in f

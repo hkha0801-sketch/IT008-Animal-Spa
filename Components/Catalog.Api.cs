@@ -49,20 +49,18 @@ public partial class SERVICE_LIST
 }
 public partial class SERVICE_DETAIL
 {
-    public void LoadApiService(ApiService service, ApiServiceOption[] options) {
-        ServiceNameText.Text=service.ServiceName; DescriptionText.Text=service.Description??""; DurationText.Text=CatalogVisuals.Duration(options);
-        ResetSelection(); LegacyPrices.Visibility=Visibility.Collapsed; RemotePrices.Visibility=Visibility.Visible; RemotePrices.Children.Clear(); ChooseButton.Visibility=Visibility.Collapsed;
-        foreach(var o in options) { var b=CatalogVisuals.Option(o); b.Click+=(_,_)=>{ AnimalTypeText.Text=o.Species; WeightText.Text=CatalogVisuals.Range(o); PriceText.Text=CatalogVisuals.Price(o); SelectedAnimalIcon.Source=CatalogVisuals.Icon(o.Species,48).Source; }; RemotePrices.Children.Add(b); }
-        if(options.Length==0) RemotePrices.Children.Add(CatalogVisuals.Label("No active service options"));
-    }
+    public void LoadApiService(ApiService service, ApiServiceOption[] options) =>
+        ShowSummary(service.ServiceName, service.Description ?? "",
+            CatalogVisuals.Duration(options), options.Select(option => option.UnitPrice));
 }
+
 public partial class SELECT_SERVICE_OPTION
 {
     public void LoadApiService(ApiService service, ApiServiceOption[] options, PetDetailItem selectedPet, long existingOptionId=0) {
         chosen=null; selected=null; pet=selectedPet; AddButton.IsEnabled=false; ServiceName.Text=service.ServiceName; PetName.Text=pet.Name+" / "+pet.Type; WeightLabel.Text="—"; Summary.Text="Selected: —"; PriceLabel.Text=""; PetIcon.Source=CatalogVisuals.Icon(pet.Type,84).Source; LegacyPriceHeader.Visibility=Visibility.Collapsed; PriceRows.Children.Clear();
         bool valid=decimal.TryParse(pet.Weight,NumberStyles.Number,CultureInfo.InvariantCulture,out var weight) && weight>0;
         foreach(var o in options.Where(o=>string.Equals(o.Species,pet.Type,StringComparison.OrdinalIgnoreCase))) {
-            var b=CatalogVisuals.Option(o); b.IsEnabled=(o.MinWeight==null && o.MaxWeight==null) || (valid && (o.MinWeight==null || weight>=o.MinWeight.Value) && (o.MaxWeight==null || weight<=o.MaxWeight.Value));
+            var b=CatalogVisuals.Option(o); b.Content=$"{service.ServiceName} | {CatalogVisuals.Range(o)}\n{CatalogVisuals.Price(o)} · {o.DurationMinutes} min"; b.IsEnabled=(o.MinWeight==null && o.MaxWeight==null) || (valid && (o.MinWeight==null || weight>=o.MinWeight.Value) && (o.MaxWeight==null || weight<=o.MaxWeight.Value));
             b.Click+=(_,_)=>{ if(selected!=null) selected.BorderBrush=Brushes.Transparent; selected=b; b.BorderBrush=Brushes.DodgerBlue; b.BorderThickness=new Thickness(3); WeightLabel.Text=CatalogVisuals.Range(o); Summary.Text="Selected: "+o.Species+" / "+WeightLabel.Text; PriceLabel.Text=CatalogVisuals.Price(o); chosen=new BookingServiceItem { ServiceId=service.Id, ServiceOptionId=o.Id, ServiceName=service.ServiceName, Description=service.Description??"", Duration=$"{o.DurationMinutes} min", AnimalType=o.Species, Weight=WeightLabel.Text, PriceText=PriceLabel.Text, PriceValue=o.UnitPrice }; AddButton.IsEnabled=true; }; PriceRows.Children.Add(b); if(b.IsEnabled && o.Id==existingOptionId)b.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         }
         if(PriceRows.Children.Count==0) PriceRows.Children.Add(CatalogVisuals.Label("No options for this pet"));

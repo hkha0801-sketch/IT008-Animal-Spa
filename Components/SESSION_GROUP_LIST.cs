@@ -11,6 +11,41 @@ namespace Animal_Spa.Components
  public partial class SESSION_GROUP_LIST : UserControl
  {
   public event Action<long>? ViewRequested;
+  public event Action<long, ApiAssignment>? ReminderRequested;
+
+  private DockPanel GroupFooter(long bookingId, ApiSessionGroup? group = null)
+  {
+   var foot = new DockPanel();
+   var view = new Button { Content = "View Group", Height = 32, Padding = new Thickness(14, 0, 14, 0) };
+   view.Click += (_, _) => ViewRequested?.Invoke(bookingId);
+   DockPanel.SetDock(view, Dock.Right);
+   foot.Children.Add(view);
+
+   var recipients = new List<ApiAssignment>();
+   if (group != null && _api != null)
+   {
+    foreach (var session in group.Sessions.Where(s => s.Status == "WAITING"))
+     foreach (var staff in session.AssignedStaffIds.Distinct())
+      if (_api.KnownAssignment(session.Id, staff) is { } row) recipients.Add(row);
+   }
+   string reason = group == null ? "Sign in to send reminders." :
+       group.Waiting == 0 ? "No waiting sessions." : "No active assignment ID available for a waiting session.";
+   var bell = SessionPresentation.ReminderButton(foot, "Send Reminder", recipients.Count > 0, reason: reason);
+   DockPanel.SetDock(bell, Dock.Right);
+   bell.Click += (_, _) =>
+   {
+    if (recipients.Count == 1) { ReminderRequested?.Invoke(bookingId, recipients[0]); return; }
+    var menu = new ContextMenu { PlacementTarget = bell, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom };
+    foreach (var row in recipients)
+    {
+     var item = new MenuItem { Header = $"{row.StaffName} · Session #S{row.ServiceSessionId:0000}" };
+     item.Click += (_, _) => ReminderRequested?.Invoke(bookingId, row);
+     menu.Items.Add(item);
+    }
+    menu.IsOpen = true;
+   };
+   return foot;
+  }
   private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(15) };
   private string _filter = "all";
   private int _limit = 4;
@@ -40,9 +75,9 @@ namespace Animal_Spa.Components
     foreach(var button in new[]{AllFilter,ActiveFilter,ReadyFilter,CancelledFilter}){bool selected=(string)button.Tag==_filter;button.Background=Paint(selected?"#449BE0":"#EEF5FA");button.Foreground=selected?Brushes.White:Paint("#142735");}
     TotalGroups.Text=items.Count.ToString();ActiveGroups.Text=items.Count(x=>x.Group.Waiting+x.Group.InProgress>0).ToString();ReadyGroups.Text=items.Count(x=>x.Group.CanCompleteBooking).ToString();
     string q=Search.Text.Trim();var filtered=items.Where(x=>(_filter=="all"||(_filter=="active"?x.Group.Waiting+x.Group.InProgress>0:_filter=="cancelled"?x.Group.Sessions.Length>0&&x.Group.Cancelled==x.Group.Sessions.Length:x.Group.CanCompleteBooking))&&(x.Booking.BookingCode+" "+x.Booking.CustomerName+" "+x.Booking.PetName).Contains(q,StringComparison.OrdinalIgnoreCase)).ToList();
-    Rows.Children.Clear();foreach(var item in filtered.Take(_limit)){var g=item.Group;var b=item.Booking;var panel=new StackPanel();var head=new DockPanel();var state=Text(g.CanCancelBooking?"ALL CANCELLED":g.CanCompleteBooking?"READY TO CLOSE":g.Waiting+g.InProgress>0?"ACTIVE":g.BookingStatus,12,true);DockPanel.SetDock(state,Dock.Right);head.Children.Add(state);var img=new Image{Width=42,Height=44,Margin=new Thickness(0,0,10,0),Source=new BitmapImage(new Uri("/Animal-Spa;component/Asset/animal/CAT.png",UriKind.Relative))};DockPanel.SetDock(img,Dock.Left);head.Children.Add(img);var info=new StackPanel();info.Children.Add(Text("#"+b.BookingCode+" — "+b.CustomerName,16,true));info.Children.Add(Text("Pet: "+b.PetName));head.Children.Add(info);panel.Children.Add(head);
+    Rows.Children.Clear();foreach(var item in filtered.Take(_limit)){var g=item.Group;var b=item.Booking;var panel=new StackPanel();var head=new DockPanel();var state=Text(g.CanCancelBookingNow?"ALL CANCELLED":g.CanCompleteBooking?"READY TO CLOSE":g.Waiting+g.InProgress>0?"ACTIVE":g.BookingStatus,12,true);DockPanel.SetDock(state,Dock.Right);head.Children.Add(state);var img=new Image{Width=42,Height=44,Margin=new Thickness(0,0,10,0),Source=new BitmapImage(new Uri("/Animal-Spa;component/Asset/animal/CAT.png",UriKind.Relative))};DockPanel.SetDock(img,Dock.Left);head.Children.Add(img);var info=new StackPanel();info.Children.Add(Text("#"+b.BookingCode+" — "+b.CustomerName,16,true));info.Children.Add(Text("Pet: "+b.PetName));head.Children.Add(info);panel.Children.Add(head);
      var progress=new Grid{Height=8,Margin=new Thickness(0,8,0,5)};foreach(var part in new[]{(g.Completed,"#28765B"),(g.InProgress,"#397FB8"),(g.Waiting,"#946C19"),(g.Cancelled,"#AA514B")}){if(part.Item1<=0)continue;int col=progress.ColumnDefinitions.Count;progress.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(part.Item1,GridUnitType.Star)});var bar=new Border{Background=Paint(part.Item2),CornerRadius=new CornerRadius(2)};Grid.SetColumn(bar,col);progress.Children.Add(bar);}panel.Children.Add(progress);
-     var foot=new DockPanel();var view=new Button{Content="View Group"};view.Click+=(_,_)=>ViewRequested?.Invoke(b.Id);DockPanel.SetDock(view,Dock.Right);foot.Children.Add(view);foot.Children.Add(Text($"COMPLETED: {g.Completed}  •  WORKING: {g.InProgress}  •  WAITING: {g.Waiting}  •  CANCELLED: {g.Cancelled}",11));panel.Children.Add(foot);Rows.Children.Add(new Border{Background=Brushes.White,CornerRadius=new CornerRadius(9),Padding=new Thickness(12),Margin=new Thickness(0,0,0,10),Child=panel});}
+     var foot=GroupFooter(b.Id,g);foot.Children.Add(Text($"COMPLETED: {g.Completed}  •  WORKING: {g.InProgress}  •  WAITING: {g.Waiting}  •  CANCELLED: {g.Cancelled}",11));panel.Children.Add(foot);Rows.Children.Add(new Border{Background=Brushes.White,CornerRadius=new CornerRadius(9),Padding=new Thickness(12),Margin=new Thickness(0,0,0,10),Child=panel});}
     if(filtered.Count==0)Rows.Children.Add(Text("No current session groups found.",15));Count.Text=$"Auto refresh: 15 seconds • Showing {Math.Min(_limit,filtered.Count)} of {filtered.Count} groups";More.IsEnabled=filtered.Count>_limit;
    }catch(Exception ex){Rows.Children.Clear();TotalGroups.Text=ActiveGroups.Text=ReadyGroups.Text="—";Count.Text="Unable to load session groups: "+ex.Message;More.IsEnabled=false;}finally{_loading=false;}
   }
@@ -66,7 +101,7 @@ namespace Animal_Spa.Components
      var progress=new Grid{Height=8,Margin=new Thickness(0,8,0,5)};
      int unknown=g.Total-g.Done-g.Working-g.Waiting-g.Cancelled;
      foreach(var part in new[]{(g.Done,"#28765B"),(g.Working,"#397FB8"),(g.Waiting,"#946C19"),(g.Cancelled,"#AA514B"),(unknown,"#9AA9B5")}) { if(part.Item1<=0)continue;int col=progress.ColumnDefinitions.Count;progress.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(part.Item1,GridUnitType.Star)});var bar=new Border{Background=Paint(part.Item2),CornerRadius=new CornerRadius(2)};Grid.SetColumn(bar,col);progress.Children.Add(bar); }
-     panel.Children.Add(progress);var foot=new DockPanel();var view=new Button{Content="View Group"};view.Click+=(_,_)=>ViewRequested?.Invoke(b.Id);DockPanel.SetDock(view,Dock.Right);foot.Children.Add(view);var stats=Text($"COMPLETED: {g.Done}  •  WORKING: {g.Working}  •  WAITING: {g.Waiting}  •  CANCELLED: {g.Cancelled}"+(unknown>0?$"  •  UNKNOWN: {unknown}":""),11,false,Paint("#526D80"));stats.VerticalAlignment=VerticalAlignment.Center;foot.Children.Add(stats);panel.Children.Add(foot);
+     panel.Children.Add(progress);var foot=GroupFooter(b.Id);var stats=Text($"COMPLETED: {g.Done}  •  WORKING: {g.Working}  •  WAITING: {g.Waiting}  •  CANCELLED: {g.Cancelled}"+(unknown>0?$"  •  UNKNOWN: {unknown}":""),11,false,Paint("#526D80"));stats.VerticalAlignment=VerticalAlignment.Center;foot.Children.Add(stats);panel.Children.Add(foot);
      Rows.Children.Add(new Border{Background=Brushes.White,CornerRadius=new CornerRadius(9),Padding=new Thickness(12),Margin=new Thickness(0,0,0,10),Child=panel});
     }
     if(filtered.Count==0)Rows.Children.Add(Text("No session groups found.",15));

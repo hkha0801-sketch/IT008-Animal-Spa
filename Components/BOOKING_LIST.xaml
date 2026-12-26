@@ -1,1 +1,166 @@
-<UserControl x:Class="Animal_Spa.Components.BOOKING_LIST" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" FontFamily="{StaticResource Baloo2}" Foreground="#142735"><UserControl.Resources><Style TargetType="Button"><Setter Property="Background" Value="#449BE0"/><Setter Property="Foreground" Value="White"/><Setter Property="Padding" Value="14,7"/><Setter Property="Margin" Value="4"/><Setter Property="BorderThickness" Value="0"/><Setter Property="FontWeight" Value="Bold"/><Setter Property="FontSize" Value="13"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button"><Border Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border><ControlTemplate.Triggers><Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.55"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style><Style TargetType="TextBox"><Setter Property="Padding" Value="5"/><Setter Property="Background" Value="#EEF5FA"/><Setter Property="BorderThickness" Value="0"/><Setter Property="FontSize" Value="14"/><Setter Property="Margin" Value="3"/></Style><Style TargetType="TextBlock"><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="FontSize" Value="13"/></Style></UserControl.Resources><Viewbox Stretch="Uniform"><Border Background="#EEF5FA" CornerRadius="12" Width="704" Height="800"><Grid><Grid.RowDefinitions><RowDefinition Height="70"/><RowDefinition Height="*"/></Grid.RowDefinitions><Border Background="#ABC8E5" CornerRadius="12,12,0,0" Padding="16,8"><DockPanel><Image DockPanel.Dock="Right" Source="/Animal-Spa;component/Asset/animal/DOG.png" Width="48"/><StackPanel><TextBlock Text="BOOKING LIST" FontSize="25" FontWeight="Bold"/><TextBlock Text="Search and manage customer bookings" Foreground="#526D80" FontSize="14"/></StackPanel></DockPanel></Border><Grid Grid.Row="1" Margin="14"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions><Border Background="White" CornerRadius="9" Padding="12"><StackPanel><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions><StackPanel><TextBlock Text="Booking ID / Customer / Pet / Phone"/><TextBox Height="30" x:Name="Search" TextChanged="Filter_Changed" ToolTip="Search customer..."/></StackPanel><StackPanel Grid.Column="1" Margin="5,0"><TextBlock Text="Booking Date"/><DatePicker Height="30" x:Name="Date" SelectedDateChanged="Date_Changed"/></StackPanel><StackPanel Grid.Column="2"><TextBlock Text="Status"/><ComboBox Height="30" x:Name="Status" SelectionChanged="Status_Changed"/></StackPanel></Grid><UniformGrid x:Name="Chips" Columns="7" Margin="0,18,0,4"/></StackPanel></Border><ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,10"><StackPanel x:Name="Rows"/></ScrollViewer><DockPanel Grid.Row="2"><Button DockPanel.Dock="Right" Content="Load More" Click="More_Click" x:Name="More" Background="#D9D9D9" Foreground="#142735"/><TextBlock x:Name="Count" VerticalAlignment="Center"/></DockPanel></Grid></Grid></Border></Viewbox></UserControl>
+<UserControl x:Class="Animal_Spa.Components.BOOKING_LIST"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ FontFamily="{StaticResource Baloo2}" FontSize="13" Foreground="#142735" UseLayoutRounding="True">
+ <UserControl.Resources>
+  <Style TargetType="Button">
+   <Setter Property="Background" Value="#EFF5FB"/>
+   <Setter Property="Foreground" Value="#142735"/>
+   <Setter Property="FontWeight" Value="Bold"/>
+   <Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Height" Value="33"/>
+   <Setter Property="Padding" Value="14,0"/>
+   <Setter Property="ToolTipService.ShowOnDisabled" Value="True"/>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="Button">
+      <Border x:Name="Surface" Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}">
+       <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+      </Border>
+      <ControlTemplate.Triggers>
+       <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Surface" Property="Opacity" Value="0.82"/></Trigger>
+       <Trigger Property="IsPressed" Value="True"><Setter TargetName="Surface" Property="Opacity" Value="0.65"/></Trigger>
+       <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.38"/></Trigger>
+      </ControlTemplate.Triggers>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
+  <Style x:Key="Icon" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+   <Setter Property="Height" Value="24"/>
+   <Setter Property="Width" Value="24"/>
+   <Setter Property="Margin" Value="3,0"/>
+   <Setter Property="Padding" Value="0"/>
+   <Setter Property="Foreground" Value="White"/>
+   <Setter Property="FontFamily" Value="Segoe UI"/>
+   <Setter Property="FontSize" Value="16"/>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="Button">
+      <Grid>
+       <Ellipse Fill="{TemplateBinding Background}"/>
+       <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+      </Grid>
+      <ControlTemplate.Triggers>
+       <Trigger Property="IsMouseOver" Value="True"><Setter Property="Opacity" Value="0.8"/></Trigger>
+       <Trigger Property="IsPressed" Value="True"><Setter Property="Opacity" Value="0.6"/></Trigger>
+       <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.32"/></Trigger>
+      </ControlTemplate.Triggers>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
+  <Style x:Key="Field" TargetType="Border">
+   <Setter Property="Background" Value="#EFF5FB"/>
+   <Setter Property="CornerRadius" Value="5"/>
+   <Setter Property="Height" Value="30"/>
+   <Setter Property="Padding" Value="6,0"/>
+  </Style>
+ </UserControl.Resources>
+ <Viewbox Stretch="Uniform">
+  <Border Width="704" Height="800" Background="#EFF5FB" CornerRadius="10">
+   <Grid>
+    <Grid.RowDefinitions>
+     <RowDefinition Height="65"/><RowDefinition Height="164"/>
+     <RowDefinition/><RowDefinition Height="56"/>
+    </Grid.RowDefinitions>
+    <Border Background="#ABC8E5" CornerRadius="10,10,0,0" Padding="16,0">
+     <DockPanel>
+      <Image DockPanel.Dock="Right" Source="/Animal-Spa;component/Asset/animal/DOG.png" Width="42" Stretch="Uniform"/>
+      <StackPanel VerticalAlignment="Center">
+       <TextBlock Text="BOOKING LIST" FontWeight="ExtraBold" FontSize="22"/>
+       <TextBlock Text="Search and manage customer bookings" Foreground="#526D80"/>
+      </StackPanel>
+     </DockPanel>
+    </Border>
+    <Border Grid.Row="1" Background="White" CornerRadius="9" Margin="14,12,14,13" Padding="11,8">
+     <StackPanel>
+      <Grid>
+       <Grid.ColumnDefinitions><ColumnDefinition Width="298"/><ColumnDefinition Width="183"/><ColumnDefinition/></Grid.ColumnDefinitions>
+       <StackPanel>
+        <TextBlock Text="Customer ID / Contact Phone" FontWeight="Bold"/>
+        <Border Style="{StaticResource Field}">
+         <Grid>
+          <TextBox x:Name="Search" Background="Transparent" BorderThickness="0" VerticalContentAlignment="Center"
+                   TextChanged="Filter_Changed" ToolTip="Search by customer, phone, booking code or pet" AutomationProperties.Name="Search bookings"/>
+          <TextBlock Text="Search customer..." Foreground="#526D80" VerticalAlignment="Center" Margin="3,0" IsHitTestVisible="False">
+           <TextBlock.Style>
+            <Style TargetType="TextBlock">
+             <Setter Property="Visibility" Value="Collapsed"/>
+             <Style.Triggers><DataTrigger Binding="{Binding Text, ElementName=Search}" Value=""><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
+            </Style>
+           </TextBlock.Style>
+          </TextBlock>
+         </Grid>
+        </Border>
+       </StackPanel>
+       <StackPanel Grid.Column="1" Margin="10,0,0,0">
+        <TextBlock Text="Booking Date" FontWeight="Bold"/>
+        <Border Style="{StaticResource Field}">
+         <DatePicker x:Name="Date" Language="en-GB" VerticalAlignment="Center" Background="Transparent" BorderThickness="0"
+                     SelectedDateChanged="Date_Changed" AutomationProperties.Name="Booking date"/>
+        </Border>
+       </StackPanel>
+       <StackPanel Grid.Column="2" Margin="10,0,0,0">
+        <TextBlock Text="Status" FontWeight="Bold"/>
+        <Border Style="{StaticResource Field}">
+         <ComboBox x:Name="Status" Background="Transparent" BorderThickness="0" VerticalContentAlignment="Center"
+                   SelectionChanged="Status_Changed" AutomationProperties.Name="Booking status"/>
+        </Border>
+       </StackPanel>
+      </Grid>
+      <StackPanel x:Name="Chips" Orientation="Horizontal" Margin="0,27,0,0"/>
+     </StackPanel>
+    </Border>
+    <Grid Grid.Row="2" Margin="16,0,12,0">
+     <ScrollViewer x:Name="ListScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+      <ItemsControl x:Name="Rows">
+       <ItemsControl.ItemTemplate>
+        <DataTemplate>
+         <Border Background="White" CornerRadius="7" Padding="10,0,5,0" Margin="0,0,2,14" Height="55">
+          <Grid>
+           <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="48"/><ColumnDefinition/><ColumnDefinition Width="120"/>
+            <ColumnDefinition Width="106"/><ColumnDefinition Width="134"/>
+           </Grid.ColumnDefinitions>
+           <Image Source="{Binding AnimalIcon}" Width="38" Height="42" Stretch="Uniform" HorizontalAlignment="Left"/>
+           <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,6,0" ToolTip="{Binding Summary}">
+            <TextBlock Text="{Binding Title}" FontSize="15" FontWeight="Bold" TextTrimming="CharacterEllipsis"/>
+            <TextBlock Text="{Binding Subtitle}" Foreground="#526D80" TextTrimming="CharacterEllipsis"/>
+           </StackPanel>
+           <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+            <Ellipse Width="8" Height="8" Fill="{Binding StatusColor}" Margin="0,0,4,0"/>
+            <TextBlock Text="{Binding StatusLabel}" Foreground="{Binding StatusColor}" FontSize="12" FontWeight="Bold"/>
+           </StackPanel>
+           <Viewbox Grid.Column="3" StretchDirection="DownOnly" HorizontalAlignment="Right" Margin="0,0,12,0">
+            <TextBlock Text="{Binding Total}" FontSize="15" FontWeight="Bold"/>
+           </Viewbox>
+           <StackPanel Grid.Column="4" Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Style="{StaticResource Icon}" Background="#265FF5" Tag="assign" Click="Action_Click"
+                    IsEnabled="{Binding CanAssign}" ToolTip="{Binding RoomHint}" AutomationProperties.Name="Choose Room and Staff">
+             <Path Fill="White" Data="M 7,0 A 3.5,3.5 0 1 1 6.99,0 Z M 0,12 C 0,6 14,6 14,12 Q 7,17 0,12 Z"/>
+            </Button>
+            <Button Style="{StaticResource Icon}" Background="#009769" Tag="invoice" Click="Action_Click" Content="$"
+                    IsEnabled="{Binding CanBill}" ToolTip="{Binding BillingHint}" AutomationProperties.Name="Booking billing"/>
+            <Button Style="{StaticResource Icon}" Background="#485569" Tag="detail" Click="Action_Click" Content="i"
+                    ToolTip="View booking details" AutomationProperties.Name="Booking details"/>
+            <Border Background="#DFE7F1" Width="3" CornerRadius="2" Margin="5,4"/>
+            <Button Style="{StaticResource Icon}" Background="#E32424" Tag="cancel" Click="Action_Click" Content="×" FontSize="19"
+                    IsEnabled="{Binding CanCancel}" ToolTip="{Binding CancelHint}" AutomationProperties.Name="Cancel booking"/>
+           </StackPanel>
+          </Grid>
+         </Border>
+        </DataTemplate>
+       </ItemsControl.ItemTemplate>
+      </ItemsControl>
+     </ScrollViewer>
+     <TextBlock x:Name="Empty" Foreground="#526D80" HorizontalAlignment="Center" Margin="0,22" Visibility="Collapsed"/>
+    </Grid>
+    <DockPanel Grid.Row="3" Margin="16,0,16,6">
+     <Button DockPanel.Dock="Right" x:Name="More" Content="Load More" Click="More_Click" Width="108" Background="#D9D9D9"/>
+     <TextBlock x:Name="Count" VerticalAlignment="Center" Foreground="#526D80"/>
+    </DockPanel>
+   </Grid>
+  </Border>
+ </Viewbox>
+</UserControl>

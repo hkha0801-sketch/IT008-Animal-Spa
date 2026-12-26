@@ -11,8 +11,9 @@ namespace Animal_Spa.Components
     {
         private int _customerId;
         private bool remoteMode; public void UseRemoteMode()=>remoteMode=true;
-        public event Action? CancelRequested;
+        public event Action? CancelRequested; public event Action? SelectionChanged;
         public event Action<PetDetailItem>? ConfirmRequested;
+        public void RestoreSelection(int id) { PetList.SelectedItem = PetList.Items.OfType<PetDetailItem>().FirstOrDefault(p=>p.Id==id); UpdateSelection(); }
         public SELECT_PET() { InitializeComponent(); }
         public void ClearCustomer()
         {
@@ -30,7 +31,7 @@ namespace Animal_Spa.Components
             EmptyText.Visibility = pets.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
             UpdateSelection();
         }
-        private void PetList_SelectionChanged(object sender, SelectionChangedEventArgs e) => UpdateSelection();
+        private void PetList_SelectionChanged(object sender, SelectionChangedEventArgs e) { UpdateSelection(); SelectionChanged?.Invoke(); }
         private void UpdateSelection()
         {
             if (SelectedText == null || ConfirmButton == null) return;

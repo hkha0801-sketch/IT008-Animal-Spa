@@ -1,42 +1,144 @@
+using System.Collections.ObjectModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using Animal_Spa.Models;
+
 namespace Animal_Spa.Components;
+
 public partial class INVOICE_LIST : UserControl
 {
     public event Action<BillingFilter>? SearchRequested;
     public event Action? MoreRequested;
-    public event Action<long>? ViewRequested;
+    public event Action<long>? ViewRequested, DiscountRequested;
+    public event Action<ApiInvoiceSummary>? QrRequested;
     private readonly HashSet<long> _ids = new();
-    public INVOICE_LIST() { InitializeComponent(); }
-    public void ResetFilters() { BookingIdInput.Clear(); DateInput.SelectedDate = null; StatusInput.SelectedIndex = 0; }
-    public void ShowLoading() { ErrorText.Text = ""; Rows.Children.Clear(); _ids.Clear(); Count.Text = "Loading invoices..."; More.IsEnabled = false; }
-    public void ShowError(string message, bool canRetryMore = false) { ErrorText.Text = message; Count.Text = $"Showing {_ids.Count} invoices"; More.IsEnabled = canRetryMore; }
-    public void SetPage(ApiInvoicePage page, bool append)
+    private readonly ObservableCollection<Row> _rows = new();
+    private bool _resetting;
+
+    private sealed record Row(ApiInvoiceSummary Invoice, bool Manager, bool Pending)
+    {
+        public string Code => $"#INV{Invoice.Id:000}";
+        public string Subtitle => $"Booking #{Invoice.BookingId}  ·  {Invoice.CreatedAt?.ToLocalTime():dd/MM/yyyy}";
+        public string Total => BillingRules.Money(Invoice.TotalAmount);
+        public string Status => "● " + Invoice.Status;
+        public Brush Color => Invoice.Status == "PAID" ? Brushes.SeaGreen : Brushes.DarkGoldenrod;
+        public bool CanDiscount => Manager && Invoice.Status == "UNPAID" && !Pending;
+        public bool CanViewQr => Invoice.CanViewPaymentQr(Pending);
+        public string DiscountHint => !Manager ? "Apply Discount requires a manager." :
+            Pending ? "Resolve the pending payment first." : CanDiscount ? "Apply Discount" : "Paid invoice";
+        public string QrHint => Invoice.Status == "PAID" ? "Already paid" :
+            Pending ? "Resolve the pending payment first." : CanViewQr ? "View QR" : "Payment QR unavailable";
+    }
+
+    public INVOICE_LIST()
+    {
+        InitializeComponent();
+        Rows.ItemsSource = _rows;
+        UpdateChips();
+    }
+
+    public void ResetFilters()
+    {
+        _resetting = true;
+        BookingIdInput.Clear();
+        DateInput.SelectedDate = null;
+        StatusInput.SelectedIndex = 0;
+        _resetting = false;
+        UpdateChips();
+    }
+
+    public void ShowLoading()
     {
         ErrorText.Text = "";
-        if (!append) { Rows.Children.Clear(); _ids.Clear(); }
+        _rows.Clear();
+        _ids.Clear();
+        ListScroll.ScrollToTop();
+        Empty.Visibility = Visibility.Collapsed;
+        Count.Text = "Loading invoices...";
+        More.IsEnabled = false;
+    }
+
+    public void ShowError(string message, bool canRetryMore = false)
+    {
+        ErrorText.Text = message;
+        Count.Text = $"Showing {_ids.Count} invoices";
+        More.IsEnabled = canRetryMore;
+    }
+
+    public void SetPage(ApiInvoicePage page, bool append, bool manager, Func<long,bool> pending)
+    {
+        ErrorText.Text = "";
+        if (!append) { _rows.Clear(); _ids.Clear(); }
         foreach (var invoice in page.Items)
         {
-            if (!_ids.Add(invoice.Id)) continue;
-            var row = new DockPanel();
-            var view = new Button { Content = "View Detail", VerticalAlignment = VerticalAlignment.Center }; view.Click += (_, _) => ViewRequested?.Invoke(invoice.Id); DockPanel.SetDock(view, Dock.Right); row.Children.Add(view);
-            var total = new TextBlock { Text = BillingRules.Money(invoice.TotalAmount), FontWeight = FontWeights.Bold, Margin = new Thickness(8), VerticalAlignment = VerticalAlignment.Center }; DockPanel.SetDock(total, Dock.Right); row.Children.Add(total);
-            var status = new TextBlock { Text = "● " + invoice.Status, Foreground = invoice.Status == "PAID" ? Brushes.SeaGreen : Brushes.DarkGoldenrod, Margin = new Thickness(8), VerticalAlignment = VerticalAlignment.Center }; DockPanel.SetDock(status, Dock.Right); row.Children.Add(status);
-            var icon = new Image { Width = 42, Height = 48, Margin = new Thickness(0,0,8,0), Source = new System.Windows.Media.Imaging.BitmapImage(new Uri("/Animal-Spa;component/Asset/animal/DOG.png", UriKind.Relative)) }; DockPanel.SetDock(icon,Dock.Left); row.Children.Add(icon);
-            row.Children.Add(new StackPanel { Children = { new TextBlock { Text = $"#INV{invoice.Id:000}", FontWeight = FontWeights.Bold, FontSize = 16 }, new TextBlock { Text = $"Booking #{invoice.BookingId}  ·  {invoice.CreatedAt?.ToLocalTime():dd/MM/yyyy}", Foreground = Brushes.SlateGray, TextWrapping = TextWrapping.Wrap } } });
-            Rows.Children.Add(new Border { Background = Brushes.White, CornerRadius = new CornerRadius(8), Padding = new Thickness(10), Margin = new Thickness(0,0,0,12), Child = row });
+            if (_ids.Contains(invoice.Id)) continue;
+            var row = new Row(invoice, manager, invoice.Status == "UNPAID" && pending(invoice.Id));
+            _ids.Add(invoice.Id);
+            _rows.Add(row);
         }
-        if (_ids.Count == 0 && Rows.Children.Count == 0) Rows.Children.Add(new TextBlock { Text = "No invoices match your filters.", HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(20), Foreground = Brushes.SlateGray });
-        Count.Text = $"Showing {_ids.Count} invoices"; More.IsEnabled = !string.IsNullOrEmpty(page.NextCursor);
+        Empty.Visibility = _rows.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        Count.Text = $"Showing {_ids.Count} invoices";
+        More.IsEnabled = !string.IsNullOrEmpty(page.NextCursor);
     }
+
+    private void View_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button { DataContext: Row row }) ViewRequested?.Invoke(row.Invoice.Id);
+    }
+
+    private void Discount_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button { DataContext: Row row } && row.CanDiscount) DiscountRequested?.Invoke(row.Invoice.Id);
+    }
+
+    private void Qr_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button { DataContext: Row row } && row.CanViewQr) QrRequested?.Invoke(row.Invoice);
+    }
+
+    private void UpdateChips()
+    {
+        foreach (Button chip in Chips.Children)
+        {
+            bool active = Chips.Children.IndexOf(chip) == StatusInput.SelectedIndex;
+            chip.Background = new SolidColorBrush(active ? Color.FromRgb(68,155,224) : Color.FromRgb(217,217,217));
+            chip.Foreground = active ? Brushes.White : Foreground;
+        }
+    }
+
+    private void Status_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (_resetting || Chips == null) return;
+        UpdateChips();
+        Search_Click(sender,e);
+    }
+
+    private void Chip_Click(object sender, RoutedEventArgs e)
+    {
+        int index = Chips.Children.IndexOf((Button)sender);
+        if (StatusInput.SelectedIndex == index) Search_Click(sender,e);
+        else StatusInput.SelectedIndex = index;
+    }
+
     private void Search_Click(object sender, RoutedEventArgs e)
     {
-        long? id = null; var value = BookingIdInput.Text.Trim();
-        if (value.Length > 0) { if (!long.TryParse(value, out var parsed) || parsed <= 0) { ErrorText.Text = "Enter a valid numeric booking ID."; return; } id = parsed; }
-        ErrorText.Text = ""; var status = (StatusInput.SelectedItem as ComboBoxItem)?.Content?.ToString();
-        SearchRequested?.Invoke(new BillingFilter(id, status == "ALL" ? null : status, DateInput.SelectedDate is DateTime date ? DateOnly.FromDateTime(date) : null));
+        long? id = null;
+        var value = BookingIdInput.Text.Trim().TrimStart('#');
+        if (value.StartsWith("BK-", StringComparison.OrdinalIgnoreCase)) value = value[3..];
+        if (BookingIdInput.Text.Trim().Length > 0)
+        {
+            if (!long.TryParse(value, out var parsed) || parsed <= 0)
+            {
+                ErrorText.Text = "Enter a valid booking ID.";
+                return;
+            }
+            id = parsed;
+        }
+        ErrorText.Text = "";
+        var status = (StatusInput.SelectedItem as ComboBoxItem)?.Tag?.ToString();
+        SearchRequested?.Invoke(new BillingFilter(id, status == "ALL" ? null : status,
+            DateInput.SelectedDate is DateTime date ? DateOnly.FromDateTime(date) : null));
     }
     private void Clear_Click(object sender, RoutedEventArgs e) { ResetFilters(); Search_Click(sender,e); }
     private void More_Click(object sender, RoutedEventArgs e) => MoreRequested?.Invoke();

@@ -14,7 +14,7 @@ namespace Animal_Spa.Components
         private Button[]? _legacyCards;
         public void SetDirectBrowse(bool enabled)
         {
-            _directBrowse = enabled;
+            _directBrowse = enabled; ListLayout.Height=800; CatalogCards.ItemHeight=220;
             ServiceSearch.Visibility = enabled ? Visibility.Visible : Visibility.Collapsed;
             AddServiceButton.Visibility = enabled ? Visibility.Visible : Visibility.Collapsed;
             ListSubtitle.Text = enabled ? "Find and manage services" : "Find services for the selected pet";
@@ -57,6 +57,8 @@ namespace Animal_Spa.Components
         }
         private int _selectedIndex = -1;
         public bool OpenOnCardClick { get; set; }
+        public void SetBookingMode() { ListLayout.Height=460; CatalogCards.ItemHeight=180; AddServiceButton.Visibility = Visibility.Collapsed; ListSubtitle.Text = "Find services for the selected pet"; ServiceBackButton.Visibility = Visibility.Visible; }
+        public void ClearBookingServices() { SetDirectBrowse(true); CatalogCards.Children.Clear(); UpdateSearchEmpty(); SetBookingMode(); }
         public void SetCustomerMode() => AddServiceButton.Visibility = Visibility.Collapsed;
         private void Back_Click(object sender, RoutedEventArgs e) => BackRequested?.Invoke();
         private void Next_Click(object sender, RoutedEventArgs e)

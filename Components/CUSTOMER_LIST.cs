@@ -40,13 +40,23 @@ namespace Animal_Spa.Components
             UpdateEmptyState();
         }
 
+        public int? SelectedCustomerId { get; private set; }
+
+        public void SelectCustomer(int? id)
+        {
+            SelectedCustomerId = Customers.FirstOrDefault(c => c.Id == id &&
+                (_remote || !Common.ProfileStatusDemo.IsCustomerInactive(c.Id)))?.Id;
+            foreach (var row in Customers) row.IsSelected = row.Id == SelectedCustomerId;
+            CustomersView.Refresh();
+        }
+
         private bool _remote;
         public void LoadApiCustomers(string receptionist, IEnumerable<CustomerListItem> customers)
         {
             _remote = true; ReceptionistName.Text = receptionist;
             AddCustomerButton.IsEnabled = true; AddCustomerButton.ToolTip = null;
             Customers.Clear(); foreach (var customer in customers) Customers.Add(customer);
-            CustomersView.Refresh(); UpdateEmptyState();
+            SelectCustomer(SelectedCustomerId); UpdateEmptyState();
         }
         // Lọc khách hàng theo tên hoặc số điện thoại với từ khóa không phân biệt chữ hoa, chữ thường.
         private bool FilterCustomer(object item)
