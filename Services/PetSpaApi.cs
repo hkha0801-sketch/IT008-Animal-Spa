@@ -11,8 +11,9 @@ namespace Animal_Spa.Services;
 
 public sealed record ApiUser(long Id, string FullName, string Phone);
 public sealed record ApiSession(string AccessToken, string TokenType, DateTimeOffset ExpiresAtUtc, string Role, ApiUser User);
-public sealed record ApiPet(long Id, long CustomersId, string Name, string Species, string? Gender, decimal? Weight, decimal? Height, string? DateOfBirth, string? SpecialNote, string Status);
+public sealed record ApiPet(long Id, long CustomerId, string Name, string Species, string? Gender, decimal? Weight, decimal? Height, string? DateOfBirth, string? SpecialNote, string Status);
 public sealed record ApiCustomer(long Id, string FullName, string? Gender, string? Email, string Phone, string? Note, ApiPet[]? Pets, string Status, string? Address = null);
+public sealed record ApiCustomerPage(ApiCustomer[] Items, string? NextCursor);
 
 public sealed record ApiCategory(long Id, string Name, string? Description, string Status);
 public sealed record ApiService(long Id, long CategoryId, string ServiceName, string? Description, string Status);
@@ -25,11 +26,15 @@ public sealed partial class PetSpaApi : IDisposable
     public ApiSession Session => _session ?? throw new InvalidOperationException("Not signed in.");
     public PetSpaApi()
     {
+        _http = CreateHttpClient();
+    }
+    internal static HttpClient CreateHttpClient()
+    {
         var url = Environment.GetEnvironmentVariable("PETSPA_API_BASE_URL") ?? "http://localhost:5052";
         var uri = new Uri(url.TrimEnd('/') + "/", UriKind.Absolute);
         if (uri.Scheme != Uri.UriSchemeHttps && !(uri.Scheme == Uri.UriSchemeHttp && uri.IsLoopback))
             throw new InvalidOperationException("Use HTTPS for a remote API.");
-        _http = new HttpClient { BaseAddress = uri, Timeout = TimeSpan.FromSeconds(20) };
+        return new HttpClient { BaseAddress = uri, Timeout = TimeSpan.FromSeconds(20) };
     }
     public async Task<ApiSession> LoginAsync(string phone, string password, string expectedRole)
     {
@@ -67,13 +72,22 @@ public sealed partial class PetSpaApi : IDisposable
         var c = await GetAsync<ApiCustomer>($"api/customers/{id}");
         if (c.Id != id) throw new InvalidOperationException("Unexpected customer ID.");
         var pets = await GetAsync<ApiPet[]>($"api/customers/{id}/pets");
-        if (pets.Any(p => p.CustomersId != id)) throw new InvalidOperationException("Unexpected pet owner.");
+        if (pets.Any(p => p.CustomerId != id)) throw new InvalidOperationException("Unexpected pet owner.");
         return new CustomerDetailItem { Id = checked((int)c.Id), Name=c.FullName, Phone=c.Phone, Email=c.Email ?? "", Gender=DisplayGender(c.Gender), Note=c.Note ?? "", Address=c.Address ?? "", Pets=pets.Select(p=>new PetDetailItem { Id=checked((int)p.Id), Name=p.Name, Breed="—", Type=p.Species, Gender=DisplayGender(p.Gender), Weight=p.Weight?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "", Height=p.Height?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "", DateOfBirth=p.DateOfBirth ?? "", SpecialNote=p.SpecialNote ?? "", IsInactive=p.Status=="INACTIVE", AnimalIcon="/Animal-Spa;component/Asset/animal/"+(p.Species=="CAT"?"CAT.png":p.Species=="DOG"?"DOG.png":"BEAR.png") }).ToList() };
     }
     public async Task<ApiCustomer[]> GetCustomersAsync()
     {
-        try { return await GetAsync<ApiCustomer[]>("api/customers"); }
-        catch (ApiFailure e) when(e.Status == HttpStatusCode.NotFound) { return Array.Empty<ApiCustomer>(); }
+        var customers = new List<ApiCustomer>();
+        var seen = new HashSet<string>();
+        string? cursor = null;
+        do
+        {
+            var page = await GetAsync<ApiCustomerPage>("api/customers?pageSize=100" + (cursor == null ? "" : "&cursor=" + Uri.EscapeDataString(cursor)));
+            customers.AddRange(page.Items);
+            cursor = page.NextCursor;
+            if (cursor != null && !seen.Add(cursor)) throw new InvalidOperationException("Repeated customer cursor.");
+        } while (cursor != null);
+        return customers.ToArray();
     }
     public async Task<ApiCategory[]> GetCategoriesAsync() => (await GetAsync<ApiCategory[]>("api/categories")).Where(x => x.Status == "ACTIVE").ToArray();
     public async Task<ApiService[]> GetServicesAsync(long categoryId) => (await GetAsync<ApiService[]>($"api/services?categoryId={categoryId}&activeOnly=true")).Where(x => x.CategoryId == categoryId && x.Status == "ACTIVE").ToArray();

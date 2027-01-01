@@ -1,0 +1,31 @@
+<Window x:Class="Animal_Spa.AccountManagementWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Width="540" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" FontSize="15" Loaded="LoadProfiles">
+    <StackPanel Margin="24">
+        <TextBlock x:Name="ProfileLabel"/>
+        <ComboBox x:Name="ProfileList" DisplayMemberPath="DisplayName" Margin="0,4,0,12"
+                  SelectionChanged="ProfileChanged"/>
+        <StackPanel x:Name="StaffControls">
+            <TextBlock Text="Thao tác"/>
+            <ComboBox x:Name="ActionList" SelectedIndex="0" SelectionChanged="ActionChanged" Margin="0,4,0,12">
+                <ComboBoxItem Content="Cấp tài khoản"/>
+                <ComboBoxItem Content="Đặt lại mật khẩu"/>
+                <ComboBoxItem Content="Khóa tài khoản"/>
+                <ComboBoxItem Content="Mở tài khoản"/>
+            </ComboBox>
+            <StackPanel x:Name="PasswordControls">
+                <TextBlock Text="Mật khẩu mới (12–128 ký tự)"/>
+                <PasswordBox x:Name="PasswordInput" MaxLength="128" Margin="0,4,0,12"/>
+            </StackPanel>
+        </StackPanel>
+        <TextBlock x:Name="StatusText" TextWrapping="Wrap" Margin="0,0,0,8"/>
+        <TextBox x:Name="ActivationOutput" Visibility="Collapsed" IsReadOnly="True"
+                 TextWrapping="Wrap" Margin="0,0,0,12"/>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button x:Name="ReloadButton" Content="Tải lại hồ sơ" Click="LoadProfiles" Padding="12,6" Margin="0,0,8,0"/>
+            <Button x:Name="SubmitButton" Content="Thực hiện" Click="Submit_Click" IsEnabled="False" Padding="12,6"/>
+        </StackPanel>
+    </StackPanel>
+</Window>
